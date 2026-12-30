@@ -35,6 +35,9 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] People beside the line and on platforms stand still
 - [ ] Snow does not lie on the land, so it is not offered
 - [ ] There are streams under bridges, but no rivers, and few buildings away from stations
+- [ ] **Farms.** Dry gum country has homesteads, cattle and sheep. Still to come: gates, stock yards, dams and dogs, villages and gardens in the wet tropics, and sounds of the herds
+- [ ] In low sun, grass on shaded ground is as bright as grass in the sun
+- [ ] The sides of the coaches shimmer in a pattern of squares in low light
 - [ ] Smoke passes through buildings and casts no shadow
 - [ ] Wipers are parked, also in rain
 - [ ] The mix and the colours of the plants are taken from photographs by eye
@@ -118,6 +121,16 @@ The page draws the ground, the things placed on it, the trains and the cab from 
 - [ ] A resumed drive goes on at the same place and speed, but Open Rails does not save how far the pull had been built up
 - [ ] Steam at miniature size: Open Rails uses fixed rod weights, so wheel weight swings too much, and steam use goes negative, so the boiler does not lose steam. The small wheels turn over six times a second, which 60 steps a second sample too coarsely, so the pull jumps
 - [ ] A results comparison with the released Open Rails application
+
+## Limits met by the mountain line
+
+Found on the line from Moss Vale to Unanderra. Solve each in the part it belongs to.
+
+- [ ] **Double track.** The builder lays a single track with loops. The real line is double from Dombarton to Unanderra
+- [ ] **Loops in curves and on slopes.** The builder lays loops straight and level. The real loop at Summit Tank is 725 m long and curved. Laid straight, it moved the line up to 141 m off the map, so the draft leaves it out
+- [ ] **Speed limits along the line.** A railway has one limit. The real one has many, by direction and kind of train: 30 km/h for freight and 40 for passengers on the steep part. Open Rails reads speed posts, so the builder should write them
+- [ ] **Land for fast trains.** High makes about two squares of ground a second, each 256 m wide. A runaway train at well over 100 km/h outran them
+- [ ] **Bare ground.** The height model sees treetops, and forest covers this mountain. The laser survey of New South Wales would solve it. Its catalogue leaves the licence open, so ask first
 
 ## Tests that run by themselves
 

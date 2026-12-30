@@ -152,6 +152,10 @@ heading in seconds and names the best. Run it once the plan is settled, put the 
 `climate` names the landscape. `weather` lists what a player may choose there: `clear`, `rain`, `snow`. The land itself does not turn white yet. Copy the nearest file in `template/climates/`, or write `like` and what differs. `trees` gives each kind its
 form, `limbs` or `palm`, and its sizes in metres. `growth` says where they stand: `wood` grows in clumps, `rows` are planted, and `homes`
 stand near the track. `count` is for one square of ground, which is 256 m wide at full size and 48 m on a miniature line.
+
+`farms` brings homesteads, and `animals` describes their herds in metres and colours, as in `dry-gum-country`. The program finds gentle ground for them and leaves steep land
+wild. Set `every` to the metres between farms. The validator checks that each animal holds together, stands on the ground and reaches the grass.
+
 `web/view/land/climate.js` has every word, and a wrong file is refused with a message that says what to change.
 
 ## A real place

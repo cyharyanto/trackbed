@@ -2,7 +2,7 @@
 
 [What you can learn here](README.md) · [All guides](design/README.md) · Read first: [Thinking like an engineer](design/0-engineering.md)
 
-Experienced engineers are not people who know more commands. They have seen many situations, chosen, been wrong, and remembered why. These cases let you do a part of that here. They come from this project. Some are shortened.
+Experienced engineers have seen many situations, chosen, been wrong, and remembered why. These cases let you do a part of that here. They come from this project, some of them shortened.
 
 **How to use them.** Read the situation. Stop. Write down what you would do, and what you expect to find. Only then open the answer. If you use an AI, ask it as well, and judge its answer like your own. Your choice may be better than ours. Then say why.
 
@@ -34,10 +34,10 @@ A locomotive should pull 520 kN, says its maker's data. In the simulation its wh
 
 First the easy way was taken: 240 was written down, with a note that sounded reasonable, "this is what the wheels hold in this simulator". Then a person asked: *is it the grip, the weight, or something else?*
 
-The weight was right. The grip was not. The simulator had never been told how far one can see. So it read 0 metres, took that for thick fog, and gave every train 60 % of its grip. The locomotive's file also did not say that it has wheelslip control. With both corrected, it reached 507 kN with a test load.
+The weight was right, and the grip was wrong. The page had left out how far one can see. So the simulator read 0 metres, took that for thick fog, and gave every train 60 % of its grip. The locomotive's file also left out its wheelslip control. With both corrected, it reached 507 kN with a test load.
 
 **Take with you**
-- A number that must be bent to fit is not a solution. It is a question that you stopped asking.
+- A number that must be bent to fit is a question that you stopped asking.
 - "Nothing was set" is also a value. Look at what a program assumes when you say nothing.
 - The fault touched *every* train. The workaround would have hidden it in one.
 

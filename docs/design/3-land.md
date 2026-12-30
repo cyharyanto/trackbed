@@ -6,7 +6,7 @@
 
 **Numbers:** `template/climates/`
 
-**Code:** `web/view/land/earth.js` (the shape of the land), `web/view/land.js` (follows the eye), `web/view/land/` (ground, trees, plants, grass and hills), `web/view/random.js`
+**Code:** `web/view/land/earth.js` (the shape of the land), `web/view/land.js` (follows the eye), `web/view/land/` (ground, trees, plants, grass, hills and the places of farms), `web/view/structures/farm.js`, `web/view/animals.js` and `web/view/animals/`, `web/view/random.js`
 
 ## The idea
 
@@ -108,6 +108,44 @@ flowchart LR
 
 `mix` is a lottery: in `{ "gum": 2, "palm": 1 }` a gum has two tickets and a palm has one. A tree is grown in one of two forms: `limbs`, a trunk that divides again and again, or `palm`, a stem with a crown of long leaves.
 
+## Farms: every place has a reason
+
+Trees may stand by chance. People choose. So a farm is placed by asking what a farmer would ask:
+
+```mermaid
+flowchart TB
+  A["about every kilometre, try fourteen places 80 to 170 m from the track"] --> B{"gentle ground? free of track, water and stations? within sight?"}
+  B -- "the gentlest one wins" --> H["house, facing the track"]
+  B -- "all too steep" --> N["no farm here: this is how a mountain stays wild"]
+  H --> S["shed and yard beside it, on levelled ground"]
+  H --> R["road to the nearest crossing, with power poles along it"]
+  H --> P["herds on open land. The first one gets the windmill and its trough"]
+  P --> F["fence between the herds and the railway"]
+```
+
+The landscape file says how often, how far and how steep, and which animals. The program knows the reasons.
+
+## Animals: one skin over muscles and bones
+
+An animal put together from separate shapes shows its seams as soon as it moves. So it is made the other way round: first a **volume**, then one skin over all of it.
+
+1. **Muscles and bones.** Each is a round cone, which is a ball that changes its size on the way from one point to another. The distance from any place to its surface is short arithmetic.
+2. **Melting.** Where two are close, their distances are blended, and the shapes flow into each other:
+
+```text
+h     = max(0, soft - |d1 - d2|) / soft
+depth = min(d1, d2) - h * h * soft / 4
+```
+
+3. **Skin.** Space is cut into small cubes. A cube with corners inside and outside gets one point, where the surface crosses its edges on average, and neighbours are joined. This is called *surface nets*. Fine cubes make the skin for close by, coarse ones for far away.
+4. **Joints.** Each point knows how much it follows the neck, the head, a hip and a knee. The graphics card turns it by that much, so skin bends and stays whole.
+
+A cow comes out at 0.59 cubic metres. Living bodies are about as dense as water, so it would weigh some 590 kg, which is right for a cow. One number, worked out from the shape, says that the shape is sound.
+
+**A planted hoof stands still.** While a leg of length *l* swings back by the angle *a* to each side, the body moves on by 2·*l*·sin *a*. That is half of a stride, so a stride is 4·*l*·sin *a* long. The legs take their rhythm from the way walked, and the hooves stay where they stand.
+
+**Each in its own time.** An animal grazes, walks on, looks up or rests, each for a while that chance decides. Half of them look up when a train comes near.
+
 ## Why this way
 
 | Decision | Another way | Why this one | Its price |
@@ -115,6 +153,7 @@ flowchart LR
 | Work the land out while driving | Store it | A few kilobytes for a landscape without end | Time on the player's device, so it must be done in slices |
 | Chance that repeats | Real chance | The same place looks the same tomorrow, for everybody, and a test can look at it | One must take care that nothing depends on the order of the work |
 | The land follows the track | The track follows the land | The railway is what people come for, and it must be drivable | A real valley may come out a little wrong |
+| Animals as volumes with one skin | Models from a library | Every part is joined, a few numbers make another animal, and nothing is downloaded | Building the skins takes about a second when a drive opens |
 | What grows is in a file | A program for each landscape | One can add a landscape without programming | The file can only say what the rules know |
 
 How to read such a table, and how to make your own, is in [guide 0](0-engineering.md#decide-and-write-down-why).
@@ -122,6 +161,8 @@ How to read such a table, and how to make your own, is in [guide 0](0-engineerin
 ## Limits
 
 - The land takes no part in the simulation. The train follows the track, whatever the ground looks like.
+- Animals walk through each other and through trees. They keep away from the track, water and buildings.
+- Nobody hears them yet.
 - Streams are carved where a bridge needs one. There are no rivers that flow through the whole land.
 
 ## Try it
@@ -129,7 +170,8 @@ How to read such a table, and how to make your own, is in [guide 0](0-engineerin
 1. *Easy.* Change the numbers in a file of `template/climates/`, build, and look at it with `tests/look.mjs`.
 2. *Medium.* Change `LEAN` from 0.52 to 0.3 and to 1.2. Which soils would stand like that?
 3. *Medium.* Remove the bend from `noise` and find the creases.
-4. *Hard.* Let water run downhill from many random points and lower the ground a little where it passes. This is *hydraulic erosion*. How would you keep it repeatable when squares are made one at a time?
+4. *Medium.* Write a goat: copy the sheep in a climate file and change its numbers. The validator tells whether it holds together and reaches the grass.
+5. *Hard.* Let water run downhill from many random points and lower the ground a little where it passes. This is *hydraulic erosion*. How would you keep it repeatable when squares are made one at a time?
 
 ---
 

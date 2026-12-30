@@ -24,6 +24,10 @@ import {
   checkSlopes,
   checkStanding,
   checkTrack,
+  checkTrees,
+  checkBuildings,
+  checkHerds,
+  checkHides,
   checkWatching,
   creditRailway,
   measureTrack,
@@ -213,6 +217,10 @@ async function measure({ content, route, name, trains }) {
     ...checkFooting(land, levelPlaces(railway, placeScenery(railway)), squares),
     ...checkStanding(land, structures.stands),
     ...checkWatching(structures.watchers),
+    ...checkBuildings(scene),
+    ...checkHides(land.climate),
+    ...checkTrees(land.planting.trees),
+    ...checkHerds(land, structures.animals),
     ...obstacles.faults(),
   );
   // A part number says little, so say how long the part is and whether it ends there.

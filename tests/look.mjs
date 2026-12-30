@@ -10,7 +10,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { advance, openBrowser, startDrive } from './browser.mjs';
+import { advance, landAround, openBrowser, startDrive } from './browser.mjs';
 import { root } from '../tools/lib/engine.mjs';
 
 const [route, consist] = process.argv.slice(2);
@@ -55,6 +55,11 @@ try {
     let now = 0;
     for (const stop of stops) {
       await advance(page, Math.max(0, stop - now));
+      const pause = () => page.evaluate(() => document.getElementById('pause').click());
+      await page.waitForTimeout(600); // the camera follows the train to its new place
+      await pause();
+      await landAround(page);
+      await pause();
       now = stop;
       for (const view of views) {
         await page.evaluate(view => trackbed.setView(view), view);

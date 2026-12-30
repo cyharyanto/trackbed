@@ -4,12 +4,17 @@
 // the route's trackbed-scenery.json, and is only for show. Each kind of thing has its builder in structures/.
 
 import * as THREE from 'three';
+import { Animals } from './animals.js';
+import { farmSites } from './land/farms.js';
 import { bridge, stream, tunnel, viaduct } from './structures/bridges.js';
 import { picnic, shed, signalbox } from './structures/buildings.js';
 import { crossing, footcrossing } from './structures/crossings.js';
+import { farms } from './structures/farm.js';
 import { fences } from './structures/fences.js';
 import { Site } from './structures/site.js';
 import { platform } from './structures/station.js';
+
+const SEEN = 700; // metres from which a herd is drawn
 
 /** The builder for each type of feature in trackbed-scenery.json. */
 const BUILDERS = { tunnel, bridge, viaduct, signalbox, shed, footcrossing, crossing, picnic };
@@ -29,6 +34,20 @@ export class Structures {
     if (this.site.small) {
       fences(this.site, railway.track, scenery.features);
     }
+    this.farm(railway, land);
+  }
+
+  /** The farms that the landscape file asks for, with their herds. */
+  farm(railway, land) {
+    const { farms: spec, animals } = land.climate;
+    this.farms = farmSites(land, railway, spec);
+    this.wheels = this.farms.length ? farms(this.site, this.farms, railway.track, spec) : [];
+    this.animals = new Animals(
+      this.site.scene,
+      land,
+      this.farms.flatMap(({ herds }) => herds),
+      animals,
+    );
   }
 
   /** The floor of each building, for the validator. */
@@ -61,7 +80,16 @@ export class Structures {
       : [];
   }
 
-  follow(eye) {
+  /** eye: where the picture is seen from. train: where the player's train is, or null while it stands. */
+  follow(eye, { elapsed = 0, train = null } = {}) {
+    this.wheels.forEach((wheel, i) => {
+      wheel.rotation.z -= elapsed * (1.1 + (i % 3) * 0.25);
+    });
+    this.animals.follow(eye, elapsed, train, SEEN);
+    this.#lightNear(eye);
+  }
+
+  #lightNear(eye) {
     if (!this.bulbs.length) {
       return;
     }

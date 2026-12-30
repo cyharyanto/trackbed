@@ -21,6 +21,10 @@ const PLACES = {
 const LEAVES = ['leaves', 'fronds', 'palm', 'banana'];
 const UNDERGROWTH = ['shrub', 'fern', 'rocks', 'stump', 'log'];
 
+const FARMS = ['every', 'away', 'rise', 'walls', 'roofs', 'herds'];
+const HERD = ['animal', 'count', 'spread'];
+const ANIMAL = ['height', 'long', 'wide', 'leg', 'neck', 'head', 'lift', 'coat', 'face', 'legs'];
+
 const WEATHER = ['clear', 'rain', 'snow']; // kinds that a player may choose. Without the word it is always clear
 
 const missing = (where, thing, names) =>
@@ -47,6 +51,29 @@ function ruleFaults(rule, trees) {
   ];
 }
 
+/** The things in a list by name, apart from the words about them. */
+const without = things =>
+  Object.fromEntries(Object.entries(things).filter(([name]) => name !== 'about'));
+
+function farmFaults({ farms, animals = {} }) {
+  if (!farms) {
+    return [];
+  }
+  const absent = missing('farms', farms, FARMS);
+  if (absent.length) {
+    return absent;
+  }
+  return [
+    ...farms.herds.flatMap(herd => missing('a herd', herd, HERD)),
+    ...farms.herds
+      .filter(({ animal }) => !animals[animal])
+      .map(({ animal }) => `a herd names the animal ${animal}, which is not described`),
+    ...Object.entries(without(animals)).flatMap(([name, kind]) =>
+      missing(`the animal ${name}`, kind, ANIMAL),
+    ),
+  ];
+}
+
 /** What is wrong with a climate, in words that say what to change. */
 export function faults(climate) {
   const absent = missing('the climate', climate, [
@@ -64,6 +91,7 @@ export function faults(climate) {
       .map(kind => `there is no weather ${kind}. There are ${WEATHER}`),
     ...Object.entries(PLACES).flatMap(([name, words]) => missing(name, climate[name], words)),
     ...Object.entries(climate.trees).flatMap(([name, tree]) => treeFaults(name, tree)),
+    ...farmFaults(climate),
     ...climate.growth.flatMap(rule => ruleFaults(rule, climate.trees)),
     ...Object.entries(climate.undergrowth).flatMap(([name, plants]) =>
       UNDERGROWTH.includes(name)

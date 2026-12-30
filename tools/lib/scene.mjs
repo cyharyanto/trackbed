@@ -30,6 +30,11 @@ const [
   { Trains },
   { moveRods },
   { sizes },
+  { frameOf },
+  { hideOf },
+  { Site },
+  { treeShapes },
+  { join: joinShapes },
 ] = await Promise.all(
   [
     'land',
@@ -41,11 +46,27 @@ const [
     'trains',
     'vehicle/steam',
     'track/sizes',
+    'animals',
+    'animals/hide',
+    'structures/site',
+    'land/tree-shapes',
+    'join',
   ].map(name => import(`../../web/view/${name}.js`)),
 );
 
 /** Everything about a railway that stays the same, as engine-worker.js gives it to the page. */
-export { LEVELS, Land, Trains, moveRods, placeScenery, seedOf };
+export {
+  LEVELS,
+  Land,
+  frameOf,
+  hideOf,
+  joinShapes,
+  treeShapes,
+  Trains,
+  moveRods,
+  placeScenery,
+  seedOf,
+};
 
 export async function describe(session, scenery) {
   const railway = await session.json('Railway');
@@ -86,14 +107,30 @@ function plant(folder) {
   return { shapes, material: new THREE.MeshStandardMaterial() };
 }
 
+/** Materials without pictures, made when they are asked for by name. */
+const plainMaterials = () =>
+  new Proxy(
+    {},
+    {
+      get: (known, name) =>
+        (known[name] ??= new THREE.MeshStandardMaterial({ name: String(name) })),
+    },
+  );
+
+/** Only the farms, on land of one's own making, to try a check on. */
+export function buildFarms(land, railway) {
+  const scene = new THREE.Scene();
+  const farm = Object.create(Structures.prototype);
+  farm.site = new Site(scene, plainMaterials(), {}, land, { small: false }, false);
+  farm.farm(railway, land);
+  return { scene, land, animals: farm.animals };
+}
+
 export function buildScene(railway, level = 'high') {
   const scene = new THREE.Scene();
   const quality = LEVELS[level];
   const scenery = placeScenery(railway);
-  const plain = {};
-  const materials = new Proxy(plain, {
-    get: (known, name) => (known[name] ??= new THREE.MeshStandardMaterial({ name: String(name) })),
-  });
+  const materials = plainMaterials();
   const plants = Object.fromEntries(
     ['tallgrass', 'dandelion', 'fern', 'shrub', 'rocks', 'stump', 'log', 'table', 'barrel'].map(
       name => [name, plant(name)],

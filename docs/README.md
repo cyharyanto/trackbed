@@ -48,7 +48,7 @@ Any of them ends at the same place: with something that you changed, and can exp
 2. **Guess the answer first**, and write the guess down.
 3. **Find out**: on paper, by measuring, by looking and listening. Ask an AI too, and ask it how it could be wrong.
 4. **Change one thing** and see whether the world does what you said.
-5. **Explain it to somebody.** What you cannot explain, you have not understood yet. That is the next question.
+5. **Explain it to somebody.** Where you get stuck is your next question.
 
 Mistakes are welcome. Many in this project are written down with what they taught, in [guide 0](design/0-engineering.md#fluent-is-not-the-same-as-true).
 

@@ -6,11 +6,11 @@
 
 Nothing to install, on a computer, a tablet or a phone.
 
-The purpose of Trackbed is to let people build and drive full-size railways in a web browser, with the realism of Open Rails and no simulator to install. It opens Microsoft Train Simulator and Open Rails routes, and gives people a place to make their own.
+Trackbed lets people build and drive full-size railways in a web browser, with the realism of Open Rails. It opens Microsoft Train Simulator and Open Rails routes, and gives people a place to make their own.
 
-The simulation at its core is the work of the [Open Rails](https://www.openrails.org/) contributors. This project gives that simulation a new home and builds its own experience around it. It is neither a version of Open Rails nor a replacement for it.
+The simulation at its core is the work of the [Open Rails](https://www.openrails.org/) contributors. This project gives that simulation a new home and builds its own experience around it.
 
-Trackbed is also here to learn from. It shows one way, not the only one, in which engineering can be done: how a large problem is cut into parts, why each decision was made and what it cost, and how one finds out whether something is true. Code is quick to write today, with an AI at hand. Judgement is not. [What you can learn here](docs/README.md) is for anyone who is curious, whether they are new to engineering or have done it for years.
+Trackbed is also here to learn from. It shows one way of engineering: how a large problem is cut into parts, why each decision was made and what it cost, and how to find out whether something is true. An AI writes code quickly. Judgement takes practice. [What you can learn here](docs/README.md) is for everyone who is curious, new to engineering or experienced.
 
 | **Drive** | **Learn** | **Build** |
 |---|---|---|
@@ -30,12 +30,13 @@ Open <http://localhost:8080>, choose a railway and drive. The first build takes 
 
 ## Build content with your agent
 
-Would you like to drive a line or a train that is not here yet? Tell your AI agent to load the skill **`skills/build-railway/SKILL.md`**, and say what you want. For example, in a copy of this repository:
+To drive a line or a train of your own, tell your AI agent to load the skill **`skills/build-railway/SKILL.md`**, and say what you want. For example, in a copy of this repository:
 
 > Load `skills/build-railway/SKILL.md` and build me a narrow-gauge line through rice fields, with a small steam engine and four coaches.
 
-From anywhere else, give it the address `https://github.com/cyharyanto/trackbed/blob/main/skills/build-railway/SKILL.md`. 
-Content and program are apart. Everything that the default railways are made of is in [`template/`](template/README.md), without any code. Yours can be a folder like it in a repository of your own, and `make TEMPLATE=<your folder> serve` drives it.
+From anywhere else, give it the address `https://github.com/cyharyanto/trackbed/blob/main/skills/build-railway/SKILL.md`.
+
+Content and program are apart. [`template/`](template/README.md) holds all that the default railways are made of, as plain descriptions. Yours can be a folder like it in a repository of your own, and `make TEMPLATE=<your folder> serve` drives it.
 
 The skill follows the open [Agent Skills](https://agentskills.io/home) format, and the repository is a [recipe](https://pi.recipes/), so many agents find it by themselves.
 
@@ -58,7 +59,7 @@ Everything runs on your device. The site only hands out files. [`ARCHITECTURE.md
 
 ## What you can learn here
 
-More than a game. Each line leads to a guide that starts with a question and ends with things to try.
+Each line leads to a guide that starts with a question and ends with things to try.
 
 | | You will meet |
 |---|---|
@@ -75,7 +76,7 @@ More than a game. Each line leads to a guide that starts with a question and end
 
 ## Problem
 
-These routes depend on desktop simulators. A desktop simulator has to be installed, ties its owner to the systems it supports, and joins how trains behave to how they are shown. When the two are joined, neither can be renewed without risking the other.
+These routes depend on desktop simulators. Each has to be installed, runs only on the systems it supports, and joins how trains behave to how they are shown, so renewing one risks the other.
 
 ## Objective
 
@@ -107,7 +108,7 @@ These routes depend on desktop simulators. A desktop simulator has to be install
 
 ## Changing the simulation
 
-This project does not accept changes to the engine. They must go to [Open Rails](https://github.com/openrails/openrails), so that there is one simulation and everyone gains from each improvement.
+Changes to the engine go to [Open Rails](https://github.com/openrails/openrails), and never into this repository. So there is one simulation, and everyone gains from each improvement.
 
 - **Issues are welcome here.** We can discuss a fault or an idea, and find out whether it belongs to Open Rails or to this project.
 - **The change itself goes to Open Rails,** under its rules. We take it up with a newer version of Open Rails.

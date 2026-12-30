@@ -99,24 +99,19 @@ function gumTree(materials, kind, { height, limbs, reach, spray, sprays, leaves,
   const lean = () => (random() - 0.5) * height * 0.09;
   const top = new THREE.Vector3(lean(), height * 0.52, lean());
   const middle = new THREE.Vector3(top.x, height * 0.72, top.z);
-  limb(
-    [
-      new THREE.Vector3(0, -0.8, 0),
-      new THREE.Vector3(lean() * 0.4, height * 0.16, lean() * 0.4),
-      new THREE.Vector3(top.x * 0.7 + lean() * 0.3, height * 0.36, top.z * 0.7),
-      top,
-    ],
-    trunk,
-    trunk * 0.62,
-    9,
-  );
+  const stem = [
+    new THREE.Vector3(0, -0.8, 0),
+    new THREE.Vector3(lean() * 0.4, height * 0.16, lean() * 0.4),
+    new THREE.Vector3(top.x * 0.7 + lean() * 0.3, height * 0.36, top.z * 0.7),
+    top,
+  ];
+  limb(stem, trunk, trunk * 0.62, 9);
+  const bole = new THREE.CatmullRomCurve3(stem);
   for (let i = 0; i < limbs; i++) {
     const around = (i / limbs) * 6.283 + random() * 0.8;
     const out = reach * (0.6 + random() * 0.5);
     const rise = height * (0.18 + random() * 0.28);
-    const start = i
-      ? new THREE.Vector3(top.x * 0.8, height * (0.3 + random() * 0.2), top.z * 0.8)
-      : top;
+    const start = i ? atHeight(bole, height * (0.3 + random() * 0.2)) : bole.getPoint(0.94);
     const tip = new THREE.Vector3(
       top.x + Math.cos(around) * out,
       top.y + rise,
@@ -126,10 +121,12 @@ function gumTree(materials, kind, { height, limbs, reach, spray, sprays, leaves,
       .clone()
       .lerp(tip, 0.5)
       .add(new THREE.Vector3(lean() * 0.3, -height * 0.04, lean() * 0.3));
-    limb([start, elbow, tip], trunk * 0.42, trunk * 0.12, 6);
+    // The first one goes on where the stem ends, as wide as that.
+    limb([start, elbow, tip], trunk * (i ? 0.42 : 0.62), trunk * 0.12, i ? 6 : 9);
+    const branch = new THREE.CatmullRomCurve3([start, elbow, tip]);
     tuft(tip, spray * 0.85, sprays, middle);
     for (let j = 0; j < 3; j++) {
-      const from = elbow.clone().lerp(tip, 0.25 + j * 0.3);
+      const from = branch.getPoint(0.62 + j * 0.15);
       const end = from
         .clone()
         .add(
@@ -167,6 +164,16 @@ function gumTree(materials, kind, { height, limbs, reach, spray, sprays, leaves,
       crown,
     },
   ];
+}
+
+/** The place on a rising curve that is so high, so that what grows there grows from its middle. */
+function atHeight(curve, y) {
+  let [low, high] = [0, 1];
+  for (let i = 0; i < 24; i++) {
+    const t = (low + high) / 2;
+    curve.getPoint(t).y < y ? (low = t) : (high = t);
+  }
+  return curve.getPoint(low);
 }
 
 // A stem with a crown of long fronds that rise, then hang. rise is the angle of the innermost ones, droop how far they bend.

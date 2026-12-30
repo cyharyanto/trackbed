@@ -81,6 +81,7 @@ It is not there yet. Every known gap to this outcome is named in `TODO.md`, unde
 
 ## Write for people
 
+- Say what is true, what works and what to do. Keep negation for limits and prohibitions. Use the fewest words that carry the meaning.
 - Write the design guides so that a high-school student who knows some algorithms can develop them further. Use diagrams, and explain a new idea before you use it. Give the reason for each decision, the ways not taken and the price, and say what passes between the parts. Readers have an AI that writes code: teach them to understand, choose and check.
 - Keep `README.md` and `ARCHITECTURE.md` free of progress and dates. Dated results belong in `evidence/`, which Git ignores.
 - Say what is used from Open Rails and others, what is replaced, and what is built here.

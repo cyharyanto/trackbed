@@ -355,7 +355,10 @@ export class World {
     }
     this.land.follow(x, z, !this.shown);
     this.line.follow(x, z, elapsed);
-    this.structures.follow(camera.position);
+    this.structures.follow(camera.position, {
+      elapsed: Math.min(elapsed, 0.1),
+      train: state.speed > 1 ? engine.group.position : null,
+    });
     const names = state.vehicleFields;
     const size = state.vehicleSize;
     const value = i => {

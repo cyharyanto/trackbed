@@ -169,3 +169,20 @@ export async function startDrive(
 /** Moves simulated time on without waiting for it. The page keeps its own controls. */
 export const advance = (page, seconds) =>
   page.evaluate(seconds => trackbed.engine.ask('advance', { seconds }), seconds);
+
+/** After a jump the ground is not made yet, and a picture would show a hole that no player meets. Waits for the squares within this many of the camera. */
+export const landAround = (page, squares = 3) =>
+  page.waitForFunction(
+    squares => {
+      const { land, camera } = trackbed.world;
+      if (!land) {
+        return true;
+      }
+      // The list of what is missing may still be that of the place before the jump.
+      const here = [camera.position.x, camera.position.z].map(v => Math.floor(v / land.square));
+      const { queue } = land;
+      return land.squares.has(here.join(',')) && (!queue.length || queue[0][1][2] > squares ** 2);
+    },
+    squares,
+    { timeout: 60000 },
+  );
