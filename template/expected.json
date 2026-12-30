@@ -1,0 +1,15 @@
+{
+  "about": "What trains of the default content must reach. tests/behaviour.mjs drives them and compares. When you change a train, change its line here, with the source.",
+  "brakes": [
+    { "about": "A long goods train: 18 to 30 s to fill and 45 to 60 s to empty, by the European rules", "route": "Gilas", "train": "coal-loaded", "fill": [18, 30], "empty": [45, 60] },
+    { "about": "A passenger train", "route": "WattleCreek", "train": "branch-train", "fill": [3, 6], "empty": [15, 22] }
+  ],
+  "notches": [
+    { "route": "Gilas", "train": "coal-empty", "vehicle": "coal-diesel", "seconds": 25 },
+    { "about": "A light train, soon at its highest speed", "route": "WattleCreek", "train": "branch-train", "vehicle": "nr-class", "seconds": 9 }
+  ],
+  "grip": [
+    { "route": "WattleCreek", "train": "branch-train", "atRest": 0.42 },
+    { "route": "Gilas", "train": "coal-loaded", "atRest": 0.44 }
+  ]
+}

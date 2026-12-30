@@ -1,0 +1,8 @@
+{
+  "about": "A garden steam locomotive: the same, higher and nearer.",
+  "like": "steam",
+  "fits": { "small": true },
+  "reach": 9,
+  "beats": { "pitch": 1.7 },
+  "compressor": null
+}

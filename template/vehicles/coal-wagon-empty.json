@@ -1,0 +1,11 @@
+{
+  "about": "The same wagon without coal.",
+  "like": "coal-wagon",
+  "id": "tb_coalwagon_empty",
+  "look": "kkbw-empty",
+  "name": "Coal wagon, empty",
+  "mass": 20,
+  "gravity": 1.1,
+  "davis": [330, 5, 0.9],
+  "brake": 15000
+}

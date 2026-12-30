@@ -1,0 +1,125 @@
+// This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
+//
+// Builds a railway's ground, track and structures with the page's own code, but without a screen, so that tools can
+// measure what a player would see. Plants stand as boxes of their own size. Trees have their real shapes.
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { register } from 'node:module';
+import { join } from 'node:path';
+import { root } from './engine.mjs';
+
+register('./scene-hooks.mjs', import.meta.url);
+const painter = new Proxy(() => painter, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : painter),
+  set: () => true,
+  apply: () => painter,
+});
+globalThis.document ??= {
+  createElement: () => ({ width: 0, height: 0, getContext: () => painter }),
+};
+
+export const THREE = await import('three');
+export const { plantMesh } = await import('../../web/view/land/plant-mesh.js');
+const [
+  { Land },
+  { Line },
+  { LEVELS },
+  { seedOf },
+  { Structures },
+  { placeScenery },
+  { Trains },
+  { moveRods },
+  { sizes },
+] = await Promise.all(
+  [
+    'land',
+    'line',
+    'quality',
+    'random',
+    'structures',
+    'scenery',
+    'trains',
+    'vehicle/steam',
+    'track/sizes',
+  ].map(name => import(`../../web/view/${name}.js`)),
+);
+
+/** Everything about a railway that stays the same, as engine-worker.js gives it to the page. */
+export { LEVELS, Land, Trains, moveRods, placeScenery, seedOf };
+
+export async function describe(session, scenery) {
+  const railway = await session.json('Railway');
+  railway.track = [];
+  railway.trackIndex = {};
+  for (let i = 0; i < railway.trackParts; i++) {
+    const points = await session.call('TrackPart', i);
+    if (points.length) {
+      railway.trackIndex[i] = railway.track.length;
+      railway.track.push(points);
+    }
+  }
+  railway.scenery = scenery;
+  return railway;
+}
+
+function plant(folder) {
+  const path = join(root, 'web', 'assets', 'models', folder);
+  const gltf = JSON.parse(
+    readFileSync(
+      join(
+        path,
+        readdirSync(path).find(name => name.endsWith('.gltf')),
+      ),
+      'utf8',
+    ),
+  );
+  const shapes = [];
+  for (const mesh of gltf.meshes) {
+    for (const part of mesh.primitives) {
+      const { min, max } = gltf.accessors[part.attributes.POSITION];
+      const w = max[0] - min[0];
+      const h = max[1] - min[1];
+      const l = max[2] - min[2];
+      shapes.push(new THREE.BoxGeometry(w, h, l).translate(0, h / 2 + Math.min(0, min[1]), 0));
+    }
+  }
+  return { shapes, material: new THREE.MeshStandardMaterial() };
+}
+
+export function buildScene(railway, level = 'high') {
+  const scene = new THREE.Scene();
+  const quality = LEVELS[level];
+  const scenery = placeScenery(railway);
+  const plain = {};
+  const materials = new Proxy(plain, {
+    get: (known, name) => (known[name] ??= new THREE.MeshStandardMaterial({ name: String(name) })),
+  });
+  const plants = Object.fromEntries(
+    ['tallgrass', 'dandelion', 'fern', 'shrub', 'rocks', 'stump', 'log', 'table', 'barrel'].map(
+      name => [name, plant(name)],
+    ),
+  );
+  const land = new Land(scene, materials, plants, railway, scenery, seedOf(railway.name), quality);
+  const line = new Line(scene, materials, railway, land, quality);
+  const structures = new Structures(
+    scene,
+    materials,
+    plants,
+    railway,
+    scenery,
+    land,
+    sizes(railway),
+    false,
+  );
+  return { scene, land, line, structures, size: sizes(railway) };
+}
+
+/** Runs a generator to its end. */
+export function finish(steps) {
+  for (;;) {
+    const { value, done } = steps.next();
+    if (done) {
+      return value;
+    }
+  }
+}

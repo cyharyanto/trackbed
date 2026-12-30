@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Trackbed.Browser</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- dotnet publish -p:Aot=true compiles ahead of time: faster steps, larger download. -->
+    <RunAOTCompilation Condition="'$(Aot)' == 'true'">true</RunAOTCompilation>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <NoWarn>$(NoWarn);IL2026;IL2104</NoWarn>
+    <CompressionEnabled>false</CompressionEnabled>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Engine/Engine.csproj" />
+    <Reference Include="GNU.Gettext"><HintPath>$(OpenRails)/3rdPartyLibs/GNU.Gettext.dll</HintPath></Reference>
+    <TrimmerRootAssembly Include="Trackbed.Core" />
+    <TrimmerRootAssembly Include="Trackbed.Engine" />
+    <TrimmerRootAssembly Include="GNU.Gettext" />
+  </ItemGroup>
+</Project>

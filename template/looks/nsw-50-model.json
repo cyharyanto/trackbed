@@ -1,0 +1,43 @@
+{
+  "about": "A ride-on model of the class 50, a little larger than one to eight of the gauge would be, as many are.",
+  "like": "nsw-50",
+  "scale": 0.1957,
+  "load": "model",
+  "paints": {
+    "black": {
+      "colour": "#7c1d18",
+      "dust": 0.08
+    },
+    "red": {
+      "colour": "#d8b04a",
+      "dust": 0.05
+    },
+    "smoke": {
+      "colour": "#17181a",
+      "dust": 0.15
+    }
+  },
+  "tender": {
+    "bogies": {
+      "kind": "plain",
+      "spread": 1.25,
+      "under": 0.98
+    },
+    "rider": {
+      "at": [
+        0,
+        2.74,
+        6.5
+      ]
+    }
+  },
+  "eye": {
+    "at": [
+      0,
+      6.7,
+      5.3
+    ]
+  },
+  "driver": null,
+  "reverser": null
+}

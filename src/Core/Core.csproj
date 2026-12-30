@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the unedited Open Rails simulation by link, with src/Platform standing in for what a browser lacks. -->
+  <PropertyGroup>
+    <AssemblyName>Trackbed.Core</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefineConstants>TRACE;ACTIVITY_EDITOR</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WarningLevel>0</WarningLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0649;CS0169;CS0414;CS0618;CA1416;SYSLIB0011;SYSLIB0014;NU1701;CS8632;CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(OpenRails)/Orts.IO/**/*.cs;$(OpenRails)/Orts.Common/**/*.cs;$(OpenRails)/Orts.Content/**/*.cs;$(OpenRails)/Orts.Settings/**/*.cs;$(OpenRails)/Orts.Parsers.Msts/**/*.cs;$(OpenRails)/Orts.Parsers.OR/**/*.cs;$(OpenRails)/Orts.Formats.Msts/**/*.cs;$(OpenRails)/Orts.Formats.OR/**/*.cs;$(OpenRails)/Orts.Simulation/**/*.cs"
+             Exclude="$(OpenRails)/**/AssemblyInfo.cs;$(OpenRails)/**/obj/**;$(OpenRails)/Orts.Common/ApplicationInfo.cs;$(OpenRails)/Orts.Common/SettingsStore.cs;$(OpenRails)/Orts.Formats.Msts/ShapeDescriptorFile.cs;$(OpenRails)/Orts.Common/SystemInfo.cs;$(OpenRails)/Orts.Common/Input/RailDriverDevice.cs;$(OpenRails)/Orts.Simulation/Common/Scripting/ScriptManager.cs" />
+    <Compile Include="../Platform/**/*.cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Reference Include="GNU.Gettext"><HintPath>$(OpenRails)/3rdPartyLibs/GNU.Gettext.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,31 @@
+{
+  "about": "GE 7FDL-16: the sixteen cylinders of the NR class, which fire evenly. Idle comes from a recording of an NR class locomotive at rest, at 446.5 turns a minute, by WeenyBeany (https://freesound.org/people/WeenyBeany/sounds/773336/, CC BY 4.0). Only numbers were taken: how strong each order and the noise between them are, and a steady tone of 474 Hz that belongs to no order. That this is the turbocharger is an assumption. Outside, the page's own idle then differs from the recording by 2 dB on average in each third of an octave above 150 Hz. The microphone seems to lose the bass below that, so its level is an assumption. No recording of this engine at work was found: half and full speed have the spectrum of the measured GE 7FDL-8, with the orders that stand out in this engine at idle. There the orders are evened out: a firing note far above its neighbours sounds loose, and strong neighbours beat a few times a cycle, which is heard as bands in time. No loose parts knock, because none are heard in the recording. scatter: chosen among 520,000 for the least rise and fall within a cycle in each band of hearing.",
+  "like": "ge-7fdl-8",
+  "fits": {"most":[961, 1201],"watts":null},
+  "engine": {"cylinders":16,"bank":8,"firing":8},
+  "heard": {
+    "scatter": 250767,
+    "lines": [
+      [-8, -24, -30, -24, -34, -40, -59, -19, -44, -59, -47, -22, -32, -49, -27, -13, -27, -30, -24, -31, -16, -19, -32, -11, -23, -26, -12, -20, -36, -22, -39, -24, -15, -18, -47, -22, -25, -27, -33, -32, -58, -34, -39, -39, -30, -41, -38, -39, -44, -38, -50, -52, -45, -37, -57, -35, -39, -56, -66, -43, -61, -55, -59, -65, -68, -41, -67, -53, -42, -73, -73, -44, -62, -52, -46, -46, -55, -66, -51, -66, -43, -65, -61, -48, -52, -58, -38, -58, -49, -46, -42, -57, -50, -59, -57, -48, -41, -43, -49, -44, -49, -61, -43, -60, -66, -62, -48, -37, -54, -45],
+      [-76, -73, -71, -63, -60, -37, -32, -18, -28, -28, -24, -16, -20, -24, -18, -10, -19, -21, -18, -22, -15, -17, -23, -12, -19, -20, -14, -18, -25, -19, -26, -22, -17, -18, -27, -18, -19, -20, -22, -20, -29, -20, -23, -23, -20, -26, -24, -27, -28, -26, -33, -34, -31, -27, -37, -27, -30, -39, -40, -34, -41, -41, -43, -53, -44, -36, -46, -43, -39, -48, -48, -42, -50, -46, -43, -44, -49, -52, -49, -63, -44, -54, -54, -49, -50, -54, -44, -60, -50, -48, -46, -54, -51, -55, -55, -51, -47, -47, -51, -48, -50, -56, -47, -63, -57, -57, -50, -45, -54, -49],
+      [-71, -76, -73, -53, -45, -32, -28, -13, -25, -25, -21, -13, -16, -21, -15, -7, -17, -19, -18, -23, -17, -20, -28, -17, -25, -28, -22, -28, -35, -31, -37, -37, -31, -32, -42, -34, -36, -36, -38, -39, -47, -38, -40, -40, -37, -42, -42, -43, -45, -42, -48, -49, -45, -41, -51, -40, -43, -51, -52, -45, -53, -51, -53, -60, -53, -44, -54, -50, -45, -54, -54, -44, -54, -49, -46, -46, -51, -54, -49, -62, -45, -54, -54, -48, -50, -53, -43, -59, -48, -47, -45, -53, -49, -53, -53, -50, -45, -46, -49, -46, -49, -54, -46, -61, -55, -55, -49, -43, -52, -48]
+    ],
+    "noise": [
+      [-31, -13, -7, -3, -8, -14, -24, -11, -10, -11, -15, -20, -35, -34, -34, -36],
+      [-31, -13, -6, -5, -7, -13, -23, -14, -14, -12, -16, -19, -32, -33, -36, -39],
+      [-35, -17, -7, -3, -8, -16, -26, -20, -20, -22, -20, -23, -35, -40, -46, -51]
+    ],
+    "swell": [
+      [0.015, 0.05, 0.02, 0.06, 0.015, 0.03, 0.03, 0.02],
+      [0.015, 0.05, 0.02, 0.06, 0.015, 0.03, 0.03, 0.02],
+      [0.015, 0.05, 0.02, 0.06, 0.015, 0.03, 0.03, 0.02]
+    ]
+  },
+  "series": {"most":110,"to":1100},
+  "open": {"outside":24},
+  "body": { "loose": [] },
+  "breath": { "share": 0.5, "inside": [-10, 9], "outside": [12, 6] },
+  "turbo": {"from":474,"to":1700,"whine":[0.022, -0.012]},
+  "rush": { "rest": 0.03, "rise": 0.01, "load": true },
+  "block": {"inside":0.0075,"outside":0.1}
+}

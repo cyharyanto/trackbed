@@ -1,0 +1,21 @@
+{
+  "about": "An invented ride-on car. No drawing of its air parts was found, so they are assumed: a pipe of 8 mm, and a cylinder 2 inches wide with a stroke of 2.5 inches. The cylinder is assumed to fill in 4 s and empty in 5 s.",
+  "brakeCylinder": { "diameter": 0.0508, "stroke": 0.0635 },
+  "brakeTimes": { "fill": 4, "empty": 5 },
+  "brakePipe": 0.008,
+  "id": "tb_ridecar",
+  "name": "Ride-on car",
+  "gauge": 0.184,
+  "width": 0.62,
+  "height": 0.62,
+  "length": 2.5,
+  "mass": 0.46,
+  "wheel": 0.07,
+  "wheelbase": 0.35,
+  "gravity": 0.35,
+  "davis": [34, 1.2, 0.35],
+  "barCoupling": true,
+  "coupling": "miniature",
+  "brake": 480,
+  "look": "ride-on-car"
+}

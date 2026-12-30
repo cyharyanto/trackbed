@@ -1,0 +1,8 @@
+// How Cloudflare Workers serves dist/: as static files, with no program of ours on the server. Such requests are free.
+// https://developers.cloudflare.com/workers/static-assets/
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "trackbed",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

@@ -1,0 +1,21 @@
+{
+  "about": "An invented ride-on car. People sit astride a low bench with their feet on the boards. All sizes are assumed.",
+  "paints": {"red": {"colour": "#8e1f1b", "dust": 0.15, "vary": [0.01, 0.05, 0.03]}, "cream": {"colour": "#e8d9a8", "dust": 0.15}, "frame": {"colour": "#2b2a29", "dust": 0.5}, "wood": {"colour": "#77593d", "dust": 0.35}, "leather": {"colour": "#6b241d", "dust": 0.15}},
+  "parts": [
+    {"part": "box", "paint": "frame", "size": [0.26, 0.05, 2.4], "at": [0, 0.19, 0]},
+    {"part": "box", "paint": "wood", "size": [0.149, 0.024, 2.33], "at": [0.254, 0.115, 0], "both": true, "note": "Boards for the feet, with a rail outside"},
+    {"part": "box", "paint": "frame", "size": [0.186, 0.025, 0.03], "at": [0.198, 0.095, -0.86], "both": true, "repeat": {"times": 3, "step": [0, 0, 0.86]}},
+    {"part": "rod", "paint": "frame", "from": [0.322, 0.13, -1.164], "to": [0.322, 0.13, 1.164], "r": 0.009, "both": true},
+    {"part": "box", "paint": "red", "size": [0.018, 0.2, 2.33], "at": [0.105, 0.31, 0], "both": true, "note": "The bench"},
+    {"part": "box", "paint": "cream", "size": [0.021, 0.012, 2.33], "at": [0.105, 0.36, 0], "both": true},
+    {"part": "box", "paint": "red", "size": [0.211, 0.2, 0.02], "at": [0, 0.31, -1.164], "ends": true},
+    {"part": "box", "paint": "leather", "size": [0.248, 0.045, 2.35], "at": [0, 0.42, 0]},
+    {"part": "rod", "paint": "bright", "from": [0.105, 0.44, -0.53], "to": [0.093, 0.71, -0.5], "r": 0.009, "both": true, "repeat": {"times": 3, "step": [0, 0, 0.8]}, "note": "Backs"},
+    {"part": "rod", "paint": "bright", "from": [-0.093, 0.71, -0.5], "to": [0.093, 0.71, -0.5], "r": 0.009, "repeat": {"times": 3, "step": [0, 0, 0.8]}},
+    {"part": "box", "paint": "leather", "size": [0.186, 0.13, 0.022], "at": [0, 0.62, -0.515], "repeat": {"times": 3, "step": [0, 0, 0.8]}},
+    {"part": "rod", "paint": "frame", "from": [0, 0.17, -1.16], "to": [0, 0.17, -1.27], "r": 0.015, "ends": true, "note": "Drawbar and safety chains"},
+    {"part": "rod", "paint": "frame", "from": [0.1, 0.17, -1.18], "to": [0.08, 0.12, -1.25], "r": 0.008, "both": true, "ends": true}
+  ],
+  "riders": {"at": [[0, 0.418, -0.8], [0, 0.418, 0], [0, 0.418, 0.8]], "taken": 0.86},
+  "bogies": {"kind": "plain", "at": [-0.825, 0.825], "spread": 0.27, "under": 0.165}
+}

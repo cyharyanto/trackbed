@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Trackbed.Engine</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <Reference Include="GNU.Gettext"><HintPath>$(OpenRails)/3rdPartyLibs/GNU.Gettext.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

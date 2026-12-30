@@ -1,0 +1,15 @@
+{
+  "about": "A four-stroke engine with sixteen cylinders, for smaller engines to be like. Assumed from the numbers of an EMD: none was measured.",
+  "like": "emd-16",
+  "engine": { "strokes": 4, "firing": 4 },
+  "turbo": {
+    "geared": null,
+    "whine": null,
+    "song": 0,
+    "jet": null,
+    "hiss": { "inside": 0.0092, "outside": 0.0106 }
+  },
+  "breath": { "share": 0.5, "inside": [-10, 9], "outside": [-8, 6] },
+  "rush": { "rest": 0.025, "rise": 0.04, "load": true },
+  "recording": null
+}

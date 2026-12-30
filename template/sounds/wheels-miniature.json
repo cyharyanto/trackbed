@@ -1,0 +1,15 @@
+{
+  "about": "Wheels of a garden railway.",
+  "like": "wheels",
+  "fits": { "small": true },
+  "reach": 3,
+  "pace": 4,
+  "roll": { "share": 0.5, "pitch": 1.4 },
+  "dull": { "within": 5 },
+  "brakes": {
+    "about": "Small cylinders and small holes: higher and much weaker. Assumed.",
+    "vent": { "note": 10000, "usual": 120000, "outside": 0.012 },
+    "valve": { "note": 6000, "inside": 0.008, "outside": 0.008 }
+  },
+  "joints": { "rail": 3, "bogies": 1.1, "axles": 0.22, "slowest": 0.6, "knocks": [[420, 1.5, 0.5, 0.05], [1500, 2, 0.16, 0.025]] }
+}

@@ -1,0 +1,7 @@
+{
+  "about": "An electric locomotive. Only its horn and its wheels are heard.",
+  "kind": "electric",
+  "fits": {  },
+  "reach": 45,
+  "horn": { "recording": "horn", "level": 0.6, "notes": [311, 370, 466], "made": 0.11, "cab": 4500 }
+}

@@ -1,0 +1,105 @@
+{
+  "note": "Invented.",
+  "id": "WattleCreek",
+  "name": "Wattle Creek Line",
+  "about": "A country branch, about 7 km of 1435 mm gauge",
+  "description": "An invented country branch of about seven kilometres, with two passing loops and four stations.",
+  "place": 2,
+  "gauge": 1.435,
+  "speedKmh": 80,
+  "climate": "dry-gum-country",
+  "firstName": "Wattle Creek",
+  "lastName": "Lyrebird Falls",
+  "trainStart": 40,
+  "origin": { "x": -300, "y": 62, "z": -200, "heading": 180 },
+  "tile": { "x": -5400, "z": 9200 },
+  "pieceLength": 40,
+  "gradeStep": 0.0025,
+  "signalOffset": 2.5,
+  "turnout": { "spacing": 5, "radius": 300, "angle": 5.7 },
+  "trainWidth": 3.5,
+  "yardGap": 80,
+  "track": [
+    ["straight", 30, 0],
+    ["station", "Wattle Creek", 110],
+    ["signal", "forward"],
+    ["straight", 20],
+    ["beside", "signalbox", -9],
+    ["yard", "Wattle Creek yard", [[120, "left"], [40, "right"]]],
+    ["straight", 80],
+    ["curve", 420, 34, 0.012],
+    ["straight", 120],
+    ["feature", "bridge", [["straight", 60, 0.006]], { "water": true, "angle": 80, "depth": 7 }],
+    ["straight", 200],
+    ["curve", 360, -58],
+    ["straight", 260, 0.004],
+    ["curve", 320, 41, 0],
+    ["straight", 120],
+    ["passingLoop", "Stringybark", 110],
+    ["straight", 140],
+    ["curve", 520, -37, -0.009],
+    ["straight", 180],
+    ["feature", "tunnel", [["straight", 160, -0.006]], { "hill": 17 }],
+    ["straight", 180],
+    ["curve", 300, 72, -0.004],
+    ["straight", 180, 0.006],
+    ["curve", 270, -66, 0.015],
+    ["straight", 420],
+    ["curve", 460, 28, 0.004],
+    ["straight", 100, 0],
+    ["passingLoop", "Gum Flat", 110],
+    ["straight", 200],
+    ["curve", 340, 63, 0.013],
+    ["straight", 320],
+    ["curve", 300, -84, 0.008],
+    ["straight", 240, 0],
+    ["level"],
+    ["signal", "forward"],
+    ["straight", 180],
+    ["station", "Lyrebird Falls", 110],
+    ["straight", 30]
+  ],
+  "trains": [
+    {
+      "id": "branch-steam",
+      "label": "Steam",
+      "name": "Branch steam train",
+      "set": "TB_BRANCH",
+      "speedKmh": 80,
+      "vehicles": ["branch-steam", { "vehicle": "branch-coach", "times": 2 }]
+    },
+    {
+      "id": "branch-train",
+      "label": "Diesel",
+      "name": "Branch train",
+      "set": "TB_BRANCH",
+      "speedKmh": 80,
+      "vehicles": ["nr-class", { "vehicle": "branch-coach", "times": 3 }]
+    }
+  ],
+  "timetables": [
+    {
+      "id": "morning",
+      "name": "Morning on the branch",
+      "about": "Two trains share a single line, and pass at Gum Flat.",
+      "trains": [
+        {
+          "name": "Steam to Lyrebird Falls",
+          "briefing": "Leave at 9.30. Call at Stringybark and at Gum Flat, where the diesel from Lyrebird Falls passes you.",
+          "train": "branch-steam",
+          "path": "outbound-loops",
+          "start": "09:30",
+          "stops": { "Stringybark": "09:34-09:35", "Gum Flat": "09:40-09:42", "Lyrebird Falls": "09:46" }
+        },
+        {
+          "name": "Diesel to Wattle Creek",
+          "briefing": "Leave at 9.32. Call at Gum Flat, pass the steam train there, and go on to Stringybark.",
+          "train": "branch-train",
+          "path": "return",
+          "start": "09:32",
+          "stops": { "Gum Flat": "09:36-09:42", "Stringybark": "09:47-09:48", "Wattle Creek": "09:52" }
+        }
+      ]
+    }
+  ]
+}

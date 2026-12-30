@@ -1,0 +1,170 @@
+// This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
+//
+// Decides what grows where in one square of land. The climate says which plants there are and how many. Here are the ways in
+// which they spread: woods in clumps, planted rows, trees where people live, and undergrowth.
+
+import * as THREE from 'three';
+import { hash, layered, seeded } from '../random.js';
+
+const FIELD = 0.14; // above this the land is planted, on a pattern from -1 to 1
+const WILD = 0.1; // below this nobody plants, so that a strip stays open between a field and the wild
+
+/** A number, or one between the two that a list gives. */
+const between = (range, random) =>
+  Array.isArray(range) ? range[0] + random() * (range[1] - range[0]) : range;
+
+const shade = ({ hue, saturation, light }, random) =>
+  new THREE.Color().setHSL(
+    between(hue, random),
+    between(saturation, random),
+    between(light, random),
+  );
+
+/** One name out of a mix such as { "gum": 2, "palm": 1 }, where a gum is twice as likely. */
+function choose(mix, random) {
+  const names = Object.keys(mix);
+  if (names.length === 1) {
+    return names[0];
+  }
+  const sum = names.reduce((total, name) => total + mix[name], 0);
+  let left = random() * sum;
+  return names.find(name => (left -= mix[name]) < 0) ?? names.at(-1);
+}
+
+export class Planting {
+  /** trees: their shapes by name, from treeShapes. */
+  constructor(land, climate, trees) {
+    Object.assign(this, { land, climate, trees });
+    this.farmed = climate.growth.some(({ rule }) => rule === 'rows');
+  }
+
+  /** The plants of one square: a list of { shape, material, places, ... }. */
+  *grow(cx, cz) {
+    const { land } = this;
+    const square = {
+      cx,
+      cz,
+      random: seeded(hash(cx, cz, land.seed)),
+      trees: Object.fromEntries(Object.keys(this.trees).map(name => [name, []])),
+    };
+    for (const rule of this.climate.growth) {
+      yield* this[rule.rule](rule, square);
+    }
+    const chosen = Object.entries(this.trees).flatMap(([name, parts]) =>
+      parts.map(part => ({ ...part, name: 'a tree', places: square.trees[name] })),
+    );
+    yield;
+    for (const [name, plants] of Object.entries(this.climate.undergrowth)) {
+      if (plants.chance === undefined || square.random() < plants.chance) {
+        yield* this.scatter(land.plants[name], plants, square, chosen);
+      }
+    }
+    return chosen.filter(({ places }) => places.length);
+  }
+
+  // --- the lie of the land ---
+  wooded(x, z) {
+    return layered(x / 170, z / 170, this.land.seed + 77, 3);
+  }
+
+  planted(x, z) {
+    return this.farmed ? layered(x / 520, z / 520, this.land.seed + 141, 3) : -1;
+  }
+
+  /** A place in the square, or null where nothing may grow. */
+  spot({ cx, cz, random }, margin) {
+    const { land } = this;
+    const x = (cx + random()) * land.square;
+    const z = (cz + random()) * land.square;
+    const near = land.nearest(x, z);
+    const free = near.distance > margin && land.isClear(x, z, margin * 0.35) && !land.isWet(x, z);
+    return free ? { x, z, near } : null;
+  }
+
+  stand(rule, { trees, random }, { x, z, near }) {
+    const name = choose(rule.mix, random);
+    const tints = rule.tints?.[name];
+    const tint = shade(tints ? tints[Math.floor(random() * tints.length)] : rule.tint, random);
+    const size = between(rule.sizes?.[name] ?? rule.size, random);
+    trees[name].push(this.land.standing(x, z, near, size, random, tint, rule.lean));
+  }
+
+  // --- the rules ---
+  *wood(rule, square) {
+    for (let i = 0; i < rule.count; i++) {
+      const place = this.spot(square, rule.margin);
+      if (i % 20 === 19) {
+        yield;
+      }
+      if (
+        place &&
+        this.planted(place.x, place.z) <= WILD &&
+        this.wooded(place.x, place.z) >= between(rule.thicket, square.random)
+      ) {
+        this.stand(rule, square, place);
+      }
+    }
+  }
+
+  // Each second row is shifted by half a gap, so that every tree has six neighbours at the same distance.
+  *rows(rule, square) {
+    const { land } = this;
+    const { cx, cz, random } = square;
+    const across = rule.spacing;
+    const along = across * 0.866;
+    let made = 0;
+    for (let j = Math.ceil((cz * land.square) / along); j * along < (cz + 1) * land.square; j++) {
+      const shift = (j & 1) / 2;
+      const first = Math.ceil((cx * land.square) / across - shift);
+      for (let i = first; (i + shift) * across < (cx + 1) * land.square; i++) {
+        const x = (i + shift) * across + (random() - 0.5) * 0.8;
+        const z = j * along + (random() - 0.5) * 0.8;
+        if (this.planted(x, z) <= FIELD || random() < rule.missing) {
+          continue;
+        }
+        if (++made % 24 === 0) {
+          yield;
+        }
+        const near = land.nearest(x, z);
+        if (near.distance >= rule.margin && land.isClear(x, z, 4) && !land.isWet(x, z)) {
+          this.stand(rule, square, { x, z, near });
+        }
+      }
+    }
+  }
+
+  *homes(rule, square) {
+    for (let i = 0; i < rule.count; i++) {
+      const place = this.spot(square, rule.margin);
+      if (place && place.near.distance <= rule.within && this.planted(place.x, place.z) <= WILD) {
+        this.stand(rule, square, place);
+      }
+    }
+    yield;
+  }
+
+  /** Undergrowth from photographed plants. Each has several shapes, which share the count. */
+  *scatter(model, plants, square, chosen) {
+    const { land } = this;
+    const { random } = square;
+    const { count, margin, size, tint, wooded = -Infinity, damp = false } = plants;
+    const each = (count / model.shapes.length) * land.quality.plants;
+    for (const [k, shape] of model.shapes.entries()) {
+      const places = [];
+      for (let i = 0; i < each; i++) {
+        const place = this.spot(square, margin);
+        if (
+          place &&
+          (this.wooded(place.x, place.z) > wooded || (damp && land.isWet(place.x + 3, place.z)))
+        ) {
+          const scale = between(size, random);
+          const colour = tint && shade(tint, random);
+          places.push(land.standing(place.x, place.z, place.near, scale, random, colour, 0.15));
+        }
+      }
+      const thin = model.far && { shape: model.far.shapes[k], material: model.far.material };
+      chosen.push({ shape, material: model.material, name: 'a plant', places, thin });
+      yield;
+    }
+  }
+}

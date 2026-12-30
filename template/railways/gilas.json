@@ -1,0 +1,37 @@
+{
+  "note": "The climb from Baturaja over the hills at Gilas towards Martapura, in Sumatera Selatan, on which the long coal trains called Babaranjang run. Measured by tools/import-place.mjs. The real line has had two tracks since 2018. This one has one, with loops at Sepancar and Gilas, so that trains must meet. Sources: gilas.md.",
+  "id": "Gilas",
+  "name": "Gilas Coal Line",
+  "about": "Coal trains in the hills of Sumatera Selatan: 25 km of 1067 mm gauge from real map and height data",
+  "description": "The climb over the hills at Gilas in Sumatera Selatan, from map and elevation data, with long coal trains.",
+  "place": 0,
+  "gauge": 1.067,
+  "speedKmh": 60,
+  "climate": "wet-tropics",
+  "firstName": "Baturaja side",
+  "lastName": "Martapura side",
+  "trainStart": 40,
+  "signalOffset": 2.5,
+  "trainWidth": 3.6,
+  "yardGap": 80,
+  "tile": { "x": 13340, "z": 14500 },
+  "survey": "gilas",
+  "trains": [
+    {
+      "id": "coal-loaded",
+      "label": "Loaded",
+      "name": "Loaded coal train",
+      "set": "TB_COAL",
+      "speedKmh": 60,
+      "vehicles": [{ "vehicle": "coal-diesel", "times": 3 }, { "vehicle": "coal-wagon", "times": 42 }]
+    },
+    {
+      "id": "coal-empty",
+      "label": "Empty",
+      "name": "Empty coal train",
+      "set": "TB_COAL",
+      "speedKmh": 60,
+      "vehicles": ["coal-diesel", { "vehicle": "coal-wagon-empty", "times": 40 }]
+    }
+  ]
+}

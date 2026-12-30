@@ -1,0 +1,17 @@
+# Only code is laid out by Prettier. Looks and sounds keep one part on each line, and pages of text are laid out by hand.
+*
+!*/
+!*.js
+!*.mjs
+upstream/
+content/
+dist/
+artifacts/
+evidence/
+test-results/
+node_modules/
+.dotnet/
+.wrangler/
+web/vendor/
+web/assets/
+web/assets-high/

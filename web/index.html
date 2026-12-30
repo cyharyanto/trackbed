@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trackbed</title>
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Build and run any railway. Simulation by Open Rails.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317483a'/%3E%3Cpath d='M9 4h3l-2 24H6zM20 4h3l3 24h-4z' fill='%23f3eddc'/%3E%3Cpath d='M6 9h20M5 16h22M4 23h24' stroke='%23e2ad3a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body>
+<canvas id="view" aria-label="View of the railway"></canvas>
+<canvas id="cab" aria-hidden="true" hidden></canvas>
+
+<main id="welcome">
+  <img class="poster" src="cover.webp" width="1920" height="1080" alt="A train on one of the railways, as drawn by Trackbed.">
+  <section>
+    <h1>Trackbed</h1>
+    <p class="tagline">Feel the weight of real trains, right in your browser.</p>
+    <p>No arcade brakes here: 3,264 tonnes of coal train stop when they are ready. Pick a railway and see.</p>
+    <form id="choose" hidden>
+      <fieldset id="railways"><legend>Railway</legend></fieldset>
+      <div id="own">
+        <button id="pickFolder" class="folder" type="button" hidden>Add a folder from your computer</button>
+        <label class="folder" id="folderLabel">Add a folder from your computer<input id="folder" type="file" webkitdirectory multiple></label>
+        <button id="forget" class="folder" type="button" hidden>Remove this folder from the list</button>
+        <p class="fine">Routes and trains made for Open Rails: choose the folder that holds ROUTES, TRAINS and GLOBAL. Your files stay on this device.</p>
+      </div>
+      <p id="chooseNote" class="note" role="alert" hidden></p>
+      <label id="routeBox" hidden>Route<select id="route"></select></label>
+      <label>What to drive<select id="activity"></select></label>
+      <div id="freely">
+        <div class="pair">
+          <label id="engineBox">Locomotive<select id="engine"></select></label>
+          <label>Train<select id="train"></select></label>
+        </div>
+        <div class="pair">
+          <label>Starting at<select id="start"></select></label>
+          <label>Heading to<select id="path"></select></label>
+        </div>
+        <div class="when">
+          <fieldset class="choice" id="times"><legend>Time of day</legend></fieldset>
+          <label>Exactly<input id="time" type="time" value="06:10"></label>
+        </div>
+      </div>
+      <div id="conditions" class="pair">
+        <fieldset class="choice" id="weathers"><legend>Weather</legend></fieldset>
+        <label id="seasonBox" hidden>Season<select id="season"><option value="0">Spring</option><option value="1" selected>Summer</option><option value="2">Autumn</option><option value="3">Winter, with snow</option></select></label>
+      </div>
+      <div id="chosen" role="status"></div>
+      <fieldset class="choice" id="levels"><legend>Picture</legend></fieldset>
+      <button class="go">Drive</button>
+    </form>
+    <p class="extras"><button id="openSaved" type="button">Saved drives</button> <button type="button" data-opens="options">Options</button> <button type="button" data-opens="keys">Keys</button> <button id="keepAll" type="button" hidden></button></p>
+    <p id="keepNote" class="fine" role="status" hidden></p>
+    <p class="fine">Simulation by <a href="https://www.openrails.org/">Open Rails</a>. <button class="link" data-opens="credits">Credits and licence</button>. <a href="https://github.com/cyharyanto/trackbed">Look inside on GitHub</a>, and learn how it works.</p>
+  </section>
+</main>
+
+<div id="loading" hidden><p id="loadingText" role="status">Fetching the engine</p><div class="track"><div id="bar"></div></div><button id="again" hidden>Back</button></div>
+
+<div id="drive" hidden>
+  <header><strong id="railwayName"></strong><span id="clock"></span><nav><button id="camera">Outside</button><span id="along" role="group" aria-label="Vehicle to look at"><button id="towardsFront" aria-label="Next vehicle towards the front">‹</button><output id="watched"></output><button id="towardsBack" aria-label="Next vehicle towards the back">›</button></span><button id="pause">Pause</button><button id="save">Save</button><button data-opens="keys" aria-label="Keys and options">?</button><button id="leave">Leave</button></nav></header>
+  <details id="stats"><summary>Train stats</summary>
+    <div>
+      <section id="faults" hidden><h3>Not used in this drive</h3><p>These parts are missing, damaged or not understood. The drive goes on without them.</p><ul></ul></section>
+      <section>
+      <canvas aria-label="Track plan with trains, signals and switches"></canvas>
+      <button id="planScale" aria-pressed="false">Whole line</button>
+      <h3>Forces on the train</h3><div class="forces" data-stats="forces"></div>
+      </section><section>
+      <dl data-stats="facts"></dl>
+      <h3>Air brake</h3><dl data-stats="air"></dl>
+      <h3>Vehicles</h3><table><thead><tr><th></th><th>Mass</th><th>Brake</th><th>Coupling</th></tr></thead><tbody data-stats="cars"></tbody></table>
+      <p data-stats="speeds"></p>
+      </section>
+    </div>
+  </details>
+  <p id="toast" role="status"></p>
+  <footer>
+    <label class="lever power"><span>Power</span><input id="throttle" type="range" min="0" max="100" value="0"><output id="throttleText">Idle</output></label>
+    <div class="panel">
+      <div id="speedBox"><b id="speed">0</b><span id="speedUnit">km/h</span><span id="limit"></span></div>
+      <dl><div><dt>Signal</dt><dd><i id="lamp"></i><span id="signal"></span></dd></div><div><dt>Next</dt><dd id="station"></dd></div><div><dt>Slope</dt><dd id="grade"></dd></div><div><dt>Air</dt><dd id="pressure" title="Brake pipe / brake cylinder"></dd></div></dl>
+      <div class="keys"><div class="row"><div id="reverser" role="group" aria-label="Direction"><button value="1" aria-pressed="true">Forward</button><button value="0" aria-pressed="false">Neutral</button><button value="-1" aria-pressed="false">Reverse</button></div><button id="horn">Horn</button></div>
+      <div class="row more"><button id="switchAhead">Switch ahead</button><button id="askSignal">Ask to pass signal</button><button id="cocks" aria-pressed="false" hidden>Cylinder cocks</button><label id="cutoffBox" hidden>Cutoff <input id="cutoff" type="range" min="5" max="85" value="75"><output id="cutoffText">75%</output></label></div></div>
+    </div>
+    <label class="lever brake"><span>Brake</span><input id="trainBrake" type="range" min="0" max="110" value="60"><output id="trainBrakeText">60%</output></label>
+  </footer>
+</div>
+
+<dialog id="keys"><h2>Keys</h2>
+<p>Press a key in this list to choose another one.</p>
+<table><tbody id="keyList"></tbody></table>
+<p>Tap a vehicle to look at it. Drag to look around. Scroll or pinch to move closer. Air shows the brake pipe, then the brake cylinder: the pipe falls and the cylinder fills as the brakes go on.</p>
+<p class="ends"><button id="usualKeys" type="button" hidden>Usual keys</button> <button type="button" data-opens="options">Options</button> <button type="button" data-opens="credits">Credits</button> <button type="button" data-close>Close</button></p></dialog>
+
+<dialog id="options"><h2>Options</h2>
+<fieldset class="choice" id="units"><legend>Units</legend></fieldset>
+<label class="loudness">Volume<input id="volume" type="range" min="0" max="100"></label>
+<fieldset id="settings"><legend>Simulation</legend><p class="fine">These are settings of Open Rails. They count from the next drive on.</p></fieldset>
+<p class="ends"><button type="button" data-close>Close</button></p></dialog>
+
+<dialog id="saved"><h2>Saved drives</h2>
+<p>Save with the button above the picture, or with its key. Saved drives stay on this device, until the data of this site is cleared in the browser. Put one that matters into a file.</p>
+<p id="savedNote" class="note" role="alert" hidden></p>
+<p id="savedNone">There is none yet.</p>
+<ul id="savedList"></ul>
+<p class="ends"><label class="file">Open a file<input id="savedFile" type="file" accept=".trackbed-drive"></label> <button type="button" data-close>Close</button></p></dialog>
+
+<dialog id="credits"><h2>Credits and licence</h2>
+<p>Train physics, signalling and file reading are the work of the <a href="https://www.openrails.org/">Open Rails</a> contributors, from their <a href="https://github.com/openrails/openrails">source code</a>. Trackbed is a separate project and is not endorsed by them.</p>
+<p>Drawing uses <a href="https://threejs.org/">three.js</a>. Ground, plants and skies are from <a href="https://polyhaven.com/">Poly Haven</a>. Railways that follow a real place use map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and heights from Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA, all rights reserved. The full list of works and licences is in <a href="CREDITS.txt">credits</a>.</p>
+<p>Trackbed is free software under the <a href="LICENSE.txt">GNU Affero General Public License, version 3</a> or later. Open Rails, and the part that joins it to the page, are under the <a href="LICENSE-GPL.txt">GNU General Public License, version 3</a> or later. It comes with no warranty. The <a href="https://github.com/cyharyanto/trackbed">complete source</a> names the exact version of Open Rails in it.</p>
+<p class="ends"><button type="button" data-close>Close</button></p></dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
