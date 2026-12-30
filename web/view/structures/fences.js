@@ -7,7 +7,9 @@ import { wayAlong } from './sweep.js';
 
 const MINIATURE = { high: 1.05, thick: 0.045, lines: [0.28, 0.5, 0.72, 0.92] };
 const AROUND_A_HOUSE = { high: 1.25, thick: 0.05, lines: [0.16, 0.36, 0.56, 0.76, 0.95] };
-const FULL_SIZE = { high: 1.6, thick: 0.07, lines: [0.2, 0.42, 0.64, 0.88, 1.12] };
+// Thin posts of steel, with a stout one of timber now and then that takes the pull of the wires.
+const FULL_SIZE = { high: 1.6, thick: 0.085, lines: [0.2, 0.42, 0.64, 0.88, 1.12], timber: 7 };
+const STEEL = { high: 1.35, thick: 0.02 };
 
 // Post and wire along both sides, wherever there is room for it.
 export function fences(site, track, features) {
@@ -68,7 +70,7 @@ export function fences(site, track, features) {
   drawFence(site, posts, wires, MINIATURE);
 }
 
-/** Post and wire along runs of places [x, z], one post at each. It stops wherever there is no room for it. low: the fence of a house, which stands on cleared ground. */
+/** Post and wire along runs of places [x, z], one post at each. It stops wherever there is no room for it, and returns what it drew. low: the fence of a house, which stands on cleared ground. */
 export function stringFence(site, runs, { low = false } = {}) {
   const { land } = site;
   const posts = [];
@@ -89,19 +91,40 @@ export function stringFence(site, runs, { low = false } = {}) {
       last = at;
     }
   }
-  drawFence(site, posts, wires, low ? AROUND_A_HOUSE : FULL_SIZE);
+  return drawFence(site, posts, wires, low ? AROUND_A_HOUSE : FULL_SIZE);
 }
 
-function drawFence(site, posts, wires, { high, thick, lines }) {
+function standPosts(places, { high, thick }, sides, material) {
   const post = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(thick * 0.78, thick, high, 7).translate(0, high * 0.43, 0),
-    site.m.sleeper,
-    Math.max(1, posts.length),
+    new THREE.CylinderGeometry(thick * 0.78, thick, high, sides).translate(0, high * 0.43, 0),
+    material,
+    Math.max(1, places.length),
   );
   const matrix = new THREE.Matrix4();
-  posts.forEach((p, i) => post.setMatrixAt(i, matrix.makeTranslation(p.x, p.y, p.z)));
+  places.forEach((p, i) => post.setMatrixAt(i, matrix.makeTranslation(p.x, p.y, p.z)));
+  post.count = places.length;
+  post.castShadow = true;
+  return post;
+}
+
+/** timber: every so many posts one is of timber, and the others are of steel. Without it all are of timber. */
+function drawFence(site, posts, wires, { high, thick, lines, timber = 1 }) {
+  const isTimber = i => i % timber === 0 || i === posts.length - 1;
+  const post = standPosts(
+    posts.filter((_, i) => isTimber(i)),
+    { high, thick },
+    7,
+    site.m.sleeper,
+  );
+  const steel = standPosts(
+    posts.filter((_, i) => !isTimber(i)),
+    STEEL,
+    4,
+    site.m.steel,
+  );
+  const matrix = new THREE.Matrix4();
   const wire = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.004, 0.004, 1, 4),
+    new THREE.CylinderGeometry(0.004, 0.004, 1, 3, 1, true),
     site.m.wire,
     Math.max(1, wires.length * lines.length),
   );
@@ -122,12 +145,12 @@ function drawFence(site, posts, wires, { high, thick, lines }) {
       wire.setMatrixAt(n++, matrix);
     }
   }
-  post.count = posts.length;
   wire.count = n;
-  post.castShadow = true;
-  for (const mesh of [post, wire]) {
+  for (const mesh of [post, steel, wire]) {
     mesh.receiveShadow = true;
     mesh.computeBoundingSphere();
     site.scene.add(mesh);
   }
+  const { center: middle, radius } = post.boundingSphere;
+  return { posts: [post, steel], wire, middle, radius };
 }

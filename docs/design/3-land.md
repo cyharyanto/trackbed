@@ -6,7 +6,7 @@
 
 **Numbers:** `template/climates/`
 
-**Code:** `web/view/land/earth.js` (the shape of the land), `web/view/land.js` (follows the eye), `web/view/land/` (ground, trees, plants, grass, hills and the places of farms), `web/view/structures/farm.js`, `web/view/animals.js` and `web/view/animals/`, `web/view/random.js`
+**Code:** `web/view/land/earth.js` (the shape of the land), `web/view/land.js` (follows the eye), `web/view/land/` (ground, trees, plants, grass, hills, and the places of farms and dams), `web/view/structures/` (`farm.js`, `farm-sheds.js`, `paddocks.js`, `verge.js`), `web/view/materials/rusty-iron.js`, `web/view/animals.js` and `web/view/animals/`, `web/view/random.js`
 
 ## The idea
 
@@ -100,30 +100,69 @@ flowchart LR
   R -- wood --> W["try random places. Keep those where a smooth pattern says 'thicket'"]
   R -- rows --> P["planted land: a grid with each second row shifted by half a gap"]
   R -- homes --> K["random places near the track"]
+  R -- shelter --> Q["around each farmhouse, most of them behind it"]
   W --> C{"far enough from track, water and buildings?"}
   P --> C
   K --> C
+  Q --> C
   C -- yes --> T["choose a kind from the mix, then its colour, size and turn"]
 ```
 
 `mix` is a lottery: in `{ "gum": 2, "palm": 1 }` a gum has two tickets and a palm has one. A tree is grown in one of two forms: `limbs`, a trunk that divides again and again, or `palm`, a stem with a crown of long leaves.
 
-## Farms: every place has a reason
+## Farms: count the real ones first
 
-Trees may stand by chance. People choose. So a farm is placed by asking what a farmer would ask:
+How many farms belong beside a line? Guessing gave one every 1.1 km, always 80 to 170 m away, always a house with a shed. Counting gave another picture. Three real stretches in New South Wales were measured: Goulburn to Yass, Orange to Wellington, and Moss Vale to Robertson, some 210 km of line outside the towns.
+
+| Within 500 m of the line | Goulburn | Orange | Moss Vale | Here, on Wattle Creek |
+|---|---|---|---|---|
+| Farms and lone buildings on each km | 1.7 | 1.9 | 2.4 | 1.9 |
+| Line with none in sight | 35 % | 35 % | 45 % | 36 % |
+| Places with a single building | 48 % | 44 % | 40 % | drawn from the same mix |
+| Dams on each km | 2.7 | 2.8 | 2.9 | 2.6 |
+
+**Check whether a map is complete before you count on it.** OpenStreetMap knows 28 buildings beside the country line at Orange. Footprints found in satellite pictures show 598. A count from the first source alone would have been twenty times too low, and nothing in it would have looked wrong.
+
+The landscape file holds these numbers for each square kilometre. The program then asks what a farmer would ask:
 
 ```mermaid
 flowchart TB
-  A["about every kilometre, try fourteen places 80 to 170 m from the track"] --> B{"gentle ground? free of track, water and stations? within sight?"}
-  B -- "the gentlest one wins" --> H["house, facing the track"]
-  B -- "all too steep" --> N["no farm here: this is how a mountain stays wild"]
-  H --> S["shed and yard beside it, on levelled ground"]
-  H --> R["road to the nearest crossing, with power poles along it"]
-  H --> P["herds on open land. The first one gets the windmill and its trough"]
-  P --> F["fence between the herds and the railway"]
+  A["one place in every 80 m of land, up to 500 m from the line"] --> B{"gentle ground?"}
+  B -- no --> N["no farm here: this is how a mountain stays wild"]
+  B -- yes --> L["a lottery: good land has more tickets, so farms bunch together"]
+  L --> H["home: house, sheds, road, wires, shelter trees"]
+  L --> S["a shed that stands alone"]
+  L --> D["dam: hollows have more tickets, because water gathers there"]
+  L --> G["herd: places near a dam have more tickets. One without a dam gets a windmill"]
 ```
 
-The landscape file says how often, how far and how steep, and which animals. The program knows the reasons.
+The land close to the line and the land further out are drawn separately. With so few farms, one lottery for all of it left the near strip empty by chance.
+
+**A lottery with weights, in one line.** Give each place the number `-ln(random) / weight` and take the smallest. A place with twice the weight wins twice as often, and none is taken twice.
+
+## A dam that holds its water
+
+A dam is a hollow with the earth thrown up on the low side. The ground is the old ground, changed by three rules:
+
+```text
+in the water     level - depth
+the wall         never lower than  level + wall, which leans down on both sides
+the cut          never higher than  level + 0.45 × the way from the shore
+```
+
+The wall is highest where the land falls away. The validator walks around each shore and asks whether the bank stands above the water. It found five of the first nineteen leaking, at their sides, where nobody had looked.
+
+## Two grasses
+
+From a train the strongest line in this country is the railway's fence. Inside it nothing grazes, so the grass stands high and dry. Beyond it, stock keeps it short and green. `verge` and `paddock` in the landscape file describe the two. The verge also carries the telegraph and the road on which the line is looked after.
+
+## Rust comes in sheets
+
+Corrugated iron is laid in sheets, and each rusts at its own pace, because some were replaced. So a dot of rust is decided by three things: the age of the roof, a chance of its own for each sheet, and streaks and spots from smooth noise. Water stays where one sheet lies over the next, so rust begins there.
+
+## Shade where shadows end
+
+True shadows are worked out only around the train: 130 m on High. Trees beyond seemed to float. So each distant tree gets a soft dark patch on the ground, stretched away from the sun, that fades in where the true shadows fade out. And when one looks towards the sun, crowns are drawn darker, because one sees their shaded side.
 
 ## Animals: one skin over muscles and bones
 
@@ -153,6 +192,7 @@ A cow comes out at 0.59 cubic metres. Living bodies are about as dense as water,
 | Work the land out while driving | Store it | A few kilobytes for a landscape without end | Time on the player's device, so it must be done in slices |
 | Chance that repeats | Real chance | The same place looks the same tomorrow, for everybody, and a test can look at it | One must take care that nothing depends on the order of the work |
 | The land follows the track | The track follows the land | The railway is what people come for, and it must be drivable | A real valley may come out a little wrong |
+| Count real farms, then draw places by lottery | Copy the map of a real place | It gives any line the right density, also an invented one | It is right on average, and no farm is a real one |
 | Animals as volumes with one skin | Models from a library | Every part is joined, a few numbers make another animal, and nothing is downloaded | Building the skins takes about a second when a drive opens |
 | What grows is in a file | A program for each landscape | One can add a landscape without programming | The file can only say what the rules know |
 
@@ -163,7 +203,13 @@ How to read such a table, and how to make your own, is in [guide 0](0-engineerin
 - The land takes no part in the simulation. The train follows the track, whatever the ground looks like.
 - Animals walk through each other and through trees. They keep away from the track, water and buildings.
 - Nobody hears them yet.
+- Herds are smaller than real ones: about 3 dry sheep equivalents on a hectare, where good pasture feeds 10.
+- A dam or a road far from the line is drawn with coarse ground, so its edges are rough.
 - Streams are carved where a bridge needs one. There are no rivers that flow through the whole land.
+
+## Sources
+
+The counts come from the [building footprints of Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints), the [water areas of NSW Spatial Services](https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Water_Theme/FeatureServer) and the railways of [OpenStreetMap](https://www.openstreetmap.org/copyright). Only the numbers are used here. What pasture feeds: [stocking rates, NSW Government](https://www.nsw.gov.au/regional-and-primary-industries/livestock/production/stocking-rates).
 
 ## Try it
 

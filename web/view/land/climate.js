@@ -8,6 +8,7 @@ const RULES = {
   wood: ['count', 'margin', 'thicket'],
   rows: ['spacing', 'margin', 'missing'],
   homes: ['count', 'margin', 'within'],
+  shelter: ['count', 'margin', 'within'],
 };
 const FORMS = {
   limbs: ['seed', 'height', 'limbs', 'reach', 'spray', 'sprays', 'leaves', 'trunk'],
@@ -21,7 +22,20 @@ const PLACES = {
 const LEAVES = ['leaves', 'fronds', 'palm', 'banana'];
 const UNDERGROWTH = ['shrub', 'fern', 'rocks', 'stump', 'log'];
 
-const FARMS = ['every', 'away', 'rise', 'walls', 'roofs', 'herds'];
+const FARMS = [
+  'homes',
+  'sheds',
+  'buildings',
+  'within',
+  'rise',
+  'dams',
+  'walls',
+  'renders',
+  'trims',
+  'roofs',
+  'rust',
+  'herds',
+];
 const HERD = ['animal', 'count', 'spread'];
 const ANIMAL = ['height', 'long', 'wide', 'leg', 'neck', 'head', 'lift', 'coat', 'face', 'legs'];
 
@@ -55,7 +69,8 @@ function ruleFaults(rule, trees) {
 const without = things =>
   Object.fromEntries(Object.entries(things).filter(([name]) => name !== 'about'));
 
-function farmFaults({ farms, animals = {} }) {
+function farmFaults(climate) {
+  const { farms, animals = {} } = climate;
   if (!farms) {
     return [];
   }
@@ -64,14 +79,39 @@ function farmFaults({ farms, animals = {} }) {
     return absent;
   }
   return [
-    ...farms.herds.flatMap(herd => missing('a herd', herd, HERD)),
-    ...farms.herds
+    ...missing('the climate', climate, ['verge', 'paddock']),
+    ...missing('verge', climate.verge ?? {}, [
+      'fence',
+      'thick',
+      'height',
+      'stalks',
+      'telegraph',
+      'road',
+    ]),
+    ...missing('paddock', climate.paddock ?? {}, ['drought', 'height', 'flowers']),
+    ...missing('dams', farms.dams, ['count', 'size']),
+    ...missing('herds', farms.herds, ['count', 'kinds']),
+    ...(farms.herds.kinds ?? []).flatMap(herd => missing('a herd', herd, HERD)),
+    ...(farms.herds.kinds ?? [])
       .filter(({ animal }) => !animals[animal])
       .map(({ animal }) => `a herd names the animal ${animal}, which is not described`),
     ...Object.entries(without(animals)).flatMap(([name, kind]) =>
       missing(`the animal ${name}`, kind, ANIMAL),
     ),
   ];
+}
+
+/**
+ * Trees and colours may come from another landscape by `like`. How people farm belongs to a country, so a landscape says that itself.
+ * own: what its file holds. whole: with all that it is like.
+ */
+export function borrowedPeople(own, whole) {
+  return ['farms', 'animals']
+    .filter(word => whole[word] && own[word] === undefined)
+    .map(
+      word =>
+        `it takes its ${word} from the landscape that it is like. Describe its own, or write "${word}": null`,
+    );
 }
 
 /** What is wrong with a climate, in words that say what to change. */

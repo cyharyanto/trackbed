@@ -5,12 +5,14 @@
 //
 //   node tests/validator.mjs [words in an example's name]
 
+import { dammed, isInDam } from '../web/view/land/dams.js';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   SpaceCheck,
   checkBuildings,
+  checkDams,
   checkCredit,
   checkCrossings,
   checkFooting,
@@ -39,6 +41,8 @@ import {
 import { buildVehicles, checkVehicle } from '../tools/lib/vehicles.mjs';
 import { levelPlaces, placeScenery } from '../web/view/scenery.js';
 import { validate } from '../tools/validate.mjs';
+import { inFull } from '../web/likes.js';
+import { borrowedPeople } from '../web/view/land/climate.js';
 
 const wanted = process.argv[2] ?? '';
 const route = 'PossumPark';
@@ -192,10 +196,13 @@ const withFarms = change => {
     level: [],
     features: [],
     keepClear: [],
+    dams: [],
+    homes: [],
+    fine: [],
     climate: country,
     natural: () => 0,
-    height: () => 0,
-    isWet: () => false,
+    height: (x, z) => flat.dams.reduce((ground, dam) => dammed(dam, x, z, ground), 0),
+    isWet: (x, z) => flat.dams.some(dam => isInDam(dam, x, z)),
     isClear: () => true,
     nearest: x => ({ distance: Math.abs(x), height: 0, kind: 0 }),
   };
@@ -251,6 +258,41 @@ example(
     );
     return checkHerds(land, animals);
   },
+);
+
+const people = own =>
+  borrowedPeople(own, inFull(own, { 'dry-gum-country': country }, 'climate')).map(text => ({
+    check: 'farms',
+    text,
+  }));
+const like = own => ({ like: 'dry-gum-country', ...own });
+example(
+  'farms taken over from another country',
+  'farms',
+  () => people(like({ farms: null, animals: null })),
+  () => people(like({})),
+);
+const damsAfter = change => {
+  const { land, farmland } = withFarms(change);
+  return checkDams(land, farmland);
+};
+example(
+  'a dam that runs over its bank',
+  'a dam',
+  () => damsAfter(),
+  () =>
+    damsAfter(({ farmland }) => {
+      farmland.dams[0] = { ...farmland.dams[0], level: farmland.dams[0].level + 1.5 };
+    }),
+);
+example(
+  'a shed in a dam',
+  'a dam',
+  () => damsAfter(),
+  () =>
+    damsAfter(({ farmland: { dams, sheds } }) => {
+      sheds.push({ x: dams[0].x, z: dams[0].z });
+    }),
 );
 
 // --- vehicles ---

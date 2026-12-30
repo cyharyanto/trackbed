@@ -35,6 +35,14 @@ export const platformSize = small => ({
   behind: small ? 2.6 : 5.8,
 });
 
+/** Half the length and half the width of a building beside the line, or nothing where a feature is no building. */
+const halfSizes = (type, small, length) =>
+  ({
+    signalbox: small ? { long: 1.55, wide: 0.992 } : { long: 2.5, wide: 1.6 },
+    shed: { long: length / 2, wide: small ? 2.2 : 5.28 },
+    silos: { long: 22, wide: 11 },
+  })[type];
+
 /**
  * The level places that buildings stand on: { name, x, z, y, ux, uz, long, wide }, with the middle, the height of the track
  * beside it, the direction of the longer side, and half of each side. solid is the part that hides what is behind it.
@@ -80,14 +88,14 @@ export function levelPlaces(railway, scenery) {
         solid: { off: 0, long: -99, wide: -99 },
       });
     }
-    if (type !== 'signalbox' && type !== 'shed') {
+    const size = halfSizes(type, small, length);
+    if (!size) {
       continue;
     }
     const [[x, y, z, heading]] = points;
     const ux = Math.sin(heading);
     const uz = -Math.cos(heading);
     const ahead = type === 'shed' ? length * 0.9 + 6 : 0;
-    const k = type === 'shed' ? (small ? 1 : 2.4) : small ? 0.62 : 1;
     places.push({
       name: `the ${type}`,
       x: x + ux * ahead,
@@ -95,13 +103,9 @@ export function levelPlaces(railway, scenery) {
       y,
       ux,
       uz,
-      long: (type === 'shed' ? length / 2 : 2.5 * k) + spare,
-      wide: (type === 'shed' ? 2.2 : 1.6) * k + spare,
-      solid: {
-        off: 0,
-        long: type === 'shed' ? length / 2 : 2.5 * k,
-        wide: (type === 'shed' ? 2.2 : 1.6) * k,
-      },
+      long: size.long + spare,
+      wide: size.wide + spare,
+      solid: { off: 0, ...size },
     });
   }
   return places;

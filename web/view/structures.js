@@ -5,19 +5,33 @@
 
 import * as THREE from 'three';
 import { Animals } from './animals.js';
-import { farmSites } from './land/farms.js';
+import { farmSites, settle } from './land/farms.js';
 import { bridge, stream, tunnel, viaduct } from './structures/bridges.js';
 import { picnic, shed, signalbox } from './structures/buildings.js';
 import { crossing, footcrossing } from './structures/crossings.js';
 import { farms } from './structures/farm.js';
 import { fences } from './structures/fences.js';
+import { silos } from './structures/silos.js';
 import { Site } from './structures/site.js';
 import { platform } from './structures/station.js';
 
 const SEEN = 700; // metres from which a herd is drawn
+const POSTS_SEEN = 600; // metres from which the posts of a fence are drawn, and its wire
+const WIRE_SEEN = 170;
+const TELEGRAPH_SEEN = 420; // metres from which the wires of the telegraph are drawn
 
 /** The builder for each type of feature in trackbed-scenery.json. */
-const BUILDERS = { tunnel, bridge, viaduct, signalbox, shed, footcrossing, crossing, picnic };
+const BUILDERS = {
+  tunnel,
+  bridge,
+  viaduct,
+  signalbox,
+  shed,
+  silos,
+  footcrossing,
+  crossing,
+  picnic,
+};
 
 export class Structures {
   constructor(scene, materials, plants, railway, scenery, land, size, night) {
@@ -40,14 +54,15 @@ export class Structures {
   /** The farms that the landscape file asks for, with their herds. */
   farm(railway, land) {
     const { farms: spec, animals } = land.climate;
-    this.farms = farmSites(land, railway, spec);
-    this.wheels = this.farms.length ? farms(this.site, this.farms, railway.track, spec) : [];
-    this.animals = new Animals(
-      this.site.scene,
-      land,
-      this.farms.flatMap(({ herds }) => herds),
-      animals,
-    );
+    this.farmland = farmSites(land, railway, spec);
+    this.wheels = [];
+    this.fences = [];
+    this.telegraphs = [];
+    if (this.farmland) {
+      settle(land, this.farmland);
+      Object.assign(this, farms(this.site, this.farmland, railway.track, land.climate));
+    }
+    this.animals = new Animals(this.site.scene, land, this.farmland?.herds ?? [], animals);
   }
 
   /** The floor of each building, for the validator. */
@@ -86,6 +101,16 @@ export class Structures {
       wheel.rotation.z -= elapsed * (1.1 + (i % 3) * 0.25);
     });
     this.animals.follow(eye, elapsed, train, SEEN);
+    for (const { posts, wire, middle, radius } of this.fences) {
+      const away = middle.distanceTo(eye) - radius;
+      posts.forEach(mesh => {
+        mesh.visible = away < POSTS_SEEN;
+      });
+      wire.visible = away < WIRE_SEEN;
+    }
+    for (const { mesh, middle, radius } of this.telegraphs) {
+      mesh.visible = middle.distanceTo(eye) - radius < TELEGRAPH_SEEN;
+    }
     this.#lightNear(eye);
   }
 

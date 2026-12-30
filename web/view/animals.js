@@ -236,7 +236,9 @@ export class Animals {
   /** herds: { animal, x, z, spread, count }. kinds: the sizes and colours of each animal, by name. */
   constructor(scene, land, herds, kinds) {
     const free = (x, z) =>
-      land.nearest(x, z).distance > 13 && land.isClear(x, z, 0.6) && !land.isWet(x, z);
+      land.nearest(x, z).distance > land.climate.verge.fence + 1.5 &&
+      land.isClear(x, z, 0.6) &&
+      !land.isWet(x, z);
     const placed = herds.map(herd => ({ ...herd, free }));
     this.kinds = [...new Set(herds.map(({ animal }) => animal))].map(
       name =>

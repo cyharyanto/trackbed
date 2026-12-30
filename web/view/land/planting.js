@@ -143,6 +143,32 @@ export class Planting {
     yield;
   }
 
+  // Trees that a family planted around its house, for shade and against the wind. Most stand behind it and to the sides.
+  *shelter(rule, square) {
+    const { land } = this;
+    const { cx, cz } = square;
+    for (const home of land.homes) {
+      const random = seeded(hash(Math.round(home.x), Math.round(home.z), land.seed + 29));
+      const count = Math.round(between(rule.count, random));
+      for (let i = 0; i < count; i++) {
+        const angle = home.heading + Math.PI + (random() - 0.5) * 5;
+        const away = between(rule.within, random);
+        const [x, z] = [home.x + Math.sin(angle) * away, home.z - Math.cos(angle) * away];
+        const near = land.nearest(x, z);
+        if (
+          Math.floor(x / land.square) === cx &&
+          Math.floor(z / land.square) === cz &&
+          near.distance > rule.margin &&
+          land.isClear(x, z, 3) &&
+          !land.isWet(x, z)
+        ) {
+          this.stand(rule, { trees: square.trees, random }, { x, z, near });
+        }
+      }
+    }
+    yield;
+  }
+
   /** Undergrowth from photographed plants. Each has several shapes, which share the count. */
   *scatter(model, plants, square, chosen) {
     const { land } = this;

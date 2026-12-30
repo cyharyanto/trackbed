@@ -5,7 +5,7 @@
 
 export { checkCredit, creditRailway } from './checks/credits.mjs';
 export { checkCrossings } from './checks/crossings.mjs';
-export { checkBuildings, checkHerds, checkHides } from './checks/farms.mjs';
+export { checkBuildings, checkDams, checkHerds, checkHides } from './checks/farms.mjs';
 export { checkFooting, checkGround, checkStanding, checkWatching } from './checks/ground.mjs';
 export { checkTrees } from './checks/plants.mjs';
 export { SpaceCheck } from './checks/space.mjs';

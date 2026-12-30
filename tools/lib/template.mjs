@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { root } from './engine.mjs';
 import { Railway } from './railway/track.mjs';
 import { inFull, plain } from '../../web/likes.js';
-import { faults as climateFaults } from '../../web/view/land/climate.js';
+import { borrowedPeople, faults as climateFaults } from '../../web/view/land/climate.js';
 import { faults as lookFaults } from '../../web/view/vehicle/format.js';
 import { faults as soundFaults } from '../../web/voices.js';
 
@@ -79,7 +79,10 @@ function stop(what, wrong) {
 /** Stops at the first look or sound that the page could not use, so that a fault never reaches a player's screen. */
 export function checkLibrary({ climates, looks, sounds }) {
   for (const name of Object.keys(climates)) {
-    stop(`The climate ${name}`, climateFaults(inFull(name, climates, 'climate')));
+    stop(`The climate ${name}`, [
+      ...borrowedPeople(climates[name], inFull(name, climates, 'climate')),
+      ...climateFaults(inFull(name, climates, 'climate')),
+    ]);
   }
   for (const name of Object.keys(looks)) {
     stop(`The look ${name}`, lookFaults(inFull(name, looks, 'look')));

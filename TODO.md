@@ -34,8 +34,13 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] Barriers at road crossings are always down, without lights, and no car ever comes
 - [ ] People beside the line and on platforms stand still
 - [ ] Snow does not lie on the land, so it is not offered
-- [ ] There are streams under bridges, but no rivers, and few buildings away from stations
-- [ ] **Farms.** Dry gum country has homesteads, cattle and sheep. Still to come: gates, stock yards, dams and dogs, villages and gardens in the wet tropics, and sounds of the herds
+- [ ] There are streams under bridges, but no rivers
+- [ ] **Farms.** Still to come in gum country: canola and wheat fields, horses, stock yards, dogs, bare poplars, a road beside the line, sheep that walk in file along their tracks, larger herds, and sounds of the herds. The wet tropics have no villages or gardens yet
+- [ ] All paddocks have the same grass. Each needs a cover of its own: crop, fresh pasture, rough grass with rocks
+- [ ] The verge has single tufts on bare ground, where real grass makes a closed, matted cover
+- [ ] The bark of gums is one colour, without the pale, peeling patches of real ones, and no tree is dead or fallen
+- [ ] The sky repeats round clouds. High thin cloud and grey days are missing
+- [ ] A dam or a farm road more than 320 m from the line has rough edges, because the ground is coarse there
 - [ ] In low sun, grass on shaded ground is as bright as grass in the sun
 - [ ] The sides of the coaches shimmer in a pattern of squares in low light
 - [ ] Smoke passes through buildings and casts no shadow

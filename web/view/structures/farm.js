@@ -1,26 +1,38 @@
 // This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
 //
-// A farm beside the line: a house with a veranda under an iron roof, its water tank, a machine shed with hay, a windmill that fills a trough,
-// fences and the road to it all. farmSites decides where. In a kit x is to the right, and -z is ahead, towards the track.
+// The farms beside the line: a house with a veranda under an iron roof, its water tank, sheds, yard and fence, and the road and wires that
+// lead to it. farmSites decides where. In a kit x is to the right, and -z is ahead.
 
 import * as THREE from 'three';
 import { person } from '../people.js';
-import { closestTrack } from '../land/farms.js';
+import { rustyIron } from '../materials/rusty-iron.js';
+import { shed, sizeOfShed } from './farm-sheds.js';
 import { stringFence } from './fences.js';
+import { gate } from './gate.js';
+import { at, sheet, strut } from './iron.js';
+import { paddocks } from './paddocks.js';
+import { ute } from './ute.js';
+import { ruts, telegraph } from './verge.js';
+import { windmill } from './windmill.js';
 
+const COTTAGE = { wide: 8.4, deep: 6, high: 2.7, veranda: 1.9 };
 const FLOOR = 0.5; // metres: the house stands on stumps
+// walls: boards that lap over each other, unless it says brick, or render over stone.
 const HOUSES = [
   { wide: 10.4, deep: 6.6, high: 2.9, veranda: 2.3 },
   { wide: 13, deep: 7.2, high: 3, veranda: 2.1 },
   { wide: 8.8, deep: 6.2, high: 2.8, veranda: 2.5 },
+  { wide: 15.5, deep: 8.4, high: 2.7, veranda: 1.6, walls: 'brick' },
+  { wide: 12, deep: 8, high: 2.7, veranda: 1.4, walls: 'brick' },
+  { wide: 17.5, deep: 6.6, high: 3, veranda: 2.6, walls: 'render' },
+  { wide: 11.5, deep: 6.8, high: 3, veranda: 2.4, walls: 'render' },
 ];
-const SHEDS = [
+// The shed beside a house, open to the yard for machines and hay.
+const MACHINES = [
   { wide: 12, deep: 6.6, eaves: 3.3, ridge: 4.7 },
   { wide: 9, deep: 7, eaves: 3.6, ridge: 5.1 },
   { wide: 16, deep: 6.8, eaves: 3.4, ridge: 4.8 },
 ];
-const MILL = 8.5; // metres to the hub
-const VANES = 18;
 const STRAW = '#b59a5c';
 
 /** The place that lies so far to the right of a farm's house and ahead of it. Every other farm has left and right exchanged. */
@@ -28,32 +40,6 @@ const beside = ({ x, z, heading, hand }, right, ahead) => [
   x + Math.cos(heading) * right * hand + Math.sin(heading) * ahead,
   z + Math.sin(heading) * right * hand - Math.cos(heading) * ahead,
 ];
-
-/** A flat sheet of iron between corners, given around its edge from the lower left. Its ridges run up the slope. */
-function sheet(corners, tile = 1.6) {
-  const [a, b] = corners;
-  const along = new THREE.Vector3().subVectors(b, a).normalize();
-  const normal = new THREE.Vector3()
-    .crossVectors(along, new THREE.Vector3().subVectors(corners[2], a))
-    .normalize();
-  const up = new THREE.Vector3().crossVectors(normal, along);
-  const position = [];
-  const uv = [];
-  for (let i = 1; i < corners.length - 1; i++) {
-    for (const p of [a, corners[i], corners[i + 1]]) {
-      const from = new THREE.Vector3().subVectors(p, a);
-      position.push(p.x, p.y, p.z);
-      uv.push(from.dot(along) / tile, from.dot(up) / tile);
-    }
-  }
-  const shape = new THREE.BufferGeometry();
-  shape.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  shape.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  shape.computeVertexNormals();
-  return shape;
-}
-
-const at = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /** Four slopes that rise from a rectangle to a smaller one, or to a ridge. Each is [half width, height, half depth]. */
 function hippedRoof(add, material, [w, y, d], [W, Y, D]) {
@@ -160,9 +146,21 @@ function house(site, farm, paints) {
   const { box, add } = kit;
   const { wide, deep, high, veranda } = farm.house;
   const [w, d] = [wide / 2 + veranda, deep / 2 + veranda];
-  weatherboards(kit, paints.wall, farm.house);
-  openings(kit, site, farm.house, paints);
-  verandaOf(kit, { ...m, boards: paints.floor, sleeper: paints.post }, w, d);
+  if (farm.house.walls) {
+    box(
+      farm.house.walls === 'brick' ? m.brick : paints.render,
+      wide,
+      high + FLOOR + 0.4,
+      deep,
+      0,
+      (FLOOR + high - 0.4) / 2,
+      0,
+    );
+  } else {
+    weatherboards(kit, paints.wall, farm.house);
+  }
+  openings(kit, farm.empty ? { ...site, window: m.glass } : site, farm.house, paints);
+  verandaOf(kit, { ...m, boards: paints.floor, sleeper: paints.post, white: paints.trim }, w, d);
   const top = FLOOR + high;
   hippedRoof(
     add,
@@ -177,7 +175,13 @@ function house(site, farm, paints) {
     [(wide - deep) / 2, top + 2.1, 0.001],
   );
   box(m.roof, wide - deep + 0.3, 0.1, 0.22, 0, top + 2.1, 0);
-  box(m.brick, 0.75, 3.1, 0.75, -farm.hand * wide * 0.3, top + 1.1, 0.9);
+  if (farm.empty) {
+    // An old cottage has its fireplace outside, against the wall.
+    box(m.brick, 1, top + 0.6, 1.5, (-farm.hand * (wide + 0.9)) / 2, top / 2 - 0.2, 0.4);
+    box(m.brick, 0.7, 2.4, 0.8, (-farm.hand * (wide + 0.9)) / 2, top + 1, 0.4);
+  } else {
+    box(m.brick, 0.75, 3.1, 0.75, -farm.hand * wide * 0.3, top + 1.1, 0.9);
+  }
   // Rain from the roof runs through a pipe into the tank.
   const { hand } = farm;
   const tank = [hand * (w + 2.3), d - 1.2];
@@ -185,76 +189,17 @@ function house(site, farm, paints) {
   add(paints.tank, new THREE.CylinderGeometry(1.45, 1.45, 2, 26), tank[0], 1.5, tank[1]);
   box(m.steel, 1.1, 0.09, 0.09, hand * (w + 0.75), FLOOR + 2.18, tank[1]);
   box(m.steel, 0.09, 0.3, 0.09, hand * (w + 1.26), FLOOR + 2.05, tank[1]);
-  if (farm.random() < 0.6) {
+  if (!farm.empty && farm.random() < 0.6) {
     const place = (farm.random() - 0.5) * wide;
     site.crowd(kit, [[person(farm.random, { child: false }), place, FLOOR, -d + 0.8, 0.3]]);
   }
   kit.done();
-  site.lamps.push([kit, 0, FLOOR + 2, -deep / 2 - 0.4]);
+  if (!farm.empty) {
+    site.lamps.push([kit, 0, FLOOR + 2, -deep / 2 - 0.4]);
+  }
   site.stands.push({ name: 'the farmhouse', x, y: floor, z });
-  land.keepClear.push([x, z, 17]); // the grass around the house is kept short, for fear of snakes and fire
-}
-
-/** A machine shed of iron under a gable, open to the yard, with round bales of hay. */
-function shed(site, farm, paints) {
-  const { land } = site;
-  const { wide, deep, eaves, ridge } = farm.shed;
-  const [x, z] = beside(farm, -15 - wide / 2, -9);
-  site.making = 'a farm shed';
-  const kit = site.kit(x, farm.floor, z, -farm.heading);
-  const { box, add } = kit;
-  const [w, d] = [wide / 2, deep / 2];
-  const bays = Math.round(wide / 4);
-  for (let i = 0; i <= bays; i++) {
-    const px = (i / bays - 0.5) * (wide - 0.2);
-    box(paints.post, 0.2, eaves + 0.4, 0.2, px, eaves / 2 - 0.2, -d + 0.1);
-    box(paints.post, 0.2, eaves + 0.4, 0.2, px, eaves / 2 - 0.2, d - 0.1);
-  }
-  box(paints.post, wide, 0.22, 0.1, 0, eaves - 0.08, -d + 0.1);
-  add(paints.shed, sheet([at(w, 0, d), at(-w, 0, d), at(-w, eaves, d), at(w, eaves, d)]));
-  for (const s of [-1, 1]) {
-    const end = [
-      at(s * w, 0, -d),
-      at(s * w, 0, d),
-      at(s * w, eaves, d),
-      at(s * w, ridge, 0),
-      at(s * w, eaves, -d),
-    ];
-    add(paints.shed, sheet(end));
-  }
-  const over = 0.35;
-  const fall = ((ridge - eaves) / d) * over;
-  for (const s of [-1, 1]) {
-    const [a, b] = [s * (w + over), -s * (w + over)];
-    const low = eaves - fall + 0.05;
-    add(
-      paints.roof,
-      sheet([
-        at(a, low, s * (d + over)),
-        at(b, low, s * (d + over)),
-        at(b, ridge + 0.05, 0),
-        at(a, ridge + 0.05, 0),
-      ]),
-    );
-  }
-  const side = farm.hand * (w - 2.4);
-  for (const [px, py, pz] of [
-    [-0.72, 0.72, 1.2],
-    [0.72, 0.72, 1.2],
-    [0, 1.96, 1.2],
-    [-0.4, 0.72, -0.2],
-  ].slice(0, 2 + Math.floor(farm.random() * 3))) {
-    add(
-      paints.straw,
-      new THREE.CylinderGeometry(0.72, 0.72, 1.25, 20).rotateX(Math.PI / 2),
-      side + px,
-      py,
-      pz,
-    );
-  }
-  kit.done();
-  site.stands.push({ name: 'the farm shed', x, y: farm.floor, z });
-  land.keepClear.push([x, z, wide / 2 + 3.5]);
+  // The grass around a house is kept short, for fear of snakes and fire. It grows up to the walls of an empty one.
+  land.keepClear.push([x, z, farm.empty ? Math.min(w, d) : 17]);
 }
 
 /** Washing on a rotary line behind the house, and the ute by the shed. */
@@ -292,156 +237,12 @@ function yard(site, farm, paints) {
   }
   line.done();
   land.keepClear.push([x, z, 2]);
-  ute(site, farm, paints);
-}
-
-function ute(site, farm, paints) {
-  const { m, land } = site;
-  const [x, z] = beside(farm, -12 - farm.random() * 7, 4 + farm.random() * 3);
-  site.making = 'a ute';
-  const kit = site.kit(x, land.height(x, z), z, -farm.heading + farm.random() * 6.28);
-  const { box, add } = kit;
-  box(paints.ute, 1.76, 0.42, 4.9, 0, 0.72, 0);
-  for (const s of [-1, 1]) {
-    // Dark lines around the door, its handle, and the pillar between the windows.
-    for (const pz of [-1.12, 0.42]) {
-      box(m.steel, 0.012, 0.44, 0.018, s * 0.882, 0.75, pz);
-    }
-    box(m.steel, 0.02, 0.03, 0.14, s * 0.885, 0.86, 0.28);
-    box(paints.ute, 0.06, 0.46, 0.07, s * 0.77, 1.18, -0.3, { turnZ: s * 0.14 });
-    for (const end of [-1.5, 1.45]) {
-      add(
-        m.steel,
-        new THREE.CylinderGeometry(0.42, 0.42, 0.03, 24).rotateZ(Math.PI / 2),
-        s * 0.872,
-        0.44,
-        end,
-      );
-    }
-  }
-  box(paints.ute, 1.7, 0.14, 1.25, 0, 0.98, -1.72);
-  add(paints.ute, cabin(1.6, 0.62, 1.72, 0.34), 0, 0.92, -0.32);
-  add(m.glass, cabin(1.63, 0.44, 1.62, 0.26), 0, 1.0, -0.32);
-  for (const s of [-1, 1]) {
-    box(m.bright, 0.05, 0.34, 1.95, s * 0.88, 1.06, 1.45);
-    for (const end of [-1.5, 1.45]) {
-      add(
-        m.steel,
-        new THREE.CylinderGeometry(0.34, 0.34, 0.2, 20).rotateZ(Math.PI / 2),
-        s * 0.79,
-        0.34,
-        end,
-      );
-      add(
-        m.bright,
-        new THREE.CylinderGeometry(0.2, 0.2, 0.21, 14).rotateZ(Math.PI / 2),
-        s * 0.795,
-        0.34,
-        end,
-      );
-    }
-    box(m.white, 0.3, 0.16, 0.06, s * 0.62, 0.8, -2.45);
-  }
-  box(m.bright, 1.8, 0.34, 0.05, 0, 1.06, 2.42);
-  box(m.bright, 1.8, 0.05, 1.95, 0, 0.94, 1.45);
-  box(m.steel, 1.7, 0.18, 0.14, 0, 0.52, -2.46);
-  kit.done();
-  land.keepClear.push([x, z, 2.6]);
-}
-
-/** A cabin that narrows towards its roof: width, height, length, and how far each end leans in. */
-function cabin(wide, high, long, lean) {
-  const shape = new THREE.BoxGeometry(wide, high, long).translate(0, high / 2, 0);
-  const p = shape.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    if (p.getY(i) > high / 2) {
-      p.setXYZ(i, p.getX(i) * 0.88, p.getY(i), p.getZ(i) - Math.sign(p.getZ(i)) * lean);
-    }
-  }
-  shape.computeVertexNormals();
-  return shape;
-}
-
-/** The tower stands at the trough of the first herd, which drinks what it pumps. Returns the wheel, which turns in the wind. */
-function windmill(site, { x, z, spread }, farm) {
-  const { m, land } = site;
-  const [px, pz] = [x + farm.inland[0] * spread * 0.55, z + farm.inland[1] * spread * 0.55];
-  site.making = 'a windmill';
-  const ground = land.height(px, pz);
-  const kit = site.kit(px, ground, pz, 0.6);
-  const { box, add } = kit;
-  const foot = 1.25;
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const from = at(sx * foot, -0.5, sz * foot);
-      const to = at(sx * 0.13, MILL, sz * 0.13);
-      add(m.roof, strut(from, to, 0.04));
-    }
-  }
-  for (const level of [0.2, 0.45, 0.7, 0.88]) {
-    const half = foot + (0.13 - foot) * level;
-    for (const s of [-1, 1]) {
-      box(m.roof, half * 2, 0.05, 0.05, 0, level * MILL, s * half);
-      box(m.roof, 0.05, 0.05, half * 2, s * half, level * MILL, 0);
-    }
-  }
-  box(m.steel, 0.03, MILL, 0.03, 0, MILL / 2, 0);
-  box(m.steel, 0.28, 0.3, 0.7, 0, MILL + 0.1, 0);
-  box(m.roof, 0.04, 0.05, 1.7, 0, MILL + 0.1, 1.1);
-  box(m.white, 0.02, 0.75, 1, 0, MILL + 0.15, 2.1);
-  // The trough, with water to the brim.
-  box(m.platformEdge, 0.9, 0.6, 4, 2.6, 0.22, 0);
-  box(m.water, 0.72, 0.03, 3.8, 2.6, 0.53, 0);
-  box(m.steel, 2.2, 0.06, 0.06, 1.1, 0.45, 0);
-  kit.done();
-  site.stands.push({ name: 'the windmill', x: px, y: ground, z: pz });
-  land.keepClear.push([px, pz, 5.5, 'path']); // trampled bare by the herd
-  return wheel(site, kit.group);
-}
-
-function strut(from, to, radius) {
-  const along = new THREE.Vector3().subVectors(to, from);
-  return new THREE.CylinderGeometry(radius, radius, along.length(), 6)
-    .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(at(0, 1, 0), along.normalize()))
-    .translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
-}
-
-function wheel(site, tower) {
-  const kit = site.kit(0, 0, 0);
-  const { add } = kit;
-  for (let i = 0; i < VANES; i++) {
-    const vane = new THREE.BoxGeometry(0.3, 0.95, 0.015).rotateY(0.55).translate(0, 1.02, 0);
-    add(site.m.roof, vane.rotateZ((i / VANES) * 2 * Math.PI));
-  }
-  for (const r of [0.62, 1.32]) {
-    add(site.m.steel, new THREE.TorusGeometry(r, 0.016, 5, 36));
-  }
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * 2 * Math.PI;
-    add(site.m.steel, strut(at(0, 0, 0), at(Math.sin(a) * 1.32, Math.cos(a) * 1.32, 0), 0.014));
-  }
-  add(site.m.steel, new THREE.CylinderGeometry(0.1, 0.1, 0.3, 10).rotateX(Math.PI / 2));
-  const group = kit.done();
-  group.position.set(0, MILL + 0.1, -0.5);
-  tower.add(group);
-  return group;
-}
-
-/** Wire along the railway and back into the land, so that the herds stay where they are. */
-function fencing(site, farm, track) {
-  const { inland } = farm;
-  const [ax, , az] = farm.track;
-  const lane = [];
-  for (let s = -240; s <= 240; s += 4) {
-    const [px, , pz] = closestTrack(track, ax - inland[1] * s, az + inland[0] * s);
-    const [ox, oz] = [ax - inland[1] * s - px, az + inland[0] * s - pz];
-    const off = ox * inland[0] + oz * inland[1];
-    const out = off > 0 ? 11 : 11 - off;
-    lane.push([ax - inland[1] * s + inland[0] * out, az + inland[0] * s + inland[1] * out]);
-  }
-  const back = ([x, z]) =>
-    Array.from({ length: 45 }, (_, i) => [x + inland[0] * i * 4, z + inland[1] * i * 4]);
-  return stringFence(site, [lane, back(lane[0]), back(lane.at(-1))]);
+  ute(
+    site,
+    beside(farm, -12 - farm.random() * 7, 4 + farm.random() * 3),
+    farm.random() * 6.28,
+    paints.ute,
+  );
 }
 
 function road(land, farm) {
@@ -517,7 +318,7 @@ function service(site, pole, roof) {
 }
 
 /** A low fence around the house, with a gap for the gate where the road comes in. It keeps the herds off the veranda. */
-function yardFence(site, farm) {
+function yardFence(site, farm, paints) {
   const { wide, deep, veranda } = farm.house;
   const [w, d] = [wide / 2 + veranda, deep / 2 + veranda];
   const [left, right, front, back] = [-w - 4, w + 6, d + 6, -d - 9];
@@ -542,6 +343,14 @@ function yardFence(site, farm) {
     ],
     { low: true },
   );
+  // The gate stands open, folded back along the fence.
+  gate(
+    site,
+    beside(farm, 2, front + 0.25),
+    -farm.heading + (farm.hand < 0 ? 0.2 : Math.PI - 0.2),
+    3.8,
+    paints.post,
+  );
 }
 
 function wires(site, tops, [wx, wz]) {
@@ -563,67 +372,109 @@ function wires(site, tops, [wx, wz]) {
   }
 }
 
-/** The ground is made level where the house and the shed stand. Do this before any ground is drawn. */
-function levelYard(land, farm) {
-  const pick = list => list[Math.floor(farm.random() * list.length)];
-  farm.house = pick(HOUSES);
-  farm.shed = pick(SHEDS);
-  farm.hand = farm.random() < 0.5 ? -1 : 1;
-  farm.floor = land.natural(farm.x, farm.z);
-  const [x, z] = beside(farm, -9, -3);
-  const place = { long: 25, wide: 14 };
+const pick = (list, random) => list[Math.floor(random() * list.length)];
+
+/** A level place for a building. off: the half sizes that a view may not pass through. */
+function level(land, name, { x, z, heading, floor }, long, wide) {
   land.level.push({
-    name: 'the farm',
+    name,
     x,
     z,
-    y: farm.floor + land.drop,
-    ux: Math.cos(farm.heading),
-    uz: Math.sin(farm.heading),
-    ...place,
-    solid: { off: 0, long: place.long - 6, wide: place.wide - 5 },
-    reach: Math.hypot(place.long, place.wide) + 64,
+    y: floor + land.drop,
+    ux: Math.cos(heading),
+    uz: Math.sin(heading),
+    long,
+    wide,
+    solid: { off: 0, long: Math.max(2, long - 6), wide: Math.max(2, wide - 5) },
+    reach: Math.hypot(long, wide) + 64,
   });
 }
+
+/** The ground is made level where a home stands, with the shed beside the house, and at each shed further out. */
+function levelHome(land, farm) {
+  // Many a house that stands alone was left when farms were joined.
+  farm.empty = farm.buildings === 1 && farm.random() < 0.6;
+  farm.house = farm.empty ? COTTAGE : pick(HOUSES, farm.random);
+  farm.hand = farm.random() < 0.5 ? -1 : 1;
+  farm.floor = land.natural(farm.x, farm.z);
+  const [x, z] = beside(farm, farm.buildings > 1 ? -12 : 0, -3);
+  level(land, 'the farm', { ...farm, x, z }, farm.buildings > 1 ? 28 : 16, 14);
+  farm.sheds.forEach(place => levelShed(land, place, farm.random));
+}
+
+function levelShed(land, place, random) {
+  place.size = sizeOfShed(random);
+  place.floor = land.natural(place.x, place.z);
+  level(land, 'the shed', place, place.size.wide / 2 + 2, place.size.deep / 2 + 2);
+}
+
+const painted = (material, colour) => {
+  const copy = material.clone();
+  copy.color?.set(colour);
+  return copy;
+};
 
 /** Paints of one farm, drawn from those that the landscape file offers. */
-function paintsOf({ m }, { walls, roofs }, random) {
-  const pick = list => list[Math.floor(random() * list.length)];
-  const painted = (material, colour) => {
-    const copy = material.clone();
-    copy.color?.set(colour);
-    return copy;
-  };
-  const wall = painted(m.white, pick(walls));
+function paintsOf(site, { walls, roofs, renders, trims, rust }, random, empty = false) {
+  const { m } = site;
+  site.rusty ??= rustyIron(m.roof);
+  const { spotted, worn, brown } = site.rusty;
+  const colour = pick(['#3e5a4c', '#7a3328', '#33465c', '#8a7a55'], random);
+  const old = random() < rust.sheds;
+  const iron = pick(['#9aa09d', '#a3a49b', '#8d938f', '#7d8a80', '#a08d76'], random);
   return {
-    wall,
-    roof: painted(m.roof, pick(roofs)),
-    shed: painted(m.roof, '#9aa09d'),
-    tank: painted(m.roof, '#a9b0ae'),
+    wall: painted(m.white, pick(empty ? ['#7a4436', '#857a6c', '#94886f'] : walls, random)),
+    render: painted(m.white, pick(renders, random)),
+    trim: painted(m.white, empty ? '#7f7565' : pick(trims, random)),
+    roof:
+      empty || random() < rust.homes
+        ? pick(empty ? [worn, spotted] : [spotted], random)
+        : painted(m.roof, pick(roofs, random)),
+    shed: old ? pick([brown, brown, worn], random) : painted(m.roof, iron),
+    shedRoof: old
+      ? pick([spotted, worn], random)
+      : painted(m.roof, pick(['#a7aca9', '#98938a', iron], random)),
+    tank: empty ? brown : painted(m.roof, '#a9b0ae'),
     straw: painted(m.white, STRAW),
     post: painted(m.white, '#5a5047'),
-    ...doorOf(pick(['#3e5a4c', '#7a3328', '#33465c', '#8a7a55']), painted, m),
+    door: old ? worn : painted(m.white, colour),
+    panel: painted(m.white, `#${new THREE.Color(colour).multiplyScalar(0.72).getHexString()}`),
     floor: painted(m.white, '#8d8272'),
-    ute: painted(m.white, pick(['#e9e9e4', '#8f9a9c', '#a33a2c', '#c9bd98'])),
+    ute: painted(m.white, pick(['#e9e9e4', '#8f9a9c', '#a33a2c', '#c9bd98'], random)),
   };
 }
 
-const doorOf = (colour, painted, { white }) => ({
-  door: painted(white, colour),
-  panel: painted(white, `#${new THREE.Color(colour).multiplyScalar(0.72).getHexString()}`),
-});
+function home(site, farm, spec) {
+  const paints = paintsOf(site, spec, farm.random, farm.empty);
+  const { heading, floor, random } = farm;
+  house(site, farm, paints);
+  if (farm.buildings > 1) {
+    const size = MACHINES[Math.floor(random() * MACHINES.length)];
+    const [x, z] = beside(farm, -15 - size.wide / 2, -9);
+    shed(site, { x, z, heading, floor }, size, paints, random);
+  }
+  farm.sheds.forEach(place => shed(site, place, place.size, paints, random));
+  if (farm.empty) {
+    return;
+  }
+  yard(site, farm, paints);
+  road(site.land, farm);
+  power(site, farm, paints);
+  yardFence(site, farm, paints);
+}
 
-/** Builds the farms and returns the wheels of their windmills. */
-export function farms(site, sites, track, spec) {
-  sites.forEach(farm => levelYard(site.land, farm));
-  return sites.flatMap(farm => {
-    const paints = paintsOf(site, spec, farm.random);
-    house(site, farm, paints);
-    shed(site, farm, paints);
-    yard(site, farm, paints);
-    road(site.land, farm);
-    power(site, farm, paints);
-    fencing(site, farm, track);
-    yardFence(site, farm);
-    return farm.herds.slice(0, 1).map(herd => windmill(site, herd, farm));
-  });
+/** Builds the farmland and the verge. Returns what changes with time or distance: the wheels that turn, and the pieces of fence and wire. */
+export function farms(site, farmland, track, { farms: spec, verge }) {
+  const { homes, sheds, herds } = farmland;
+  homes.forEach(farm => levelHome(site.land, farm));
+  sheds.forEach(place => levelShed(site.land, place, place.random));
+  homes.forEach(farm => home(site, farm, spec));
+  sheds.forEach(place =>
+    shed(site, place, place.size, paintsOf(site, spec, place.random), place.random),
+  );
+  const wheels = herds.filter(({ pumped }) => pumped).map(herd => windmill(site, herd));
+  const side = site.land.seed % 2 ? 1 : -1;
+  const telegraphs = telegraph(site, track, verge.telegraph, side);
+  ruts(site, track, verge.road, side);
+  return { wheels, telegraphs, fences: paddocks(site, farmland, track, verge.fence) };
 }

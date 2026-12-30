@@ -94,6 +94,7 @@ export class World {
     this.mist = new Mist(mood.mist, this.sky.sun, this.small ? MINIATURE : 1);
     this.setWeather(weather);
     this.land = new Land(scene, materials, plants, railway, scenery, seedOf(railway.name), quality);
+    this.land.shadeFrom(night ? null : this.sky.sun);
     this.cameras.setRailway(this.land, this.small);
     this.line = new Line(scene, materials, railway, this.land, quality);
     this.structures = new Structures(

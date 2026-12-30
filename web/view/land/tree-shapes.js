@@ -27,14 +27,18 @@ function gumTree(materials, kind, { height, limbs, reach, spray, sprays, leaves,
   const up = new THREE.Vector3(0, 1, 0);
   const limb = (points, r1, r2, sides) => {
     const curve = new THREE.CatmullRomCurve3(points);
-    const rows = points.length * 2;
+    const isTrunk = r1 > 0.15;
+    const rows = points.length * (isTrunk ? 5 : 2);
     const shape = new THREE.TubeGeometry(curve, rows, 1, sides, false);
     const p = shape.attributes.position;
     const uv = shape.attributes.uv;
     const long = curve.getLength();
     for (let i = 0; i <= rows; i++) {
       const centre = curve.getPointAt(i / rows);
-      const r = r1 + (r2 - r1) * (i / rows) ** 0.8 + (i === 0 && r1 > 0.15 ? r1 * 0.35 : 0);
+      // A trunk spreads where it meets the ground.
+      const foot =
+        isTrunk && points[0].y < 0 ? r1 * 0.75 * Math.exp(-Math.max(0, centre.y) / 0.38) : 0;
+      const r = r1 + (r2 - r1) * (i / rows) ** 0.8 + foot;
       for (let j = 0; j <= sides; j++) {
         const k = i * (sides + 1) + j;
         p.setXYZ(
@@ -155,7 +159,13 @@ function gumTree(materials, kind, { height, limbs, reach, spray, sprays, leaves,
   const m = materials;
   const crown = { high: height * 0.74, reach: reach * 1.15 + spray * 0.5 };
   return [
-    { shape: join(wood), material: m.barkNear, far: join(farWood), farMaterial: m.barkFar },
+    {
+      shape: join(wood),
+      material: m.barkNear,
+      far: join(farWood),
+      farMaterial: m.barkFar,
+      isBark: true,
+    },
     {
       shape: join(leaf),
       material: m[leaves + 'Near'],

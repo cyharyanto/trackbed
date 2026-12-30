@@ -1,14 +1,22 @@
 // This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
 //
-// Finds the places where people farm beside the line. Each thing gets its place for a reason: the house on gentle ground with a view of
-// the track, its road to the nearest crossing, and the herds on open land beside the fence. The landscape file says how many and how far.
+// Finds the places where people farm beside the line. The landscape file says how many homes, sheds, dams and herds there are on a square
+// kilometre. Each gets its place for a reason: a home on gentle ground, a dam where water gathers, a herd near its water.
 
-import { hash, seeded } from '../random.js';
+import { damAt } from './dams.js';
+import { hash, noise, seeded } from '../random.js';
 
-const TRIES = 14; // places looked at for each farm
-const YARD = 24; // metres around the house that have to be gentle
-const TRACK_ROOM = 60; // metres between a house and any track
+const GRID = 80; // metres between the places that are looked at
+const CLOSE = 200; // metres from the track that count as close to it
+const CROWD = 1.6; // on gentle ground between hills there are so many times more, and no more than that
+const YARD = 24; // metres around a home that have to be gentle
+const TRACK_ROOM = 55; // metres between a building and any track
+const EARTHWORKS = 66; // metres from the track within which its cuttings and banks shape the ground
+const FINE = 320; // metres from the track within which the ground at a farm is drawn finely
+const WATER = 300; // metres that a herd walks to a dam. One that has none gets a windmill
+
 const between = ([from, to], random) => from + random() * (to - from);
+const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** The place on the line that is nearest: [x, y, z]. */
 export function closestTrack(track, x, z) {
@@ -26,18 +34,18 @@ export function closestTrack(track, x, z) {
   return best;
 }
 
-/** How much the natural ground rises and falls within so many metres of a place. */
-function relief(land, x, z, radius) {
+/** The slope of the natural ground over so many metres around a place. */
+function slopeAt(land, { x, z }, radius) {
   const heights = [land.natural(x, z)];
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * 2 * Math.PI;
     heights.push(land.natural(x + Math.sin(a) * radius, z + Math.cos(a) * radius));
   }
-  return Math.max(...heights) - Math.min(...heights);
+  return (Math.max(...heights) - Math.min(...heights)) / (2 * radius);
 }
 
 /** Whether a circle of land is free of track, streams, stations, bridges and tunnels. */
-function isFree(land, x, z, room) {
+function isFree(land, { x, z }, room) {
   return (
     land.nearest(x, z).distance > room &&
     !land.isWet(x, z) &&
@@ -46,41 +54,69 @@ function isFree(land, x, z, room) {
   );
 }
 
-function houseNear(land, { away, rise }, [px, py, pz], taken, random) {
-  let best = null;
-  for (let i = 0; i < TRIES; i++) {
-    const angle = random() * 2 * Math.PI;
-    const far = between(away, random);
-    const x = px + Math.sin(angle) * far;
-    const z = pz + Math.cos(angle) * far;
-    const steep = relief(land, x, z, YARD) / (2 * YARD);
-    const seen = Math.abs(land.natural(x, z) - py) < 16;
-    const alone = taken.every(farm => Math.hypot(farm.x - x, farm.z - z) > 500);
-    if (steep < (best?.steep ?? rise) && seen && alone && isFree(land, x, z, TRACK_ROOM)) {
-      best = { x, z, steep };
+/** One place in each cell of a grid along the line, as far out as people are looked for. */
+function placesAlong(land, { track }, within) {
+  const cells = new Map();
+  const reach = Math.ceil(within / GRID);
+  for (const [x, , z] of land.far) {
+    const [ci, cj] = [Math.floor(x / GRID), Math.floor(z / GRID)];
+    for (let i = ci - reach - 1; i <= ci + reach + 1; i++) {
+      for (let j = cj - reach - 1; j <= cj + reach + 1; j++) {
+        cells.set(`${i},${j}`, [i, j]);
+      }
     }
   }
-  return best;
+  return [...cells.values()]
+    .map(([i, j]) => {
+      const random = seeded(hash(i, j, land.seed + 5309));
+      const [x, z] = [(i + random()) * GRID, (j + random()) * GRID];
+      const nearest = closestTrack(track, x, z);
+      return { x, z, random, track: nearest, far: Math.hypot(nearest[0] - x, nearest[2] - z) };
+    })
+    .filter(({ far }) => far < within);
 }
 
-/** Open land for a herd, on the side of the line where the house is. */
-function pasture(land, farm, { spread }, random) {
-  for (let i = 0; i < TRIES; i++) {
-    const along = (random() < 0.5 ? -1 : 1) * between([70, 170], random);
-    const back = between([spread + 14, spread + 60], random);
-    const x = farm.track[0] + farm.inland[0] * back - farm.inland[1] * along;
-    const z = farm.track[2] + farm.inland[1] * back + farm.inland[0] * along;
-    const apart = farm.herds.every(h => Math.hypot(h.x - x, h.z - z) > h.spread + spread);
-    const gentle = relief(land, x, z, spread) / (2 * spread) < 0.16;
-    const fromHouse = Math.hypot(farm.x - x, farm.z - z) > spread + YARD;
-    if (apart && gentle && fromHouse && isFree(land, x, z, Math.min(spread, 40))) {
-      return { x, z, spread };
+/**
+ * Draws so many places for each square kilometre of the ones offered, first from the land close to the line, then from the rest, so that
+ * a train passes as many as it should. weight: how much likelier one is than another. take: makes the thing at a place, or returns nothing
+ * where it does not suit.
+ */
+function draw(places, density, weight, take) {
+  const taken = [];
+  let wanted = 0;
+  for (const isIn of [({ far }) => far < CLOSE, ({ far }) => far >= CLOSE]) {
+    const ring = places.filter(isIn);
+    wanted += (density * ring.length * GRID ** 2) / 1e6;
+    const order = ring
+      .map(place => [-Math.log(place.random() + 1e-9) / weight(place), place])
+      .sort((a, b) => a[0] - b[0]);
+    for (const [, place] of order) {
+      if (taken.length >= Math.round(wanted)) {
+        break;
+      }
+      const made = take(place, taken);
+      if (made) {
+        taken.push(made);
+      }
     }
   }
-  return null;
+  return taken;
 }
 
-/** The end of the farm's road: the nearest road across the line within a kilometre, or the open country behind the house. */
+/** Farms lie together where the land is good and the roads are, with empty country between. */
+const settled =
+  seed =>
+  ({ x, z }) =>
+    Math.exp(2.4 * noise(x / 800, z / 800, seed + 613));
+
+/** One of the numbers in a mix such as { "1": 23, "2": 24 }, where the second number says how often. */
+function numberFrom(mix, random) {
+  const all = Object.entries(mix);
+  let left = random() * all.reduce((sum, [, often]) => sum + often, 0);
+  return Number(all.find(([, often]) => (left -= often) < 0)?.[0] ?? all[0][0]);
+}
+
+/** The end of a farm's road: the nearest road across the line within a kilometre, or the open country behind the house. */
 function roadFrom(farm, features) {
   const crossings = features
     .filter(f => f.type === 'crossing')
@@ -97,43 +133,134 @@ function roadFrom(farm, features) {
     : [farm.x + farm.inland[0] * 260, farm.z + farm.inland[1] * 260];
 }
 
+/** A home looks towards the line, more or less. inland points away from the track. */
+function homeAt(land, place, { buildings }) {
+  const { x, z, track, far, random } = place;
+  const inland = [(x - track[0]) / far, (z - track[2]) / far];
+  const home = { x, z, track, far, random, inland, buildings: numberFrom(buildings, random) };
+  home.heading = Math.atan2(-inland[0], inland[1]) + (random() - 0.5) * 1.6;
+  home.road = roadFrom(home, land.features);
+  return home;
+}
+
+/** The sheds of a home stand about it, wherever the ground suits. The first one is beside the house. */
+function shedsAbout(land, home, rise) {
+  const sheds = [];
+  for (let i = 0; i < 40 && sheds.length < home.buildings - 2; i++) {
+    const angle = home.random() * 2 * Math.PI;
+    const away = 42 + 90 * home.random() ** 1.6;
+    const place = { x: home.x + Math.sin(angle) * away, z: home.z + Math.cos(angle) * away };
+    if (
+      sheds.every(other => apart(other, place) > 32) &&
+      isFree(land, place, 32) &&
+      slopeAt(land, place, 12) < rise * 1.3
+    ) {
+      sheds.push({ ...place, heading: home.heading + (home.random() < 0.5 ? 0 : Math.PI / 2) });
+    }
+  }
+  return sheds;
+}
+
+/** How far a place lies from the straight way between a home and the end of its road. */
+function fromRoad({ x, z }, home) {
+  const [dx, dz] = [home.road[0] - home.x, home.road[1] - home.z];
+  const t = ((x - home.x) * dx + (z - home.z) * dz) / (dx * dx + dz * dz);
+  const s = Math.min(1, Math.max(0, t));
+  return Math.hypot(home.x + dx * s - x, home.z + dz * s - z);
+}
+
+const room = (list, place, metres) => list.every(other => apart(other, place) > metres);
+
+function damsOn(land, places, { count, size: sizes, crowd }, homes, sheds) {
+  // Water gathers where the ground around a place is higher than the place itself.
+  const hollow = ({ x, z }) => {
+    const around = [0, 1, 2, 3, 4, 5].map(i =>
+      land.natural(x + Math.sin(i * 1.047) * 55, z + Math.cos(i * 1.047) * 55),
+    );
+    const higher = around.reduce((sum, height) => sum + height, 0) / 6 - land.natural(x, z);
+    return Math.exp(Math.max(-3, Math.min(3, higher * 1.5)));
+  };
+  return draw(places, count * crowd, hollow, ({ x, z, far, random }, taken) => {
+    const size = sizes[0] + (sizes[1] - sizes[0]) * random() ** 2.2;
+    const place = { x, z };
+    const suits =
+      far > EARTHWORKS + size &&
+      room(taken, place, 130) &&
+      room(homes, place, size + 62) &&
+      homes.every(home => fromRoad(place, home) > size + 32) &&
+      room(sheds, place, size + 45) &&
+      isFree(land, place, size + 20) &&
+      slopeAt(land, place, size + 6) < 0.09;
+    return suits && damAt(land, { x, z, far }, size, random() * 6);
+  });
+}
+
+function herdsOn(land, places, spec, { homes, sheds, dams }) {
+  const water = place => dams.find(dam => apart(dam, place) < WATER);
+  const likely = place => (water(place) ? 3 : 1);
+  const { count, kinds } = spec.herds;
+  return draw(places, count, likely, ({ x, z, far, random, track }, taken) => {
+    const kind = kinds[Math.floor(random() * kinds.length)];
+    const { spread } = kind;
+    const place = { x, z };
+    const suits =
+      far > spread * 0.7 + 14 &&
+      taken.every(other => apart(other, place) > other.spread + spread) &&
+      room(homes, place, spread * 0.7 + 34) &&
+      room(sheds, place, spread * 0.5 + 12) &&
+      isFree(land, place, Math.min(spread * 0.6, 40)) &&
+      slopeAt(land, place, spread) < 0.16;
+    return (
+      suits && {
+        ...place,
+        spread,
+        track,
+        far,
+        animal: kind.animal,
+        count: Math.round(between(kind.count, random)),
+        pumped: !water(place),
+      }
+    );
+  });
+}
+
 /**
- * The farms of a railway: { x, z, heading, track, inland, herds, road, random }. The house looks along heading, towards the track.
- * inland points away from the track. A herd has { x, z, spread, animal, count }.
+ * The farmland of a railway, or null where the landscape has none.
+ * homes: { x, z, heading, track, far, inland, buildings, road, sheds, random }. The house looks along heading.
+ * sheds: those that stand alone. dams: see dams.js. herds: { x, z, spread, animal, count, pumped }; a pumped one drinks from a windmill.
  */
 export function farmSites(land, railway, spec) {
   if (!spec || land.small) {
-    return [];
+    return null;
   }
-  const farms = [];
-  const every = Math.max(1, Math.round(spec.every / 160)); // land.far has a place about every 160 m
-  for (let i = Math.floor(every / 2); i < land.far.length; i += every) {
-    const random = seeded(hash(i, 5309, land.seed));
-    const house = houseNear(land, spec, land.far[i], farms, random);
-    if (!house) {
-      continue;
-    }
-    const track = closestTrack(railway.track, house.x, house.z);
-    const dx = house.x - track[0];
-    const dz = house.z - track[2];
-    const long = Math.hypot(dx, dz);
-    const farm = {
-      ...house,
-      track,
-      random,
-      inland: [dx / long, dz / long],
-      heading: Math.atan2(-dx, dz),
-      herds: [],
-    };
-    const kinds = [...spec.herds].sort(() => random() - 0.5).slice(0, 2);
-    for (const { animal, count, spread } of kinds) {
-      const place = pasture(land, farm, { spread }, random);
-      if (place) {
-        farm.herds.push({ ...place, animal, count: Math.round(between(count, random)) });
-      }
-    }
-    farm.road = roadFrom(farm, land.features);
-    farms.push(farm);
-  }
-  return farms;
+  const { rise, within } = spec;
+  const places = placesAlong(land, railway, within);
+  const gentle = places.filter(place => slopeAt(land, place, YARD) < rise);
+  const crowd = Math.min(CROWD, places.length / Math.max(1, gentle.length));
+  const good = settled(land.seed);
+  const homes = draw(gentle, spec.homes * crowd, good, (place, taken) =>
+    room(taken, place, 125) && isFree(land, place, TRACK_ROOM) ? homeAt(land, place, spec) : null,
+  );
+  homes.forEach(home => {
+    home.sheds = shedsAbout(land, home, rise).filter(shed =>
+      homes.every(other => other === home || apart(other, shed) > 60),
+    );
+  });
+  const known = homes.flatMap(({ sheds }) => sheds);
+  const alone = draw(gentle, spec.sheds * crowd, good, (place, taken) =>
+    room([...taken, ...homes, ...known], place, 125) && isFree(land, place, TRACK_ROOM)
+      ? { ...place, heading: place.random() * 2 * Math.PI }
+      : null,
+  );
+  const sheds = [...known, ...alone];
+  const dams = damsOn(land, gentle, { ...spec.dams, crowd }, homes, sheds);
+  const herds = herdsOn(land, gentle, spec, { homes, sheds, dams });
+  return { homes, sheds: alone, dams, herds };
+}
+
+/** Tells the land about its farms, before any ground is drawn: the hollows of the dams, and where the ground needs small triangles. */
+export function settle(land, { homes, dams }) {
+  land.dams.push(...dams);
+  land.homes.push(...homes);
+  land.fine.push(...[...homes, ...dams].filter(({ far }) => far < FINE));
 }

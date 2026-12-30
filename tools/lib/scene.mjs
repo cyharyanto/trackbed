@@ -123,7 +123,7 @@ export function buildFarms(land, railway) {
   const farm = Object.create(Structures.prototype);
   farm.site = new Site(scene, plainMaterials(), {}, land, { small: false }, false);
   farm.farm(railway, land);
-  return { scene, land, animals: farm.animals };
+  return { scene, land, animals: farm.animals, farmland: farm.farmland };
 }
 
 export function buildScene(railway, level = 'high') {

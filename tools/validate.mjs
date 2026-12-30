@@ -26,6 +26,7 @@ import {
   checkTrack,
   checkTrees,
   checkBuildings,
+  checkDams,
   checkHerds,
   checkHides,
   checkWatching,
@@ -221,6 +222,7 @@ async function measure({ content, route, name, trains }) {
     ...checkHides(land.climate),
     ...checkTrees(land.planting.trees),
     ...checkHerds(land, structures.animals),
+    ...(structures.farmland ? checkDams(land, structures.farmland) : []),
     ...obstacles.faults(),
   );
   // A part number says little, so say how long the part is and whether it ends there.

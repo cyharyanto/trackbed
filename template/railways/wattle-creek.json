@@ -47,6 +47,7 @@
     ["straight", 420],
     ["curve", 460, 28, 0.004],
     ["straight", 100, 0],
+    ["beside", "silos", 34],
     ["passingLoop", "Gum Flat", 110],
     ["straight", 200],
     ["curve", 340, 63, 0.013],

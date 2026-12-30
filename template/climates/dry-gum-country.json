@@ -1,49 +1,283 @@
 {
-  "about": "Dry, open gum country of south-eastern Australia. The mix of trees and the colours are assumed, from the look of photographs.",
-  "weather": ["clear", "rain"],
-  "ground": { "grass": [0.86, 1, 0.7], "straw": [1.12, 1.04, 0.78], "soil": [0.95, 0.95, 0.95], "drought": 1 },
-  "hills": { "bush": "#3c4a2c", "open": "#83815a" },
+  "about": "Gum country of south-eastern Australia at the end of winter, when the paddocks are green and the grass beside the railway stands dry. The mix of trees and the colours are assumed, from the look of photographs taken from trains in New South Wales.",
+  "weather": [
+    "clear",
+    "rain"
+  ],
+  "ground": {
+    "grass": [0.6, 1.08, 0.32],
+    "straw": [1.05, 0.98, 0.72],
+    "soil": [1.3, 0.92, 0.66],
+    "drought": 1
+  },
+  "hills": {
+    "bush": "#33402f",
+    "open": "#71854c"
+  },
+  "relief": {
+    "about": "Metres that the hills rise and fall, and that the land lies above the line on average. The line was laid where the land is gentle, and a passenger sees out.",
+    "hills": 27,
+    "above": -0.6
+  },
   "grass": {
-    "fresh": [0.235, 0.42, 0.2],
-    "dried": [0.13, 0.48, 0.4],
+    "fresh": [0.25, 0.58, 0.2],
+    "dried": [0.105, 0.34, 0.34],
     "wilting": 1,
-    "tall": { "hue": [0.13, 0.22], "saturation": 0.32, "light": 0.66 }
+    "tall": {
+      "hue": [0.13, 0.22],
+      "saturation": 0.32,
+      "light": 0.66
+    }
+  },
+  "verge": {
+    "about": "Between the track and the railway's fence. fence, road, telegraph.away: metres from the track. telegraph.every: metres between poles. thick, height: how much more grass there is, and how high, beside common grass. stalks: which part of the plants stands tall.",
+    "fence": 16,
+    "stalks": 0.2,
+    "telegraph": {
+      "away": 9.4,
+      "every": 55
+    },
+    "road": 12.7,
+    "thick": 0.75,
+    "height": 0.92
+  },
+  "paddock": {
+    "about": "Beyond the fence, where stock grazes. drought: how much of it turns to straw. height: of the grass, beside grass that nobody grazes. flowers: which part of the plants.",
+    "drought": 0.3,
+    "height": 0.36,
+    "flowers": 0.05
   },
   "trees": {
-    "gum": { "form": "limbs", "seed": 1, "height": 13, "limbs": 6, "reach": 3.6, "spray": 1.9, "sprays": 13, "leaves": "leaves", "trunk": 0.34, "droop": true },
-    "tall gum": { "form": "limbs", "seed": 2, "height": 17, "limbs": 7, "reach": 4, "spray": 2.1, "sprays": 13, "leaves": "leaves", "trunk": 0.42, "droop": true },
-    "low gum": { "form": "limbs", "seed": 3, "height": 9.5, "limbs": 6, "reach": 3.4, "spray": 1.7, "sprays": 12, "leaves": "leaves", "trunk": 0.26, "droop": true }
+    "gum": {
+      "form": "limbs",
+      "seed": 1,
+      "height": 13,
+      "limbs": 8,
+      "reach": 3.6,
+      "spray": 1.35,
+      "sprays": 14,
+      "leaves": "leaves",
+      "trunk": 0.34,
+      "droop": true
+    },
+    "tall gum": {
+      "form": "limbs",
+      "seed": 2,
+      "height": 17,
+      "limbs": 9,
+      "reach": 4.4,
+      "spray": 1.45,
+      "sprays": 14,
+      "leaves": "leaves",
+      "trunk": 0.42,
+      "droop": true
+    },
+    "low gum": {
+      "form": "limbs",
+      "seed": 3,
+      "height": 9.5,
+      "limbs": 8,
+      "reach": 3.4,
+      "spray": 1.25,
+      "sprays": 13,
+      "leaves": "leaves",
+      "trunk": 0.26,
+      "droop": true
+    },
+    "shade tree": {
+      "form": "limbs",
+      "seed": 11,
+      "height": 8.5,
+      "limbs": 8,
+      "reach": 3.9,
+      "spray": 1.9,
+      "sprays": 17,
+      "leaves": "leaves",
+      "trunk": 0.36
+    }
   },
   "growth": [
     {
-      "rule": "wood", "count": 130, "margin": 12, "thicket": [-0.15, 0.3], "lean": 0.07,
-      "mix": { "gum": 1, "tall gum": 1, "low gum": 1 },
+      "rule": "wood",
+      "count": 170,
+      "margin": 18,
+      "thicket": [0.02, 0.3],
+      "lean": 0.07,
+      "mix": {
+        "gum": 1,
+        "tall gum": 1,
+        "low gum": 1
+      },
       "size": [0.75, 1.35],
-      "tint": { "hue": [0.17, 0.25], "saturation": 0.14, "light": [0.78, 0.98] }
+      "tint": {
+        "hue": [0.15, 0.22],
+        "saturation": 0.14,
+        "light": [0.4, 0.6]
+      }
+    },
+    {
+      "rule": "wood",
+      "count": 5,
+      "margin": 18,
+      "thicket": [-1, -1],
+      "lean": 0.07,
+      "mix": {
+        "gum": 2,
+        "low gum": 1
+      },
+      "size": [1.15, 1.6],
+      "tint": {
+        "hue": [0.15, 0.22],
+        "saturation": 0.14,
+        "light": [0.4, 0.6]
+      }
+    },
+    {
+      "rule": "shelter",
+      "count": [5, 16],
+      "margin": 16,
+      "within": [19, 40],
+      "lean": 0.03,
+      "mix": {
+        "shade tree": 3,
+        "low gum": 1
+      },
+      "size": [0.7, 1.25],
+      "tint": {
+        "hue": [0.2, 0.28],
+        "saturation": 0.24,
+        "light": [0.55, 0.78]
+      }
     }
   ],
   "farms": {
-    "about": "Homesteads with cattle and sheep. How many there are along a line, and the paints, are assumed from the look of the country. every, away: metres between farms, and from the track to the house. rise: the steepest ground for a house.",
-    "every": 1100, "away": [80, 170], "rise": 0.09,
+    "about": "Farms by the numbers of three real railways in New South Wales: Goulburn to Yass, Orange to Wellington, and Moss Vale to Robertson, some 210 km of country line. homes, sheds, dams.count, herds.count: how many on a square kilometre. homes have a house; sheds stand alone. buildings: how many a home has, and how often. Counted within 500 m of the line, from the building footprints of Microsoft and the water areas of NSW Spatial Services. dams.size: metres from the middle to the shore; real ones cover some 1000 square metres. within: metres from the track to look at. rise: the steepest ground for a building. The number and size of herds are assumed: about 3 dry sheep equivalents on a hectare, where good pasture feeds 10. rust: which part of the sheds and homes has old iron. The paints and the rust are assumed, from the look of photographs.",
+    "homes": 1.3,
+    "sheds": 0.5,
+    "buildings": {
+      "1": 23,
+      "2": 24,
+      "3": 20,
+      "4": 13,
+      "5": 8,
+      "6": 12
+    },
+    "within": 500,
+    "rise": 0.09,
+    "dams": {
+      "count": 2.4,
+      "size": [15, 30]
+    },
     "walls": ["#e8e2d0", "#dcd9c8", "#cdd4cb", "#d9cdb4"],
+    "renders": ["#b08f5f", "#c4ab80", "#d2c6ad"],
+    "trims": ["#ece7da", "#ece7da", "#5e2a22", "#3f4f45"],
+    "rust": {
+      "sheds": 0.6,
+      "homes": 0.35
+    },
     "roofs": ["#a7aca9", "#8a4d40", "#5f7167"],
-    "herds": [
-      { "animal": "sheep", "count": [24, 40], "spread": 40 },
-      { "animal": "black cattle", "count": [10, 18], "spread": 44 },
-      { "animal": "red cattle", "count": [9, 15], "spread": 42 }
-    ]
+    "herds": {
+      "count": 2.2,
+      "kinds": [
+        {
+          "animal": "sheep",
+          "count": [60, 140],
+          "spread": 62
+        },
+        {
+          "animal": "black cattle",
+          "count": [14, 34],
+          "spread": 62
+        },
+        {
+          "animal": "red cattle",
+          "count": [12, 30],
+          "spread": 58
+        }
+      ]
+    }
   },
   "animals": {
     "about": "Metres. height is that of the shoulder, leg the part of it below the belly, wool the depth of a fleece, lift how high it holds its neck when it looks up, in radians. Cattle: 1.25 to 1.3 m high for Angus. Sheep, and all other sizes and colours, are assumed from photographs.",
-"sheep": { "height": 0.68, "long": 0.92, "wide": 0.3, "leg": 0.46, "neck": 0.3, "lift": 0.75, "head": 0.24, "bone": 0.032, "tail": 0.03, "coat": "#cfc5ac", "face": "#e4dccb", "legs": "#d8cfbb", "nose": "#a58d80", "wool": 0.045 },
-    "black cattle": { "height": 1.3, "long": 1.72, "wide": 0.68, "leg": 0.45, "neck": 0.52, "lift": 0.35, "head": 0.52, "coat": "#1f1b19", "face": "#211d1b", "legs": "#1c1917", "nose": "#2c2523" },
-    "red cattle": { "height": 1.28, "long": 1.7, "wide": 0.68, "leg": 0.45, "neck": 0.51, "lift": 0.35, "head": 0.52, "coat": "#643626", "face": "#e8e0d0", "legs": "#ddd3c1", "chest": "#e3d9c8", "nose": "#c79a8c" }
+    "sheep": {
+      "height": 0.68,
+      "long": 0.92,
+      "wide": 0.3,
+      "leg": 0.46,
+      "neck": 0.3,
+      "lift": 0.75,
+      "head": 0.24,
+      "bone": 0.032,
+      "tail": 0.03,
+      "coat": "#cfc5ac",
+      "face": "#e4dccb",
+      "legs": "#d8cfbb",
+      "nose": "#a58d80",
+      "wool": 0.045
+    },
+    "black cattle": {
+      "height": 1.3,
+      "long": 1.72,
+      "wide": 0.68,
+      "leg": 0.45,
+      "neck": 0.52,
+      "lift": 0.35,
+      "head": 0.52,
+      "coat": "#1f1b19",
+      "face": "#211d1b",
+      "legs": "#1c1917",
+      "nose": "#2c2523"
+    },
+    "red cattle": {
+      "height": 1.28,
+      "long": 1.7,
+      "wide": 0.68,
+      "leg": 0.45,
+      "neck": 0.51,
+      "lift": 0.35,
+      "head": 0.52,
+      "coat": "#643626",
+      "face": "#e8e0d0",
+      "legs": "#ddd3c1",
+      "chest": "#e3d9c8",
+      "nose": "#c79a8c"
+    }
   },
   "undergrowth": {
-    "shrub": { "count": 35, "margin": 6, "size": [0.675, 1.5], "wooded": -0.2, "tint": { "hue": 0.2, "saturation": 0.1, "light": [0.8, 1] } },
-    "fern": { "count": 98, "margin": 5, "size": [0.75, 1.8], "wooded": 0, "damp": true },
-    "rocks": { "count": 21, "margin": 6, "size": [0.12, 0.48] },
-    "stump": { "count": 1, "margin": 7, "size": [0.4, 0.7], "chance": 0.4 },
-    "log": { "count": 1, "margin": 7, "size": [0.5, 1], "chance": 0.4 }
+    "shrub": {
+      "count": 35,
+      "margin": 6,
+      "size": [0.675, 1.5],
+      "wooded": -0.2,
+      "tint": {
+        "hue": 0.2,
+        "saturation": 0.1,
+        "light": [0.8, 1]
+      }
+    },
+    "fern": {
+      "count": 98,
+      "margin": 5,
+      "size": [0.75, 1.8],
+      "wooded": 0,
+      "damp": true
+    },
+    "rocks": {
+      "count": 21,
+      "margin": 6,
+      "size": [0.12, 0.48]
+    },
+    "stump": {
+      "count": 1,
+      "margin": 7,
+      "size": [0.4, 0.7],
+      "chance": 0.4
+    },
+    "log": {
+      "count": 1,
+      "margin": 7,
+      "size": [0.5, 1],
+      "chance": 0.4
+    }
   }
 }

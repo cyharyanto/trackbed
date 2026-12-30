@@ -136,6 +136,7 @@ Features with track through them:
 Features beside the track:
 
 - `"signalbox"`: a small house at the mark.
+- `"silos"`: four concrete wheat silos with their tower, 46 m along the line. Leave 32 m or more between them and the track. For full-size railways.
 - `"shed"`, `{ "length" }`: its middle stands `0.9 × length + 6` metres ahead of the mark.
 - `"picnic"`: tables from 1 m left to 8 m right of the mark, and 8 m either way along the track. Give it level land: 9 m or
   more from a track on a bank.
@@ -149,12 +150,14 @@ Hills come from a pattern that the `name` decides, and the land rises and falls 
 `z` change nothing. `heading` does, because the line then crosses other hills. `node tools/site.mjs <id>` tries every
 heading in seconds and names the best. Run it once the plan is settled, put the heading in `origin`, and build again. If no heading helps, as with a very short line that crosses no hill, another `name` gives other hills.
 
-`climate` names the landscape. `weather` lists what a player may choose there: `clear`, `rain`, `snow`. The land itself does not turn white yet. Copy the nearest file in `template/climates/`, or write `like` and what differs. `trees` gives each kind its
-form, `limbs` or `palm`, and its sizes in metres. `growth` says where they stand: `wood` grows in clumps, `rows` are planted, and `homes`
-stand near the track. `count` is for one square of ground, which is 256 m wide at full size and 48 m on a miniature line.
+`climate` names the landscape. `weather` lists what a player may choose there: `clear`, `rain`, `snow`. The land itself does not turn white yet. Copy the nearest file in `template/climates/`, or write `like` and what differs. What the other landscape has and yours lacks, set to `null`: a rice field in Sumatra has no sheep. `trees` gives each kind its
+form, `limbs` or `palm`, and its sizes in metres. `growth` says where they stand: `wood` grows in clumps, `rows` are planted, `homes`
+stand near the track, and `shelter` stands around the houses of `farms`. `count` is for one square of ground, which is 256 m wide at full size and 48 m on a miniature line.
 
-`farms` brings homesteads, and `animals` describes their herds in metres and colours, as in `dry-gum-country`. The program finds gentle ground for them and leaves steep land
-wild. Set `every` to the metres between farms. The validator checks that each animal holds together, stands on the ground and reaches the grass.
+`farms` brings homesteads, sheds, dams and herds, and `animals` describes the herds in metres and colours, as in `dry-gum-country`. Its numbers count things on a square
+kilometre: take them from a map of the country, as [guide 3](https://github.com/cyharyanto/trackbed/blob/main/docs/design/3-land.md#farms-count-the-real-ones-first) shows. The program finds gentle ground for them and leaves steep land
+wild. `farms` needs `verge`, the strip up to the railway's fence, and `paddock`, the grass beyond it. `relief` sets how much the hills rise and how the land lies beside the line.
+The validator checks that buildings and animals hold together, that herds stay off the track, and that dams hold their water.
 
 `web/view/land/climate.js` has every word, and a wrong file is refused with a message that says what to change.
 
