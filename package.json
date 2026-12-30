@@ -1,0 +1,35 @@
+{
+  "name": "trackbed",
+  "version": "0.0.0",
+  "description": "Build and run any railway in a web browser, with the simulation of Open Rails.",
+  "private": true,
+  "license": "AGPL-3.0-or-later AND GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cyharyanto/trackbed.git"
+  },
+  "type": "module",
+  "pi": {
+    "agents": [
+      "agents/*.yaml"
+    ],
+    "skills": [
+      "skills/**/SKILL.md"
+    ]
+  },
+  "scripts": {
+    "check": "npm run check:code && npm run check:skills && npm run check:engine",
+    "check:code": "npm run lint && node scripts/check-separation.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
+    "check:engine": "node scripts/setup.mjs && node tests/divergence.mjs && node scripts/check-divergence.mjs",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint --fix . && prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

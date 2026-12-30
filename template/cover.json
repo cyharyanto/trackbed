@@ -1,0 +1,5 @@
+{
+  "about": "The picture behind the first screen. tools/make-cover.mjs takes it and explains the numbers.",
+  "route": "Gilas", "train": "coal-loaded", "light": "dawn", "seconds": 111,
+  "eye": [-8.6, 3.8, -27], "at": [-6, 3.5, 4], "fov": 36
+}

@@ -1,0 +1,7 @@
+{
+  "about": "Six cylinders in line that share one exhaust, as in a railcar or a small locomotive. Assumed from the numbers of an EMD: none was measured.",
+  "like": "four-stroke-16",
+  "fits": { "most": [1201, null], "watts": null },
+  "engine": { "cylinders": 6, "bank": 6, "firing": 3 },
+  "compressor": { "about": "Turned by the engine itself, as in older locomotives: it is as fast as the engine, and heard only while it pumps. Assumed.", "geared": 1, "turns": null }
+}

@@ -1,0 +1,74 @@
+// This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
+//
+// The words of a climate file: the colours of a landscape, its trees, and what grows where. The files are in template/climates.
+
+import { plain } from '../../likes.js';
+
+const RULES = {
+  wood: ['count', 'margin', 'thicket'],
+  rows: ['spacing', 'margin', 'missing'],
+  homes: ['count', 'margin', 'within'],
+};
+const FORMS = {
+  limbs: ['seed', 'height', 'limbs', 'reach', 'spray', 'sprays', 'leaves', 'trunk'],
+  palm: ['seed', 'height', 'fronds', 'long', 'wide', 'trunk', 'lean', 'rise', 'droop', 'leaves'],
+};
+const PLACES = {
+  ground: ['grass', 'straw', 'soil', 'drought'],
+  hills: ['bush', 'open'],
+  grass: ['fresh', 'dried', 'wilting', 'tall'],
+};
+const LEAVES = ['leaves', 'fronds', 'palm', 'banana'];
+const UNDERGROWTH = ['shrub', 'fern', 'rocks', 'stump', 'log'];
+
+const WEATHER = ['clear', 'rain', 'snow']; // kinds that a player may choose. Without the word it is always clear
+
+const missing = (where, thing, names) =>
+  names.filter(name => thing[name] === undefined).map(name => `${where} has no ${name}`);
+
+function treeFaults(name, tree) {
+  if (!FORMS[tree.form]) {
+    return [`the tree ${name} has the form ${tree.form}. The forms are ${Object.keys(FORMS)}`];
+  }
+  const wrong = missing(`the tree ${name}`, tree, FORMS[tree.form]);
+  return LEAVES.includes(tree.leaves)
+    ? wrong
+    : [...wrong, `the tree ${name} has the leaves ${tree.leaves}. There are ${LEAVES}`];
+}
+
+function ruleFaults(rule, trees) {
+  if (!RULES[rule.rule]) {
+    return [`there is no rule of growth ${rule.rule}. The rules are ${Object.keys(RULES)}`];
+  }
+  const unknown = Object.keys(rule.mix ?? {}).filter(name => !trees[name]);
+  return [
+    ...missing(`the rule ${rule.rule}`, rule, [...RULES[rule.rule], 'mix', 'size', 'tint']),
+    ...unknown.map(name => `the rule ${rule.rule} names a tree ${name}, which is not described`),
+  ];
+}
+
+/** What is wrong with a climate, in words that say what to change. */
+export function faults(climate) {
+  const absent = missing('the climate', climate, [
+    ...Object.keys(PLACES),
+    'trees',
+    'growth',
+    'undergrowth',
+  ]);
+  if (absent.length || !plain(climate.trees) || !Array.isArray(climate.growth)) {
+    return absent.length ? absent : ['trees must be an object, and growth a list'];
+  }
+  return [
+    ...(climate.weather ?? [])
+      .filter(kind => !WEATHER.includes(kind))
+      .map(kind => `there is no weather ${kind}. There are ${WEATHER}`),
+    ...Object.entries(PLACES).flatMap(([name, words]) => missing(name, climate[name], words)),
+    ...Object.entries(climate.trees).flatMap(([name, tree]) => treeFaults(name, tree)),
+    ...climate.growth.flatMap(rule => ruleFaults(rule, climate.trees)),
+    ...Object.entries(climate.undergrowth).flatMap(([name, plants]) =>
+      UNDERGROWTH.includes(name)
+        ? missing(name, plants, ['count', 'margin', 'size'])
+        : [`there is no undergrowth ${name}. There are ${UNDERGROWTH}`],
+    ),
+  ];
+}

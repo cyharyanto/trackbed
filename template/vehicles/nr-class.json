@@ -1,0 +1,29 @@
+{
+  "about": "The NR class of Australia. Size, weight, power, speed and the pull of 520 kN: https://en.wikipedia.org/wiki/National_Rail_NR_class. The pull is 0.40 of the weight. Wheels only hold that with good control of slip, so grip is assumed to be a little more. Idle speed and change of speed are those of a GE 7FDL-8 that was measured: it goes from 620 to 1,050 turns a minute in 27 seconds, which is 16 a second. Resistances, brakes and couplers are assumed.",
+  "like": "branch-diesel",
+  "id": "tb_nr",
+  "sound": { "engine": "ge-7fdl-16", "wheels": "wheels" },
+  "name": "NR class",
+  "width": 2.94,
+  "height": 4.25,
+  "length": 22,
+  "mass": 132,
+  "wheel": 0.53,
+  "wheelbase": 3.7,
+  "davis": [1700, 30, 4.8],
+  "brake": 80000,
+  "power": 3000,
+  "force": 520,
+  "speedKmh": 115,
+  "rpm": [444, 1050, 16],
+  "notches": {
+    "about": "Speed and share of the full power in each notch: measured on a GE 7FDL-16 of 1972, S.P. unit 8639, https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=91005314.TXT, appendix C: 418, 520, 601, 689, 783, 878, 996 and 1,077 turns, and 156, 560, 808, 1,050, 1,391, 1,925, 2,525 and 3,240 hp. The print is hard to read, and 996 may be 990. Idle and the highest speed are those of this class. That the later engine keeps the others is assumed. So is the pull at a standstill: as much of the most as the lever stands at.",
+    "rpm": [444, 520, 601, 689, 783, 878, 996, 1050],
+    "power": [0.048, 0.173, 0.249, 0.324, 0.429, 0.594, 0.779, 1]
+  },
+  "fuel": 12500,
+  "look": "nr",
+  "grip": 0.42,
+  "slipControl": true,
+  "axles": 6
+}

@@ -1,0 +1,15 @@
+{
+  "about": "A garden locomotive with two cylinders, each with an exhaust to itself: single thumps, whose harmonics fall slowly. Assumed, not measured.",
+  "like": "four-stroke-16",
+  "fits": { "small": true, "most": null, "watts": null },
+  "engine": { "cylinders": 2, "bank": 1, "firing": 0.5 },
+  "heard": { "single": [-8, -1.5, -30] },
+  "body": { "size": 0.5, "pitch": 1.8 },
+  "level": { "all": 0.4, "force": 1200 },
+  "reach": 9,
+  "turbo": null,
+  "compressor": null,
+  "rush": null,
+  "burn": 0.009,
+  "block": { "inside": 0.00225, "outside": 0.0045 }
+}

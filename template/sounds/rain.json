@@ -1,0 +1,68 @@
+{
+  "about": "Steady rain. Measured in four recordings, of which only numbers were taken: a garden and a street outside (Wikimedia Commons: Rain.ogg and Garden_rainfall.ogg; https://freesound.org/people/hz37/sounds/753976/) and the inside of a car (https://freesound.org/people/nick121087/sounds/342461/), all CC0 or public domain. Outside, every third of an octave from 160 Hz to 6 kHz is about equally strong, which is pink noise. In 4 ms the loudest hundredth stands 5 to 14 dB over the usual. In the car the notes above 2.5 kHz fall away. The kinds of drops, their notes and how many there are were chosen to give these figures. Loudness against the train is set by ear.",
+  "kind": "rain",
+  "alike": 0.47,
+  "drops": {
+    "ground": {
+      "each": 30.0,
+      "pitch": [
+        900,
+        7000
+      ],
+      "dies": 0.004,
+      "rough": true,
+      "loud": 0.25
+    },
+    "water": {
+      "each": 7,
+      "pitch": [
+        1400,
+        4200
+      ],
+      "dies": 0.009,
+      "rough": false,
+      "loud": 0.03
+    },
+    "roof": {
+      "each": 30.0,
+      "pitch": [
+        170,
+        1100
+      ],
+      "dies": 0.01,
+      "rough": true,
+      "loud": 0.11
+    }
+  },
+  "places": {
+    "outside": {
+      "rush": {
+        "level": 0.032,
+        "from": 130,
+        "to": 9000
+      },
+      "drops": {
+        "ground": 1,
+        "water": 1
+      }
+    },
+    "inside": {
+      "rush": {
+        "level": 0.022,
+        "from": 120,
+        "to": 1700.0
+      },
+      "drops": {
+        "roof": 1
+      }
+    },
+    "covered": {
+      "rush": {
+        "level": 0.004,
+        "from": 120,
+        "to": 1200
+      },
+      "drops": {}
+    }
+  }
+}

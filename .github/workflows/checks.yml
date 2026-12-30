@@ -1,0 +1,49 @@
+# What a pull request must pass. Each check is one command that anyone can run without GitHub: see "Checks" in DEVELOPMENT.md.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Code that a person can read, and without common mistakes
+          - { name: Readable code, command: check:code, node: 22 }
+          # The engine is that of Open Rails, unchanged. Engine changes go there: see docs/open-rails.md
+          - { name: No divergence from Open Rails, command: check:engine, node: 22, dotnet: true }
+          # Agents can use the skill and the recipe. The official checker needs Node.js 26
+          - { name: Valid skill and recipe, command: check:skills, node: 26, validators: true }
+    steps:
+      # This repository names its contents by SHA-256, which actions/checkout cannot read yet (actions/checkout#1843). Git can.
+      - name: Check out
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git clone --quiet --no-checkout "https://github.com/$REPOSITORY.git" .
+          git fetch --quiet origin "$REF"
+          git checkout --quiet --detach FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - if: matrix.dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - if: matrix.validators
+        run: |
+          pip install --quiet skills-ref==0.1.1
+          npm install --global --ignore-scripts @introspection-ai/cli@0.117.0
+      - run: npm ci
+      - run: npm run ${{ matrix.command }}

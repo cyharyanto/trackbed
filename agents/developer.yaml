@@ -1,0 +1,8 @@
+name: developer
+description: Changes Trackbed itself - the page, the generators, the checks and the guides. To build a railway or a train, use the agent.
+from: agent
+system_instructions:
+  mode: append
+  content: |
+    You are changing the program, and not only its content. Follow AGENTS.md: it says what must be true when you finish.
+    Never edit upstream/openrails. Changes to the simulation go to Open Rails, through a person.

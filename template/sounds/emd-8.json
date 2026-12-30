@@ -1,0 +1,6 @@
+{
+  "about": "EMD two-stroke engine with eight cylinders, from the numbers of the sixteen.",
+  "like": "emd-16",
+  "fits": { "watts": [0, 1750000] },
+  "engine": { "cylinders": 8, "bank": 4, "firing": 4 }
+}

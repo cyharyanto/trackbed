@@ -1,0 +1,19 @@
+{
+  "about": "A steam locomotive with two cylinders. Its beats are bursts of noise with recorded beats laid over them. Strengths are set by ear.",
+  "kind": "steam",
+  "fits": { "small": false },
+  "reach": 45,
+  "beats": { "recording": "chuff", "turn": 4, "pitch": 1 },
+  "boil": 0.022,
+  "valves": 0.16,
+  "cocks": 0.1,
+  "compressor": {
+    "about": "A steam-driven air pump. Measured in a recording of the pump of a Prussian P 8 by Work With Sounds / Konrad Gutkowski and Julian Blaschke (https://commons.wikimedia.org/wiki/File:WWS_Airpumpsteamlocomotive.ogg, CC BY 4.0): 88 double strokes a minute, two unequal thuds and one long hiss in each. Only numbers were taken. The loudness beside the engine is assumed.",
+    "turns": 88,
+    "inside": 0.02,
+    "outside": 0.02,
+    "thumps": { "note": 350, "width": 0.7, "level": 0.6, "steady": 0.05, "strokes": [[0, 1, 0.05, 0.07], [0.6, 0.56, 0.05, 0.07]] },
+    "breath": { "note": 8000, "width": 0.6, "level": 1, "steady": 0.1, "strokes": [[0.03, 1, 0.45, 0.09]] }
+  },
+  "whistle": { "recording": "whistle", "level": 0.6, "notes": [880, 1108, 1318], "made": 0.085, "breath": 0.16 }
+}

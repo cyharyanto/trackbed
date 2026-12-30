@@ -1,0 +1,153 @@
+# Development
+
+## Build it and run it
+
+You need [Node.js](https://nodejs.org/) 20 or later, Git, [GNU Make](https://www.gnu.org/software/make/) and the [.NET 10 SDK](https://dotnet.microsoft.com/download) with its WebAssembly tools. Make comes with most Linux systems and with the command line tools of macOS. On Windows, `winget install ezwinports.make` adds it. If you have no .NET SDK, `make tools` puts one into `.dotnet/`, inside this folder.
+
+```
+make tools
+make serve
+```
+
+Open <http://localhost:8080>. `make serve PORT=9000` uses another port. The first build takes minutes, because it compiles the engine and fetches pictures. Later ones take seconds: Make runs only what a change needs.
+
+```mermaid
+flowchart LR
+  T["template/"] -- "make content" --> C["content/"]
+  O["Open Rails, pinned"] --> E
+  S["src/"] -- "make engine" --> E["artifacts/browser/"]
+  P["Poly Haven"] -- "once" --> A["web/assets/"]
+  C --> D["dist/"]
+  E --> D
+  A --> D
+  W["web/"] --> D
+  D --> L["localhost"]
+  D --> F["Cloudflare Workers, or any static host"]
+```
+
+The [`Makefile`](Makefile) only decides what must run and in which order. Each step is a script that also runs alone, and `make help` lists the targets.
+
+- **Your computer and the public site serve the same folder**, `dist/`. `node serve.mjs` serves it without building. `--lan` lets other devices on your network open it, such as a phone. It answers as Cloudflare does where that could matter: a name with a wrong capital letter is not found, on Windows too.
+- **To drive without a connection**, press the button for it on the first screen. Browsers allow that only on `https` or on this computer itself, so not over `--lan`.
+- **Opening `index.html` directly from disk does not work**, because browsers do not load modules that way.
+- **For a strong graphics card**, `make ultra` fetches larger pictures. Run `make` again and choose Ultra on the first screen.
+- **Some hosts refuse file types they do not know**, such as `.trk`. `node scripts/build-site.mjs --pack` puts the default railways in one JSON file.
+- **Faster steps:** `node scripts/build-engine.mjs --aot` compiles ahead of time. The download is larger and the build slow. Run `make` afterwards.
+
+`scripts/setup.mjs` fetches the pinned Open Rails source into `upstream/openrails`, which Git ignores. It is not a submodule: this repository uses SHA-256 and Open Rails uses SHA-1, and Git cannot join the two.
+
+The build stops if the source is not exactly the pinned one, by a SHA-256 of all its files. It stops too if an Open Rails file replaced by `src/Platform/` has changed. `upstream/replaced-files.json` holds the pin, the reasons and the hashes.
+
+## Serve it from Cloudflare
+
+[`wrangler.jsonc`](wrangler.jsonc) tells Cloudflare Workers to serve `dist/` as [static assets](https://developers.cloudflare.com/workers/static-assets/), with no program on the server. Such requests are free. In the build settings of the Worker:
+
+| Setting | Value |
+|---|---|
+| Build command | `make tools site` |
+| Deploy command | `npx wrangler deploy` |
+
+- **Limits of the free plan:** 20,000 files, and 25 MiB for each. The build fails if `dist/` does not fit.
+- **No special headers are needed.** By default a browser keeps each file and asks whether it has changed. So nobody gets an old engine with a new page.
+- `npx wrangler dev` tries the site in Cloudflare's own program, on your computer.
+
+Publishing is for a maintainer to decide.
+
+## Where to change things
+
+| To change | Look in |
+|---|---|
+| What the engine offers to a page | `src/Engine/Session.cs`, `src/Hosts/Browser/Program.cs`, `web/engine-worker.js` |
+| The picture | `web/view/` |
+| The first screen: choices, folders, options, keys and saved drives | `web/shell/first-screen.js`, `web/shell/libraries.js`, `web/shell/dialogs.js`, `web/shell/saved-drives.js`, `web/index.html` |
+| Controls and readings of a drive | `web/shell/drive.js` joins them |
+| Sound | `web/sound.js` and `web/sound/`, `web/engine-sound.js`, `web/weather-sound.js`. The numbers are in `template/sounds/`. `web/shell/listening.js` tells them what happens |
+| Driving without a connection | `web/kept.js` holds the files, `web/offline.js` is the service worker, `web/shell/keeping.js` the button. The list of files comes from `scripts/build-site.mjs` |
+| Train stats and the track plan | `web/stats.js`, `web/plan.js`. The numbers come from `Session.Details()` |
+| Recorded sounds | `tools/make-sounds.mjs` cuts them into `web/sounds/`. Then `node tests/sound.mjs` records a drive to listen to |
+| The picture of the first screen | `node tools/make-cover.mjs` takes `template/cover.webp` from a real drive, as `template/cover.json` says. It needs a graphics card |
+| The first screen itself | `node tools/make-menu-picture.mjs` takes the picture of it that `README.md` shows |
+| Surfaces, plants and skies | `tools/fetch-assets.mjs`, then `web/view/materials.js` |
+| A real place: track from OpenStreetMap, ground from Copernicus GLO-30 | `template/places/`, then `node tools/import-place.mjs template/places/<id>.json` |
+| The default railways, landscapes, trains, looks and sounds | `template/`. `make content` generates `content/` from it, which must not be edited by hand. [`template/README.md`](template/README.md) says how to work on it, here or in a repository of your own |
+
+## Check a change
+
+Drive a railway with no page:
+
+```
+dotnet run -c Release --project src/Hosts/CommandLine -- drive content WattleCreek outbound branch-train
+```
+
+Confirm that the browser and native engines agree:
+
+```
+npm ci
+node tests/Parity/compare.mjs
+```
+
+Run what a pull request must pass. The workflows in `.github/` only install the tools and call these commands, so nothing depends on GitHub:
+
+```
+npm ci
+npm run check           # all of these
+npm run check:code      # readable code, and a program that names no content
+npm run check:skills    # agents can use the skill and the recipe. Its script says which two official tools it needs
+npm run check:engine    # the engine is that of Open Rails, unchanged
+```
+
+Check the JavaScript. Prettier decides the layout, and ESLint finds mistakes:
+
+```
+npm run lint      # must pass
+npm run format    # corrects what can be corrected without thinking
+```
+
+Say whether railways are valid. The command names each fault with its place, and fails if there is any:
+
+```
+node tools/validate.mjs                 # every railway, and every train on every run driven to its end
+node tools/validate.mjs --no-drives     # only what can be measured without driving
+node tools/site.mjs <id>                # how an invented railway would lie in its land for each heading
+node scripts/check-divergence.mjs       # fails if the engine is not that of Open Rails, unchanged
+node tests/divergence.mjs               # proves that check with deliberate changes to a made-up engine
+node tests/looks.mjs                    # looks of vehicles: wrong files are refused, ours are right
+node tests/validator.mjs                # proves each check with a deliberately broken railway
+```
+
+Look at each vehicle of a train from close by:
+
+```
+node tests/vehicles.mjs Gilas coal-loaded
+```
+
+After any change, `make` brings `dist/` up to date.
+
+The other tests need Node.js and a built `dist/`. They open the engine without a page:
+
+```
+node tests/slope.mjs      # the reported slope and its force agree with the track
+node tests/drives.mjs     # every railway, train and run, from end to end
+node tests/offers.mjs     # the first screen offers what the engine finds in the files
+node tests/behaviour.mjs  # switches, signals, meetings, brakes, and smoke that follows the engine's work
+node tests/own-sounds.mjs      # vehicles that bring their own sounds are heard with those
+node tests/decals.mjs          # pictures that a route lays on the ground follow every bump
+node tests/controls.mjs         # the brake lever and its keys, the camera on a chosen vehicle, and the usual light of the first screen
+node tests/first-screen.mjs    # every choice of the first screen, options, keys, and drives that are saved, continued and replayed
+node tests/sound.mjs           # engines, wheels, compressors, brakes, rain, horns and whistles against what was measured, with recordings to listen to
+node tests/offline.mjs         # everything can be kept on the device, and then a railway drives without a server
+node tests/last-folder.mjs     # a person's own folder and choices are there again after a drive
+node tests/broken-content.mjs  # damaged and missing files cost only themselves
+```
+
+Take pictures from every camera on the real graphics card, and look at them:
+
+```
+node tests/look.mjs PossumPark ride-on-steam --light day,evening,night
+node tests/places.mjs WattleCreek branch-train     # tunnel mouths, bridges, switches, signals and stations
+node tests/speed.mjs WattleCreek branch-steam           # frame rate and graphics time, with the load on the machine
+node tests/hitches.mjs WattleCreek branch-steam         # a drive in real time, and the cause of each slow frame
+node tests/own-folder.mjs <folder> <route> <path> "<train>"   # the same for a folder made for Open Rails
+```
+
+In a browser console, `trackbed.engine.ask('log')` returns what Open Rails reported, and any files it could not find.

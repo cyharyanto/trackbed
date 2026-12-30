@@ -1,0 +1,44 @@
+{
+  "repository": "https://github.com/openrails/openrails.git",
+  "commit": "d102e8fae3bf7b6b652cce50ea016651145aa36f",
+  "sha256": "f28c9aa992f8bf3e70d0d53392351dd19e1585b8d6cef023145bd32e04b8cfcc",
+  "pin": "the pinned Open Rails commit d102e8f",
+  "replaced": [
+    {
+      "file": "Orts.Common/ApplicationInfo.cs",
+      "replacedBy": "src/Platform/ApplicationInfo.cs",
+      "reason": "Reads the running Windows program's name and folder.",
+      "sha256": "bad7390df66bbf453f2ddf88a3c8432ff2a61439101a5c3e688bad9eb301992f"
+    },
+    {
+      "file": "Orts.Common/SettingsStore.cs",
+      "replacedBy": "src/Platform/SettingsStore.cs",
+      "reason": "Uses the Windows registry and INI files.",
+      "sha256": "127c5b07f4db1594df2afb198a92b8642a32bd83afb9221164daa730a187bf6f"
+    },
+    {
+      "file": "Orts.Common/SystemInfo.cs",
+      "replacedBy": null,
+      "reason": "Reports Windows hardware and is not used by the simulation.",
+      "sha256": "8f2721d761a4be5ec49c1b291c1c6b2c51566983d6511a75f123545f0b5c1589"
+    },
+    {
+      "file": "Orts.Common/Input/RailDriverDevice.cs",
+      "replacedBy": null,
+      "reason": "Drives a Windows desk controller and is not used by the simulation.",
+      "sha256": "5025386dc22bb472b0a6a8c82b7e52731c5a152181c1c878dc915874634d8a42"
+    },
+    {
+      "file": "Orts.Formats.Msts/ShapeDescriptorFile.cs",
+      "replacedBy": "src/Platform/ShapeDescriptorFile.cs",
+      "reason": "Looks for its file by the full name of System.IO.File, past the files given to the engine.",
+      "sha256": "c8d45efcc6a02456888a212071200c5f85a26402c496354c9ae13c41f3ea6bfb"
+    },
+    {
+      "file": "Orts.Simulation/Common/Scripting/ScriptManager.cs",
+      "replacedBy": "src/Platform/ScriptManager.cs",
+      "reason": "Compiles scripts and loads them from disk.",
+      "sha256": "de89ceea5e8b24573ae3c2c277fe3c4554fb172757c5f1c1a657537dab95d8e4"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "about": "The class 50 of New South Wales. Wheels, cylinders, pressure, grate, heating surface and weight on the drivers: https://en.wikipedia.org/wiki/New_South_Wales_D50_class_locomotive. Weight with tender: preservedbritishsteamlocomotives.com. The rest is assumed.",
+  "like": "branch-diesel",
+  "id": "tb_steam",
+  "sound": { "engine": "steam", "wheels": "wheels" },
+  "name": "Branch Consolidation",
+  "height": 4.04,
+  "length": 18.4,
+  "mass": 105.2,
+  "davis": [2100, 30, 4.2],
+  "brake": 60000,
+  "power": 900,
+  "force": 136,
+  "look": "nsw-50",
+  "driver": 0.6475,
+  "axles": 8,
+  "steam": {
+    "drivenAxles": 4,
+    "adhesiveMass": 57,
+    "bore": 0.533,
+    "stroke": 0.66,
+    "pressure": 160,
+    "boilerVolume": 7,
+    "coal": 6000,
+    "water": 19000,
+    "grate": 2.8,
+    "heating": 205,
+    "firing": 3000,
+    "safety": 11000,
+    "injector": 9
+  }
+}

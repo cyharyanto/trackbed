@@ -1,0 +1,17 @@
+{
+  "about": "An invented steel coach for country trains. All its numbers are assumed.",
+  "id": "tb_coach",
+  "look": "steel-coach",
+  "name": "Branch coach",
+  "gauge": 1.435,
+  "width": 2.9,
+  "height": 3.9,
+  "length": 20.2,
+  "mass": 31,
+  "wheel": 0.46,
+  "wheelbase": 2.4,
+  "gravity": 1.5,
+  "davis": [480, 9, 0.55],
+  "coupling": "branch",
+  "brake": 24000
+}

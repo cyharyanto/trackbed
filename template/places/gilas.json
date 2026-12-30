@@ -1,0 +1,15 @@
+{
+  "id": "gilas",
+  "from": [-4.1500, 104.1810],
+  "to": [-4.2905, 104.3365],
+  "filter": { "gauge": "1067" },
+  "pieceLength": 40, "gradeStep": 0.002, "minRadius": 280, "steepest": 0.010,
+  "turnout": { "spacing": 5, "radius": 220, "angle": 5.7 },
+  "stops": [
+    { "name": "Kemelak", "near": [-4.1619, 104.1900], "length": 120, "height": 50 },
+    { "name": "Sepancar", "near": [-4.1846, 104.2104], "length": 120, "loop": 1050, "height": 56 },
+    { "name": "Gilas", "near": [-4.2642, 104.2850], "length": 120, "loop": 700, "height": 107 },
+    { "name": "Sungai Tuha", "near": [-4.2817, 104.3199], "length": 120, "height": 52 }
+  ],
+  "margin": 1800, "cell": 60
+}

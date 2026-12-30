@@ -1,0 +1,20 @@
+{
+  "about": "KKBW coal wagon of 50 t. Sizes and load: template/railways/gilas.md. brakeTimes, in seconds: training questions of Indonesia's railway give 20 to 28 s to fill the brake cylinder of a goods wagon to 3.8 kg/cm2 (54 psi), and 45 to 60 s to empty it. The middle is taken for filling. For emptying the quickest, because the long pipe adds its own delay: the whole train then releases in about a minute. Empty weight, resistances, brakes and couplers are assumed.",
+  "id": "tb_coalwagon",
+  "look": "kkbw",
+  "name": "Coal wagon",
+  "kind": "freight",
+  "gauge": 1.067,
+  "width": 3.08,
+  "height": 3.04,
+  "length": 14.06,
+  "mass": 70,
+  "wheel": 0.43,
+  "wheelbase": 1.75,
+  "gravity": 1.8,
+  "davis": [820, 9, 0.5],
+  "coupling": "coal",
+  "brake": 42000,
+  "brakeTimes": { "fill": 24, "empty": 45 },
+  "feedPipe": true
+}

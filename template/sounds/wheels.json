@@ -1,0 +1,17 @@
+{
+  "about": "Wheels of an ordinary train on jointed rail. joints: length of a rail, distance of the bogies and of a bogie's axles, in metres. knocks: note, sharpness, strength and fading time of each part of a knock. Assumed and set by ear.",
+  "kind": "wheels",
+  "fits": { "small": false },
+  "reach": 11,
+  "pace": 22,
+  "rumble": { "level": 0.11, "most": 0.15, "from": 150, "rise": 300 },
+  "roll": { "recording": "roll", "level": 0.12, "most": 0.14, "share": 1, "pitch": 1 },
+  "dull": { "inside": 1500, "far": 450, "near": 1100, "within": 20 },
+  "brakes": {
+    "about": "Air that leaves the brakes. vent: from each vehicle's cylinders when they release. Its note comes from a recording of a train that releases its brake at a platform, by totalcult (https://freesound.org/people/totalcult/sounds/388568/, CC0): noise around 7.5 kHz, within 2 dB in each octave from 2 to 8 kHz. valve: from the brake pipe, through the driver's valve. A larger opening, so a lower note, as in a recording by MacFerret_20 (https://freesound.org/people/MacFerret_20/sounds/231711/, measured only). usual: the fall of the pressure, in pascals a second, that is heard at full strength. power: how the strength follows a slower fall. Strengths are assumed.",
+    "vent": { "note": 7500, "width": 0.7, "usual": 40000, "power": 0.7, "inside": 0.006, "outside": 0.05 },
+    "valve": { "note": 2800, "width": 0.5, "usual": 120000, "power": 0.6, "inside": 0.03, "outside": 0.03 }
+  },
+  "joints": { "rail": 13.7, "bogies": 10, "axles": 1.8, "slowest": 3, "knocks": [[105, 1.2, 2.6, 0.11], [620, 1.6, 0.75, 0.045]] },
+  "squeal": { "level": 0.05, "most": 0.035 }
+}

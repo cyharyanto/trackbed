@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Keeps the builder's folder names out of this project's own files. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/trackbed/</PathMap>
+    <OpenRails>$(MSBuildThisFileDirectory)upstream/openrails/Source</OpenRails>
+    <!-- .NET writes the commit into its output, and rejects the SHA-256 name of this repository's commits. -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+</Project>

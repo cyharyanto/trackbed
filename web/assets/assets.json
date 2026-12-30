@@ -1,0 +1,477 @@
+{
+ "quality": "standard",
+ "from": "https://polyhaven.com",
+ "licence": "CC0-1.0",
+ "files": [
+  {
+   "path": "leaves/jacaranda-alpha.jpg",
+   "source": "jacaranda_tree",
+   "md5": "80da0d21e783a3f81a096bf5139fce47"
+  },
+  {
+   "path": "leaves/jacaranda-diff.jpg",
+   "source": "jacaranda_tree",
+   "md5": "8ae91737f39567629768a255817d80be"
+  },
+  {
+   "path": "models/barrel/Barrel_01.bin",
+   "source": "Barrel_01",
+   "md5": "e9f1036a183a1747aea6d40c556d7410"
+  },
+  {
+   "path": "models/barrel/Barrel_01.gltf",
+   "source": "Barrel_01",
+   "md5": "45c109401126ea3e5df2fe2c6b6f6d39"
+  },
+  {
+   "path": "models/barrel/textures/Barrel_01_explosive_arm_1k.jpg",
+   "source": "Barrel_01",
+   "md5": "ccfe5da162b909fe98f4780e41cc1233"
+  },
+  {
+   "path": "models/barrel/textures/Barrel_01_explosive_diff_1k.jpg",
+   "source": "Barrel_01",
+   "md5": "a36cd738a17cab52dc4c264a03b2848b"
+  },
+  {
+   "path": "models/barrel/textures/Barrel_01_explosive_nor_gl_1k.jpg",
+   "source": "Barrel_01",
+   "md5": "f49be8d1ab465c944380b9d565c6ab47"
+  },
+  {
+   "path": "models/dandelion/alpha.jpg",
+   "source": "dandelion_01",
+   "md5": "b6018fa25ee440e2956691d3ba2116ac"
+  },
+  {
+   "path": "models/dandelion/dandelion_01.bin",
+   "source": "dandelion_01",
+   "md5": "a44fda5ce48c4f194791dc0d2e2b1312"
+  },
+  {
+   "path": "models/dandelion/dandelion_01.gltf",
+   "source": "dandelion_01",
+   "md5": "9e470fe32469a68b70f6a7ecc01e2af4"
+  },
+  {
+   "path": "models/dandelion/textures/dandelion_01_arm_1k.jpg",
+   "source": "dandelion_01",
+   "md5": "60cf149fef7e3a787561312ccd863db1"
+  },
+  {
+   "path": "models/dandelion/textures/dandelion_01_diff_1k.jpg",
+   "source": "dandelion_01",
+   "md5": "3516eea45aea05ed60188266abf68323"
+  },
+  {
+   "path": "models/dandelion/textures/dandelion_01_nor_gl_1k.jpg",
+   "source": "dandelion_01",
+   "md5": "4957d07cc135503ed860a7cf7ce330f1"
+  },
+  {
+   "path": "models/fern/alpha.jpg",
+   "source": "fern_02",
+   "md5": "f2f725efc89ed87132c8706ca3ad223e"
+  },
+  {
+   "path": "models/fern/fern_02.bin",
+   "source": "fern_02",
+   "md5": "c061e9255f7d36ae9ce0e92ef3e100b2"
+  },
+  {
+   "path": "models/fern/fern_02.gltf",
+   "source": "fern_02",
+   "md5": "cf276874d37bfb73c299504a6b355b77"
+  },
+  {
+   "path": "models/fern/textures/fern_02_arm_1k.jpg",
+   "source": "fern_02",
+   "md5": "1bbb2b22951f450720d28e17d93a2987"
+  },
+  {
+   "path": "models/fern/textures/fern_02_diff_1k.jpg",
+   "source": "fern_02",
+   "md5": "82c18a6cfd5ae91c37c0e078f591181c"
+  },
+  {
+   "path": "models/fern/textures/fern_02_nor_gl_1k.jpg",
+   "source": "fern_02",
+   "md5": "43aed63dff79554f6064627515afd9d7"
+  },
+  {
+   "path": "models/log/dead_tree_trunk_02.bin",
+   "source": "dead_tree_trunk_02",
+   "md5": "7848170c88b67d9e1d5e7d111db7b7ff"
+  },
+  {
+   "path": "models/log/dead_tree_trunk_02.gltf",
+   "source": "dead_tree_trunk_02",
+   "md5": "c16595a5951634914898e1eb6bb0ed3d"
+  },
+  {
+   "path": "models/log/textures/dead_tree_trunk_02_arm_1k.jpg",
+   "source": "dead_tree_trunk_02",
+   "md5": "ce5e467040435895862245a39e295504"
+  },
+  {
+   "path": "models/log/textures/dead_tree_trunk_02_diff_1k.jpg",
+   "source": "dead_tree_trunk_02",
+   "md5": "c1d318584b077b9350477f8873821b45"
+  },
+  {
+   "path": "models/log/textures/dead_tree_trunk_02_nor_gl_1k.jpg",
+   "source": "dead_tree_trunk_02",
+   "md5": "941c7d88f2eaffd771807b3bc7f4a01f"
+  },
+  {
+   "path": "models/rocks/rock_moss_set_01.bin",
+   "source": "rock_moss_set_01",
+   "md5": "207a51c9f56d34732e9814bbf9cc07b1"
+  },
+  {
+   "path": "models/rocks/rock_moss_set_01.gltf",
+   "source": "rock_moss_set_01",
+   "md5": "75113cc1c21806cca5d8badad4737af7"
+  },
+  {
+   "path": "models/rocks/textures/rock_moss_set_01_diff_1k.jpg",
+   "source": "rock_moss_set_01",
+   "md5": "b8742301e6b4bc5683d2de712e83f772"
+  },
+  {
+   "path": "models/rocks/textures/rock_moss_set_01_nor_gl_1k.jpg",
+   "source": "rock_moss_set_01",
+   "md5": "eb7ebd31ad08e78d0497900652ff1568"
+  },
+  {
+   "path": "models/rocks/textures/rock_moss_set_01_rough_1k.jpg",
+   "source": "rock_moss_set_01",
+   "md5": "ed9d8a2c863262f76f881346e8047c6a"
+  },
+  {
+   "path": "models/shrub/alpha.jpg",
+   "source": "shrub_02",
+   "md5": "6aa8ebb18cfc08fa6eab49bcf55ea22a"
+  },
+  {
+   "path": "models/shrub/shrub_02.bin",
+   "source": "shrub_02",
+   "md5": "683b5475238310899eac1458520903e6"
+  },
+  {
+   "path": "models/shrub/shrub_02.gltf",
+   "source": "shrub_02",
+   "md5": "8f7254d279c0c49c0b3edfe260aa5c86"
+  },
+  {
+   "path": "models/shrub/textures/shrub_02_arm_1k.jpg",
+   "source": "shrub_02",
+   "md5": "28c218aeb7cab930d99ee16578984241"
+  },
+  {
+   "path": "models/shrub/textures/shrub_02_diff_1k.jpg",
+   "source": "shrub_02",
+   "md5": "3f4ae281928de030c7d4e41ad5b88a8b"
+  },
+  {
+   "path": "models/shrub/textures/shrub_02_nor_gl_1k.jpg",
+   "source": "shrub_02",
+   "md5": "51a7f2db7e06a207171fd725585241d5"
+  },
+  {
+   "path": "models/stump/textures/tree_stump_01_arm_1k.jpg",
+   "source": "tree_stump_01",
+   "md5": "09b7aa228dccb93f5cf4188ba5530578"
+  },
+  {
+   "path": "models/stump/textures/tree_stump_01_diff_1k.jpg",
+   "source": "tree_stump_01",
+   "md5": "c71fe60400276a37b8847048cbec3720"
+  },
+  {
+   "path": "models/stump/textures/tree_stump_01_nor_gl_1k.jpg",
+   "source": "tree_stump_01",
+   "md5": "cc2a3c6e4682a521b15cccc61a416bbf"
+  },
+  {
+   "path": "models/stump/tree_stump_01.bin",
+   "source": "tree_stump_01",
+   "md5": "acb292727949126b92e58217fd50fca9"
+  },
+  {
+   "path": "models/stump/tree_stump_01.gltf",
+   "source": "tree_stump_01",
+   "md5": "fedfc620634a8dbaf6345413b13abe1a"
+  },
+  {
+   "path": "models/table/textures/wooden_picnic_table_bottom_arm_1k.jpg",
+   "source": "wooden_picnic_table",
+   "md5": "11af6815971a16983c1e70103cd8300e"
+  },
+  {
+   "path": "models/table/textures/wooden_picnic_table_bottom_diff_1k.jpg",
+   "source": "wooden_picnic_table",
+   "md5": "496b544a3dded845915431cef92e2f7d"
+  },
+  {
+   "path": "models/table/textures/wooden_picnic_table_bottom_nor_gl_1k.jpg",
+   "source": "wooden_picnic_table",
+   "md5": "6b9ad57ca60a3dc5bc5e6e57acfd6cc9"
+  },
+  {
+   "path": "models/table/textures/wooden_picnic_table_top_arm_1k.jpg",
+   "source": "wooden_picnic_table",
+   "md5": "7455dbd1d31d365961ff55b7a2a67186"
+  },
+  {
+   "path": "models/table/textures/wooden_picnic_table_top_diff_1k.jpg",
+   "source": "wooden_picnic_table",
+   "md5": "5ad2a2cb0ff9f55602ea0ad23096116f"
+  },
+  {
+   "path": "models/table/textures/wooden_picnic_table_top_nor_gl_1k.jpg",
+   "source": "wooden_picnic_table",
+   "md5": "cab70a224d5b87bcb6c0595e14565626"
+  },
+  {
+   "path": "models/table/wooden_picnic_table.bin",
+   "source": "wooden_picnic_table",
+   "md5": "5d52db76187b9990c328f79612eafe5b"
+  },
+  {
+   "path": "models/table/wooden_picnic_table.gltf",
+   "source": "wooden_picnic_table",
+   "md5": "6da01f8a75e559f356b494059f7b0eda"
+  },
+  {
+   "path": "models/tallgrass/alpha.jpg",
+   "source": "grass_medium_02",
+   "md5": "12c2de4a6c317080a151b2933a5fca5e"
+  },
+  {
+   "path": "models/tallgrass/grass_medium_02.bin",
+   "source": "grass_medium_02",
+   "md5": "145041ae03fe02783a0adbd1cdcb4988"
+  },
+  {
+   "path": "models/tallgrass/grass_medium_02.gltf",
+   "source": "grass_medium_02",
+   "md5": "dd8f166a6399238553bc3b2931677b68"
+  },
+  {
+   "path": "models/tallgrass/textures/grass_medium_02_arm_1k.jpg",
+   "source": "grass_medium_02",
+   "md5": "2b7a7e6f8b71fd2da62cf172d4784bbb"
+  },
+  {
+   "path": "models/tallgrass/textures/grass_medium_02_diff_1k.jpg",
+   "source": "grass_medium_02",
+   "md5": "4bb5230e09358d60dd767331685b2d36"
+  },
+  {
+   "path": "models/tallgrass/textures/grass_medium_02_nor_gl_1k.jpg",
+   "source": "grass_medium_02",
+   "md5": "90b4c27b0c0ff058bd37b88bb70784c1"
+  },
+  {
+   "path": "skies/day.hdr",
+   "source": "kloofendal_48d_partly_cloudy_puresky",
+   "md5": "2eba3a4d7eeb23cbfbeca364c97e7980"
+  },
+  {
+   "path": "skies/evening.hdr",
+   "source": "belfast_sunset_puresky",
+   "md5": "38890f597727936a44d17a97f7f73354"
+  },
+  {
+   "path": "skies/night.hdr",
+   "source": "qwantani_night_puresky",
+   "md5": "e8691211295e505f77c8c3bdcf3055d9"
+  },
+  {
+   "path": "skies/overcast.hdr",
+   "source": "kloofendal_overcast_puresky",
+   "md5": "d5c53f6432193893e7dc17eb65e67409"
+  },
+  {
+   "path": "surfaces/asphalt-normal.jpg",
+   "source": "asphalt_02",
+   "md5": "338da8de636ea36133170578cac82e8e"
+  },
+  {
+   "path": "surfaces/asphalt-rough.jpg",
+   "source": "asphalt_02",
+   "md5": "ec80a2929797c1b3ffc121c4f665585a"
+  },
+  {
+   "path": "surfaces/asphalt.jpg",
+   "source": "asphalt_02",
+   "md5": "fa19772d4817754c3efab708c651f5a8"
+  },
+  {
+   "path": "surfaces/ballast-normal.jpg",
+   "source": "bicolour_gravel",
+   "md5": "f212970c0ce36f6b6c92cd9e1fe6ff0d"
+  },
+  {
+   "path": "surfaces/ballast-rough.jpg",
+   "source": "bicolour_gravel",
+   "md5": "cd8c504b5bd50cf55ed9c03321ce4f58"
+  },
+  {
+   "path": "surfaces/ballast.jpg",
+   "source": "bicolour_gravel",
+   "md5": "ffd4e43e15948f6577c92d415ccfdbdf"
+  },
+  {
+   "path": "surfaces/bark-normal.jpg",
+   "source": "bark_willow_02",
+   "md5": "eb381e522a4053d6ca4ce7e31c77dcd3"
+  },
+  {
+   "path": "surfaces/bark-rough.jpg",
+   "source": "bark_willow_02",
+   "md5": "ab7b9a693d9edcfeaa606b7219c64193"
+  },
+  {
+   "path": "surfaces/bark.jpg",
+   "source": "bark_willow_02",
+   "md5": "384e25dd87b6b606458c9aa5f84735aa"
+  },
+  {
+   "path": "surfaces/boards-normal.jpg",
+   "source": "green_rough_planks",
+   "md5": "b7025b1fcd9ec0b5987b4d171adc353a"
+  },
+  {
+   "path": "surfaces/boards-rough.jpg",
+   "source": "green_rough_planks",
+   "md5": "eefb7e8c1d36e6b70a0c0e4a7dd57120"
+  },
+  {
+   "path": "surfaces/boards.jpg",
+   "source": "green_rough_planks",
+   "md5": "5234b6ba4f57bdf694adf507a99dd9d4"
+  },
+  {
+   "path": "surfaces/brick-normal.jpg",
+   "source": "red_brick",
+   "md5": "3a49f27fb909b2db794f60bf1ce6659f"
+  },
+  {
+   "path": "surfaces/brick-rough.jpg",
+   "source": "red_brick",
+   "md5": "7ffbf7a7d2e0cff0a9c5f8848f9fada2"
+  },
+  {
+   "path": "surfaces/brick.jpg",
+   "source": "red_brick",
+   "md5": "269e69449755abd1ede473e634b670e7"
+  },
+  {
+   "path": "surfaces/dirt-normal.jpg",
+   "source": "grass_path_3",
+   "md5": "f02d1a46aa4da024741e00deac01e7d8"
+  },
+  {
+   "path": "surfaces/dirt-rough.jpg",
+   "source": "grass_path_3",
+   "md5": "0dccd70ba83c5d13df7c90e55745ec33"
+  },
+  {
+   "path": "surfaces/dirt.jpg",
+   "source": "grass_path_3",
+   "md5": "c4a7eb198fdc7773e56abd8b640a98c8"
+  },
+  {
+   "path": "surfaces/dry-normal.jpg",
+   "source": "leafy_grass",
+   "md5": "8279e096e204ea326d57a318869f99df"
+  },
+  {
+   "path": "surfaces/dry-rough.jpg",
+   "source": "leafy_grass",
+   "md5": "05f6bb1383e12b327727d313c5899cf2"
+  },
+  {
+   "path": "surfaces/dry.jpg",
+   "source": "leafy_grass",
+   "md5": "0dbc071e91d6905edfcfbe8eb785a1ab"
+  },
+  {
+   "path": "surfaces/grass-normal.jpg",
+   "source": "forrest_ground_01",
+   "md5": "ba4265df25aea293913d004b69ef9ab0"
+  },
+  {
+   "path": "surfaces/grass-rough.jpg",
+   "source": "forrest_ground_01",
+   "md5": "72dacf5b829cafc025f08ca64e92e5eb"
+  },
+  {
+   "path": "surfaces/grass.jpg",
+   "source": "forrest_ground_01",
+   "md5": "236e7d928f5e357a194fd92de189cbe4"
+  },
+  {
+   "path": "surfaces/roof-normal.jpg",
+   "source": "corrugated_iron_02",
+   "md5": "e3a9b41f29a5dee9f0835bddb440efbd"
+  },
+  {
+   "path": "surfaces/roof-rough.jpg",
+   "source": "corrugated_iron_02",
+   "md5": "b9805d0c5bb683b03ba14c0b4217e2a4"
+  },
+  {
+   "path": "surfaces/roof.jpg",
+   "source": "corrugated_iron_02",
+   "md5": "0437ba7acc3a60e9a00245580ae7e10b"
+  },
+  {
+   "path": "surfaces/rust-normal.jpg",
+   "source": "rust_coarse_01",
+   "md5": "77f701cbbf5042f6531e7a5af3a4d171"
+  },
+  {
+   "path": "surfaces/rust-rough.jpg",
+   "source": "rust_coarse_01",
+   "md5": "5c06aa68ed5f0d597ef92198050c0c6a"
+  },
+  {
+   "path": "surfaces/rust.jpg",
+   "source": "rust_coarse_01",
+   "md5": "c2d2facc7184f216d15a8f9957d3aa4c"
+  },
+  {
+   "path": "surfaces/sleeper-normal.jpg",
+   "source": "weathered_brown_planks",
+   "md5": "1180a2ce3566529b25128252e02bd049"
+  },
+  {
+   "path": "surfaces/sleeper-rough.jpg",
+   "source": "weathered_brown_planks",
+   "md5": "4893f3ee360a4e1e30b96a157e65e50a"
+  },
+  {
+   "path": "surfaces/sleeper.jpg",
+   "source": "weathered_brown_planks",
+   "md5": "e2fbdf7ed402e272e33e3f7ba707cf69"
+  },
+  {
+   "path": "surfaces/stone-normal.jpg",
+   "source": "stone_brick_wall_001",
+   "md5": "a389d00861e02eef39967dde975a8af4"
+  },
+  {
+   "path": "surfaces/stone-rough.jpg",
+   "source": "stone_brick_wall_001",
+   "md5": "dac1157e3105f9cd63df26d72873d538"
+  },
+  {
+   "path": "surfaces/stone.jpg",
+   "source": "stone_brick_wall_001",
+   "md5": "fe05d5a4be3e01e7d922e7e935d8dfd9"
+  }
+ ]
+}

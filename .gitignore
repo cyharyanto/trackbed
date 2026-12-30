@@ -1,0 +1,25 @@
+bin/
+obj/
+artifacts/
+dist/
+node_modules/
+.DS_Store
+.vs/
+*.user
+web/assets-high/
+.dotnet/
+test-results/
+
+# Fetched by scripts/setup.mjs at the commit in upstream/replaced-files.json
+/upstream/openrails/
+# Written by tools/make-railways.mjs on every build
+/content/
+# Fetched by tools/fetch-assets.mjs. The list of files and their hashes is kept
+/web/assets/*
+!/web/assets/assets.json
+# Working notes: measurements, pictures and comparisons, made again when something changes
+/evidence/
+.wrangler/
+# Settings of one person on one computer
+/.claude/settings.local.json
+/.claude/*.local.*
