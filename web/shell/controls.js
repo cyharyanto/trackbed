@@ -169,6 +169,10 @@ export class Controls {
       this.set(name, this.notches[Math.min(this.notches.length - 1, Math.max(0, next))]);
       return;
     }
+    // A key that is still held after it has asked for an emergency must not take that back.
+    if (held && way > 0 && this[name] > FULL_SERVICE) {
+      return;
+    }
     const from = Math.min(this[name], FULL_SERVICE);
     const to = this[name] > FULL_SERVICE && way < 0 ? FULL_SERVICE : from + way * STEP;
     this.set(name, held ? Math.min(to, FULL_SERVICE) : to);

@@ -10,9 +10,11 @@ import { offerKeeping } from './shell/keeping.js';
 import { listenToKeys } from './shell/keys.js';
 import { BuiltIn } from './shell/libraries.js';
 import { Options } from './shell/options.js';
-import { $ } from './shell/page.js';
+import { $, tell } from './shell/page.js';
+import { CANNOT_DRAW, canDraw } from './view/can-draw.js';
 import { showFailure } from './shell/progress.js';
 import { SavedDrives } from './shell/saved-drives.js';
+import { afterThrownAway } from './shell/thrown-away.js';
 
 const options = new Options();
 let screen;
@@ -20,6 +22,11 @@ let saves;
 let now = null; // the drive. Leaving it loads the page anew, so there is never a second one
 
 function start({ library, session, ...resumed }) {
+  // Asked before anything large is fetched.
+  if (!canDraw()) {
+    showFailure(CANNOT_DRAW);
+    return;
+  }
   now = new Drive({
     library,
     session: { settings: options.forEngine, ...session },
@@ -128,6 +135,10 @@ async function welcome() {
   openDialogs(options);
   listenToDriver();
   fitTheHand();
+  tell(
+    $('lastDrive'),
+    afterThrownAway() || (canDraw() ? '' : `Driving is not possible here: ${CANNOT_DRAW}`),
+  );
   const builtIn = await BuiltIn.open();
   screen = new FirstScreen(builtIn, start);
   saves = new SavedDrives({

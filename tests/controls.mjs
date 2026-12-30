@@ -57,6 +57,13 @@ async function workTheBrake(page) {
   await press(page, "'");
   await expect('one more press', 'Emergency', 110);
   await keep(page, 'lever-emergency');
+  // Pressed from full service and then held: the repeats must not weaken what the press has asked for.
+  await press(page, ';');
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.down("'");
+  }
+  await page.keyboard.up("'");
+  await expect('pressed into an emergency and held', 'Emergency', 110);
   await press(page, ';');
   await expect('one press back', 'Service', 100);
   await press(page, ';');

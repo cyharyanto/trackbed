@@ -198,11 +198,60 @@ async function checkLoss(page) {
   );
 }
 
+/** Safari closes a page that takes too much memory and loads it again. Only the mark of the drive is left, and here the test leaves it. */
+async function checkThrownAway(browser) {
+  const page = await browser.context.newPage();
+  await page.goto(browser.url);
+  const open = async level => {
+    await page.evaluate(level => {
+      addEventListener(
+        'pagehide',
+        () => level && sessionStorage.setItem('trackbed.driving', level),
+      );
+    }, level);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#levels input:checked'));
+    return {
+      told: await page.locator('#lastDrive').isVisible(),
+      level: await page.locator('#levels input:checked').getAttribute('value'),
+    };
+  };
+  const thrown = await open('high');
+  await picture(page, 'thrown away');
+  check(
+    'a drive that the browser threw away: it is told, one level lower',
+    thrown.told && thrown.level === 'medium',
+    thrown.level,
+  );
+  const usual = await open(null);
+  check('after a usual end nothing is told', !usual.told && usual.level === 'medium');
+  await page.close();
+}
+
+/** Leaving a drive must take the mark away. */
+async function checkLeaving(browser) {
+  const { page } = await startDrive(browser, TRAINS.diesel);
+  const marked = await page.evaluate(() => sessionStorage.getItem('trackbed.driving'));
+  await page.tap('#more');
+  await page.tap('#leave');
+  await page.waitForFunction(() => document.querySelector('#levels input:checked'));
+  check(
+    'leaving a drive is a usual end',
+    marked === 'low' && !(await page.locator('#lastDrive').isVisible()),
+    marked,
+  );
+  await page.close();
+}
+
 for (const [name, size] of Object.entries(SIZES)) {
   const browser = await openBrowser({ ...size, scale: 3, touch: true });
   const needless = watchPictures(browser.context);
   try {
     await checkFirstScreen(browser, name);
+    if (name === 'small') {
+      await checkLeaving(browser);
+      await checkThrownAway(browser);
+    }
     for (const train of Object.keys(TRAINS)) {
       const page = await checkDrive(browser, name, train);
       if (name === 'small' && train === 'steam') {

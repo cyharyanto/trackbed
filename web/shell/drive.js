@@ -16,6 +16,7 @@ import { Listening } from './listening.js';
 import { $, toast } from './page.js';
 import { showFailure, showProgress } from './progress.js';
 import { Readings } from './readings.js';
+import { watchDrive } from './thrown-away.js';
 import { Viewpoint } from './viewpoint.js';
 
 const SWITCH_WORDS = {
@@ -142,7 +143,9 @@ export class Drive {
     };
     this.listening.begin({ route: session.route, railway, reader, weather: conditions.weather });
     try {
-      this.world = new World($('view'), session.level ?? savedLevel(), this.faults);
+      const level = session.level ?? savedLevel();
+      watchDrive(level);
+      this.world = new World($('view'), level, this.faults);
       $('view').addEventListener('webglcontextlost', () => this.#loseThePicture());
       this.view = new Viewpoint(this.world);
       // A railway made with our tools has a description of its scenery in the place of shapes.
