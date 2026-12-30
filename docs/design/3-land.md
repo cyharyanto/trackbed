@@ -6,7 +6,7 @@
 
 **Numbers:** `template/climates/`
 
-**Code:** `web/view/land/earth.js` (the shape of the land), `web/view/land.js` (follows the eye), `web/view/land/` (ground, trees, plants, grass, hills, and the places of farms and dams), `web/view/structures/` (`farm.js`, `farm-sheds.js`, `paddocks.js`, `verge.js`), `web/view/materials/rusty-iron.js`, `web/view/animals.js` and `web/view/animals/`, `web/view/random.js`
+**Code:** `web/view/land/earth.js` (the shape of the land), `web/view/land.js` (follows the eye), `web/view/land/` (ground, trees, plants, grass, hills, and the places of farms, dams and towns), `web/view/structures/` (`town.js`, `town-buildings.js`, `farm.js`, `farm-sheds.js`, `paddocks.js`, `verge.js`), `web/view/materials/rusty-iron.js`, `web/view/animals.js` and `web/view/animals/`, `web/view/random.js`
 
 ## The idea
 
@@ -101,10 +101,12 @@ flowchart LR
   R -- rows --> P["planted land: a grid with each second row shifted by half a gap"]
   R -- homes --> K["random places near the track"]
   R -- shelter --> Q["around each farmhouse, most of them behind it"]
+  R -- streets --> U["where the plan of a town has a tree"]
   W --> C{"far enough from track, water and buildings?"}
   P --> C
   K --> C
   Q --> C
+  U --> C
   C -- yes --> T["choose a kind from the mix, then its colour, size and turn"]
 ```
 
@@ -114,7 +116,7 @@ flowchart LR
 
 How many farms belong beside a line? Guessing gave one every 1.1 km, always 80 to 170 m away, always a house with a shed. Counting gave another picture. Three real stretches in New South Wales were measured: Goulburn to Yass, Orange to Wellington, and Moss Vale to Robertson, some 210 km of line outside the towns.
 
-| Within 500 m of the line | Goulburn | Orange | Moss Vale | Here, on Wattle Creek |
+| Within 500 m of the line | Goulburn | Orange | Moss Vale | Here, with the numbers of the landscape |
 |---|---|---|---|---|
 | Farms and lone buildings on each km | 1.7 | 1.9 | 2.4 | 1.9 |
 | Line with none in sight | 35 % | 35 % | 45 % | 36 % |
@@ -139,6 +141,25 @@ flowchart TB
 The land close to the line and the land further out are drawn separately. With so few farms, one lottery for all of it left the near strip empty by chance.
 
 **A lottery with weights, in one line.** Give each place the number `-ln(random) / weight` and take the smallest. A place with twice the weight wins twice as often, and none is taken twice.
+
+A railway may write numbers of its own over those of its landscape. The Wattle Creek Line has about half as many farms again, and they `gather` around the stations, because it shows the country to those who come for the first time. The measured numbers stay in the landscape, for every other line.
+
+## A town behind the station
+
+`town` in a railway's description asks for a small country town at a station. `web/view/land/towns.js` plans it on a sheet of its own, in metres along the line and out from it, so the same plan fits a station that looks any way:
+
+```mermaid
+flowchart LR
+  S["station"] --> F["street past the station, with palms and parked cars"]
+  F --> M["main street, straight out from the station"]
+  M --> C["hotel on the corner, shops wall to wall, town hall with a clock, church"]
+  M --> X["streets across"]
+  X --> H["houses that face their street, with gardens and trees"]
+```
+
+It has about 70 buildings. Bowning, a small town on the real line, has 64 within 300 m of its middle. The ground under a town is made even, with a gentle climb, and fades into the hills around.
+
+**Draw it together.** Each separate thing is an order to the graphics card, and the processor has to write every one. Seventy houses with a dozen materials each would be over 800 orders. So all pieces of a town that share a material are joined into one shape: some 80 orders. The price is that the card can no longer leave out a single house that nobody sees.
 
 ## A dam that holds its water
 

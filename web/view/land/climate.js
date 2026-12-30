@@ -9,6 +9,7 @@ const RULES = {
   rows: ['spacing', 'margin', 'missing'],
   homes: ['count', 'margin', 'within'],
   shelter: ['count', 'margin', 'within'],
+  streets: ['margin', 'roles'],
 };
 const FORMS = {
   limbs: ['seed', 'height', 'limbs', 'reach', 'spray', 'sprays', 'leaves', 'trunk'],
@@ -55,6 +56,14 @@ function treeFaults(name, tree) {
 }
 
 function ruleFaults(rule, trees) {
+  if (rule.rule === 'streets') {
+    return Object.entries(rule.roles ?? {}).flatMap(([role, spec]) => [
+      ...missing(`the ${role} trees of a town`, spec, ['mix', 'size', 'tint']),
+      ...Object.keys(spec.mix ?? {})
+        .filter(name => !trees[name])
+        .map(name => `the ${role} trees of a town name a tree ${name}, which is not described`),
+    ]);
+  }
   if (!RULES[rule.rule]) {
     return [`there is no rule of growth ${rule.rule}. The rules are ${Object.keys(RULES)}`];
   }
@@ -68,6 +77,9 @@ function ruleFaults(rule, trees) {
 /** The things in a list by name, apart from the words about them. */
 const without = things =>
   Object.fromEntries(Object.entries(things).filter(([name]) => name !== 'about'));
+
+/** Where a railway has a town: at names its stations, and along says how far from the middle of the platform the main street begins. */
+const townFaults = ({ town }) => (town ? missing('town', town, ['at', 'along']) : []);
 
 function farmFaults(climate) {
   const { farms, animals = {} } = climate;
@@ -132,6 +144,7 @@ export function faults(climate) {
     ...Object.entries(PLACES).flatMap(([name, words]) => missing(name, climate[name], words)),
     ...Object.entries(climate.trees).flatMap(([name, tree]) => treeFaults(name, tree)),
     ...farmFaults(climate),
+    ...townFaults(climate),
     ...climate.growth.flatMap(rule => ruleFaults(rule, climate.trees)),
     ...Object.entries(climate.undergrowth).flatMap(([name, plants]) =>
       UNDERGROWTH.includes(name)

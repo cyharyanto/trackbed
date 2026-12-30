@@ -95,7 +95,7 @@ the loop. `wattle-creek.json` has an example.
 
 | Setting | Meaning | 184 mm | 1435 mm |
 | --- | --- | --- | --- |
-| `climate` | A file in `template/climates/` | `dry-gum-miniature` | `dry-gum-country` |
+| `climate` | A file in `template/climates/`, or an object that is `like` one | `dry-gum-miniature` | `dry-gum-country` |
 | `gauge` | Metres between the rails | 0.184 | 1.435 |
 | `speedKmh` | Limit of the line | 14 | 80 |
 | `origin` | Start: `x`, `y`, `z` in metres and `heading` in degrees clockwise from north | | |
@@ -157,7 +157,10 @@ stand near the track, and `shelter` stands around the houses of `farms`. `count`
 `farms` brings homesteads, sheds, dams and herds, and `animals` describes the herds in metres and colours, as in `dry-gum-country`. Its numbers count things on a square
 kilometre: take them from a map of the country, as [guide 3](https://github.com/cyharyanto/trackbed/blob/main/docs/design/3-land.md#farms-count-the-real-ones-first) shows. The program finds gentle ground for them and leaves steep land
 wild. `farms` needs `verge`, the strip up to the railway's fence, and `paddock`, the grass beyond it. `relief` sets how much the hills rise and how the land lies beside the line.
-The validator checks that buildings and animals hold together, that herds stay off the track, and that dams hold their water.
+A railway may change its landscape without a new file: write `"climate": { "like": "dry-gum-country", ... }` with what differs, as the Wattle Creek Line does. There `farms.gather` draws farms
+to the stations, and `town` puts a small country town behind the stations that `at` names; `along` is where its main street begins, in metres from the middle of the platform. A town needs some 330 m of land on
+the side of the platform, 180 m each way, and trees for the roles `palm`, `street` and `garden` in a rule called `streets`.
+The validator checks that buildings and animals hold together, that no house stands on a street, that herds stay off the track, and that dams hold their water.
 
 `web/view/land/climate.js` has every word, and a wrong file is refused with a message that says what to change.
 

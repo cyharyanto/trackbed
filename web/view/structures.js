@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { Animals } from './animals.js';
 import { farmSites, settle } from './land/farms.js';
+import { townSites } from './land/towns.js';
 import { bridge, stream, tunnel, viaduct } from './structures/bridges.js';
 import { picnic, shed, signalbox } from './structures/buildings.js';
 import { crossing, footcrossing } from './structures/crossings.js';
@@ -35,6 +36,7 @@ const BUILDERS = {
 
 export class Structures {
   constructor(scene, materials, plants, railway, scenery, land, size, night) {
+    const others = new Set(scene.children);
     this.site = new Site(scene, materials, plants, land, size, night);
     this.site.making = 'platform';
     railway.platforms.forEach((place, i) => platform(this.site, place, i));
@@ -49,11 +51,25 @@ export class Structures {
       fences(this.site, railway.track, scenery.features);
     }
     this.farm(railway, land);
+    this.#settle(scene.children.filter(thing => !others.has(thing)));
+  }
+
+  /** Buildings stay where they are, so their places are worked out once and not for every picture. Only the windmills turn. */
+  #settle(things) {
+    const turning = new Set(this.wheels);
+    for (const thing of things) {
+      thing.updateMatrixWorld(true);
+      thing.traverse(part => {
+        part.matrixAutoUpdate = turning.has(part);
+      });
+    }
   }
 
   /** The farms that the landscape file asks for, with their herds. */
   farm(railway, land) {
     const { farms: spec, animals } = land.climate;
+    // The town comes first, and the farms leave its place free.
+    land.towns = townSites(land, railway, land.climate.town);
     this.farmland = farmSites(land, railway, spec);
     this.wheels = [];
     this.fences = [];

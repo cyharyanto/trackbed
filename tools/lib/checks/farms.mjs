@@ -14,13 +14,15 @@ const BANK = 0.2; // metres that the ground around a dam stands above its water 
 
 /** The parts of farm buildings that touch nothing. */
 export function checkBuildings(scene) {
-  const buildings = scene.children.filter(({ name }) => BUILDINGS.includes(name));
+  const things = [...scene.children, ...(scene.userData.things ?? [])];
+  const buildings = things.filter(({ name }) => BUILDINGS.includes(name));
   return buildings.flatMap(building => {
     const { name } = building;
     // The ground under it, on which posts, wheels and bales stand.
     const whole = new THREE.Group();
     const ground = new THREE.Mesh(new THREE.BoxGeometry(40, 2, 40).translate(0, -0.99, 0));
     const standing = building.clone();
+    standing.matrixAutoUpdate = true; // on the page a building stays where it is
     standing.position.set(0, 0, 0);
     standing.rotation.set(0, 0, 0);
     whole.add(ground, standing);

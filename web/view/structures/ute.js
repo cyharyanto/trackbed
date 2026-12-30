@@ -1,6 +1,6 @@
 // This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
 //
-// The ute in the yard of a farm.
+// The ute in the yard of a farm, and the cars of a town.
 
 import * as THREE from 'three';
 
@@ -69,4 +69,29 @@ function cabin(wide, high, long, lean) {
   }
   shape.computeVertexNormals();
   return shape;
+}
+
+/** A car with four doors, or a taller one, as they stand in a street. place: [x, z]. turn: which way it stands. */
+export function car(site, [x, z], turn, paint) {
+  const { m, land } = site;
+  site.making = 'a car';
+  const kit = site.kit(x, land.height(x, z) + 0.05, z, turn);
+  const { box, add } = kit;
+  const tall = Math.abs(Math.round(x * 3 + z)) % 3 === 0 ? 0.2 : 0;
+  box(paint, 1.76, 0.5 + tall, 4.4, 0, 0.62 + tall / 2, 0);
+  add(paint, cabin(1.62, 0.62, 2.5 + tall, 0.42), 0, 0.84 + tall, 0.22);
+  add(m.glass, cabin(1.65, 0.46, 2.42 + tall, 0.34), 0, 0.9 + tall, 0.22);
+  for (const s of [-1, 1]) {
+    for (const end of [-1.35, 1.35]) {
+      const wheel = (radius, wide) =>
+        new THREE.CylinderGeometry(radius, radius, wide, 16).rotateZ(Math.PI / 2);
+      add(m.steel, wheel(0.33, 0.2), s * 0.8, 0.33, end);
+      add(m.bright, wheel(0.19, 0.21), s * 0.805, 0.33, end);
+    }
+    box(m.white, 0.34, 0.14, 0.05, s * 0.6, 0.72, -2.2);
+    box(m.steel, 0.02, 0.4, 0.02, s * 0.885, 0.68, 0.2);
+  }
+  box(m.steel, 1.6, 0.16, 0.08, 0, 0.44, -2.2);
+  kit.done();
+  land.keepClear.push([x, z, 2.2]);
 }

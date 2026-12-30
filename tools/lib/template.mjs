@@ -173,6 +173,7 @@ export function railwayFrom(name, library) {
   try {
     const all = { ...without(['note'], sizes), ...(survey ? measuredSizes(survey, library) : {}) };
     checkSizes({ ...all, climate });
+    stop('Its climate', climateFaults(inFull(climate, library.climates, 'climate')));
     const line = new Railway({
       ...all,
       climate: without(['about'], inFull(climate, library.climates, 'climate')),

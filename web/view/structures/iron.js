@@ -30,6 +30,17 @@ export function sheet(corners, tile = 1.6) {
 
 export const at = (x, y, z) => new THREE.Vector3(x, y, z);
 
+/** Four slopes that rise from a rectangle to a smaller one, or to a ridge. Each is [half width, height, half depth]. */
+export function hippedRoof(add, material, [w, y, d], [W, Y, D]) {
+  const low = [at(-w, y, d), at(w, y, d), at(w, y, -d), at(-w, y, -d)];
+  const high = [at(-W, Y, D), at(W, Y, D), at(W, Y, -D), at(-W, Y, -D)];
+  for (let i = 0; i < 4; i++) {
+    const n = (i + 1) % 4;
+    const top = high[n].distanceTo(high[i]) < 0.01 ? [high[i]] : [high[n], high[i]];
+    add(material, sheet([low[i], low[n], ...top]));
+  }
+}
+
 /** A thin round bar from one place to another. */
 export function strut(from, to, radius) {
   const along = new THREE.Vector3().subVectors(to, from);

@@ -49,6 +49,7 @@ function isFree(land, { x, z }, room) {
   return (
     land.nearest(x, z).distance > room &&
     !land.isWet(x, z) &&
+    land.towns.every(town => Math.hypot(town.x - x, town.z - z) > town.room + room) &&
     land.level.every(p => Math.hypot(p.x - x, p.z - z) > room + p.long) &&
     land.features.every(f => f.points.every(p => Math.hypot(p[0] - x, p[2] - z) > room))
   );
@@ -103,11 +104,23 @@ function draw(places, density, weight, take) {
   return taken;
 }
 
+/**
+ * How likely each place is, beside others. People settle around stations: gather says how many times likelier a place is there, and how many
+ * metres away that has mostly worn off.
+ */
+function aroundStations({ platforms = [] }, gather) {
+  const stations = platforms.map(({ from, to }) => [(from[0] + to[0]) / 2, (from[2] + to[2]) / 2]);
+  return ({ x, z }) => {
+    const away = Math.min(Infinity, ...stations.map(([sx, sz]) => Math.hypot(sx - x, sz - z)));
+    return gather ? 1 + (gather.times - 1) * Math.exp(-((away / gather.metres) ** 2)) : 1;
+  };
+}
+
 /** Farms lie together where the land is good and the roads are, with empty country between. */
 const settled =
-  seed =>
+  (seed, peopled) =>
   ({ x, z }) =>
-    Math.exp(2.4 * noise(x / 800, z / 800, seed + 613));
+    Math.exp(2.4 * noise(x / 800, z / 800, seed + 613)) * peopled({ x, z });
 
 /** One of the numbers in a mix such as { "1": 23, "2": 24 }, where the second number says how often. */
 function numberFrom(mix, random) {
@@ -171,14 +184,14 @@ function fromRoad({ x, z }, home) {
 
 const room = (list, place, metres) => list.every(other => apart(other, place) > metres);
 
-function damsOn(land, places, { count, size: sizes, crowd }, homes, sheds) {
+function damsOn(land, places, { count, size: sizes, crowd, peopled }, homes, sheds) {
   // Water gathers where the ground around a place is higher than the place itself.
   const hollow = ({ x, z }) => {
     const around = [0, 1, 2, 3, 4, 5].map(i =>
       land.natural(x + Math.sin(i * 1.047) * 55, z + Math.cos(i * 1.047) * 55),
     );
     const higher = around.reduce((sum, height) => sum + height, 0) / 6 - land.natural(x, z);
-    return Math.exp(Math.max(-3, Math.min(3, higher * 1.5)));
+    return Math.exp(Math.max(-3, Math.min(3, higher * 1.5))) * peopled({ x, z });
   };
   return draw(places, count * crowd, hollow, ({ x, z, far, random }, taken) => {
     const size = sizes[0] + (sizes[1] - sizes[0]) * random() ** 2.2;
@@ -195,9 +208,9 @@ function damsOn(land, places, { count, size: sizes, crowd }, homes, sheds) {
   });
 }
 
-function herdsOn(land, places, spec, { homes, sheds, dams }) {
+function herdsOn(land, places, spec, { homes, sheds, dams, peopled }) {
   const water = place => dams.find(dam => apart(dam, place) < WATER);
-  const likely = place => (water(place) ? 3 : 1);
+  const likely = place => (water(place) ? 3 : 1) * peopled(place);
   const { count, kinds } = spec.herds;
   return draw(places, count, likely, ({ x, z, far, random, track }, taken) => {
     const kind = kinds[Math.floor(random() * kinds.length)];
@@ -237,7 +250,8 @@ export function farmSites(land, railway, spec) {
   const places = placesAlong(land, railway, within);
   const gentle = places.filter(place => slopeAt(land, place, YARD) < rise);
   const crowd = Math.min(CROWD, places.length / Math.max(1, gentle.length));
-  const good = settled(land.seed);
+  const peopled = aroundStations(railway, spec.gather);
+  const good = settled(land.seed, peopled);
   const homes = draw(gentle, spec.homes * crowd, good, (place, taken) =>
     room(taken, place, 125) && isFree(land, place, TRACK_ROOM) ? homeAt(land, place, spec) : null,
   );
@@ -253,8 +267,8 @@ export function farmSites(land, railway, spec) {
       : null,
   );
   const sheds = [...known, ...alone];
-  const dams = damsOn(land, gentle, { ...spec.dams, crowd }, homes, sheds);
-  const herds = herdsOn(land, gentle, spec, { homes, sheds, dams });
+  const dams = damsOn(land, gentle, { ...spec.dams, crowd, peopled }, homes, sheds);
+  const herds = herdsOn(land, gentle, spec, { homes, sheds, dams, peopled });
   return { homes, sheds: alone, dams, herds };
 }
 

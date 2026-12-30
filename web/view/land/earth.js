@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { layered, noise, step } from '../random.js';
 import { levelPlaces } from '../scenery.js';
 import { dammed, isInDam } from './dams.js';
+import { townGround } from './towns.js';
 
 const LEAN = 0.52; // how far cuttings and banks rise for each metre outwards
 const CELL = 64;
@@ -31,6 +32,7 @@ export class Earth {
     this.lattice = new Map();
     this.candidates = new Map();
     this.features = scenery.features;
+    this.towns = [];
     this.dams = []; // settle() in farms.js fills these three
     this.homes = [];
     this.fine = []; // places where the ground is drawn finely, as it is beside the track
@@ -324,6 +326,7 @@ export class Earth {
         step(0, valley.half * 1.4, best) * 0.3 * this.scale;
       height += Math.min(0, carved - height) * fade;
     }
+    height = this.towns.reduce((ground, town) => townGround(town, x, z, ground), height);
     return this.dams.reduce((ground, dam) => dammed(dam, x, z, ground), height);
   }
 

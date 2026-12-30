@@ -70,7 +70,7 @@ function front({ box, add }, m, paints, { wide, deep, eaves }) {
   );
   const door = Math.min(3.4, wide * 0.42);
   const high = eaves - 0.35;
-  box(paints.door, door, high - 0.04, 0.05, -w * 0.3, high / 2 + 0.02, -d - 0.06);
+  box(paints.shedDoor, door, high - 0.04, 0.05, -w * 0.3, high / 2 + 0.02, -d - 0.06);
   box(m.steel, door * 1.9, 0.09, 0.1, -w * 0.3 + door * 0.45, high + 0.04, -d - 0.06);
   box(m.steel, 0.05, 0.4, 0.05, -w * 0.3 + door * 0.4, 1.1, -d - 0.1);
 }

@@ -5,13 +5,15 @@
 
 import * as THREE from 'three';
 import { person } from '../people.js';
+import { seeded } from '../random.js';
 import { rustyIron } from '../materials/rusty-iron.js';
 import { shed, sizeOfShed } from './farm-sheds.js';
 import { stringFence } from './fences.js';
 import { gate } from './gate.js';
-import { at, sheet, strut } from './iron.js';
+import { at, hippedRoof, strut } from './iron.js';
 import { paddocks } from './paddocks.js';
 import { ute } from './ute.js';
+import { town } from './town.js';
 import { ruts, telegraph } from './verge.js';
 import { windmill } from './windmill.js';
 
@@ -40,17 +42,6 @@ const beside = ({ x, z, heading, hand }, right, ahead) => [
   x + Math.cos(heading) * right * hand + Math.sin(heading) * ahead,
   z + Math.sin(heading) * right * hand - Math.cos(heading) * ahead,
 ];
-
-/** Four slopes that rise from a rectangle to a smaller one, or to a ridge. Each is [half width, height, half depth]. */
-function hippedRoof(add, material, [w, y, d], [W, Y, D]) {
-  const low = [at(-w, y, d), at(w, y, d), at(w, y, -d), at(-w, y, -d)];
-  const high = [at(-W, Y, D), at(W, Y, D), at(W, Y, -D), at(-W, Y, -D)];
-  for (let i = 0; i < 4; i++) {
-    const n = (i + 1) % 4;
-    const top = high[n].distanceTo(high[i]) < 0.01 ? [high[i]] : [high[n], high[i]];
-    add(material, sheet([low[i], low[n], ...top]));
-  }
-}
 
 function verandaOf(kit, m, wide, deep) {
   const { box } = kit;
@@ -159,7 +150,12 @@ function house(site, farm, paints) {
   } else {
     weatherboards(kit, paints.wall, farm.house);
   }
-  openings(kit, farm.empty ? { ...site, window: m.glass } : site, farm.house, paints);
+  openings(
+    kit,
+    farm.empty ? Object.assign(Object.create(site), { window: m.glass }) : site,
+    farm.house,
+    paints,
+  );
   verandaOf(kit, { ...m, boards: paints.floor, sleeper: paints.post, white: paints.trim }, w, d);
   const top = FLOOR + high;
   hippedRoof(
@@ -199,7 +195,7 @@ function house(site, farm, paints) {
   }
   site.stands.push({ name: 'the farmhouse', x, y: floor, z });
   // The grass around a house is kept short, for fear of snakes and fire. It grows up to the walls of an empty one.
-  land.keepClear.push([x, z, farm.empty ? Math.min(w, d) : 17]);
+  land.keepClear.push([x, z, farm.empty ? Math.min(w, d) : (farm.garden ?? 17)]);
 }
 
 /** Washing on a rotary line behind the house, and the ute by the shed. */
@@ -437,14 +433,17 @@ function paintsOf(site, { walls, roofs, renders, trims, rust }, random, empty = 
     tank: empty ? brown : painted(m.roof, '#a9b0ae'),
     straw: painted(m.white, STRAW),
     post: painted(m.white, '#5a5047'),
-    door: old ? worn : painted(m.white, colour),
+    door: painted(m.white, colour),
+    shedDoor: old ? worn : painted(m.white, colour),
     panel: painted(m.white, `#${new THREE.Color(colour).multiplyScalar(0.72).getHexString()}`),
     floor: painted(m.white, '#8d8272'),
     ute: painted(m.white, pick(['#e9e9e4', '#8f9a9c', '#a33a2c', '#c9bd98'], random)),
   };
 }
 
-function home(site, farm, spec) {
+/** A home with all that belongs to it, drawn together. */
+function home(workshop, farm, spec) {
+  const site = workshop.together();
   const paints = paintsOf(site, spec, farm.random, farm.empty);
   const { heading, floor, random } = farm;
   house(site, farm, paints);
@@ -454,24 +453,51 @@ function home(site, farm, spec) {
     shed(site, { x, z, heading, floor }, size, paints, random);
   }
   farm.sheds.forEach(place => shed(site, place, place.size, paints, random));
-  if (farm.empty) {
-    return;
+  if (!farm.empty) {
+    yard(site, farm, paints);
+    road(site.land, farm);
+    power(site, farm, paints);
+    yardFence(site, farm, paints);
   }
-  yard(site, farm, paints);
-  road(site.land, farm);
-  power(site, farm, paints);
-  yardFence(site, farm, paints);
+  site.pour('a farm');
+}
+
+/** A house in a town: closer to its neighbours, and without a farm's yard. */
+function townHouse(site, home, paints) {
+  const { random } = home;
+  const kind = pick(HOUSES, random);
+  house(site, { ...home, house: kind, hand: random() < 0.5 ? -1 : 1, garden: 9 }, paints);
+}
+
+function townPaints(site, spec, random) {
+  const paints = paintsOf(site, spec, random);
+  return {
+    ...paints,
+    lace: painted(site.m.white, '#f1eee4'),
+    front: painted(
+      site.m.white,
+      pick(['#b9c7c4', '#c98f6a', '#8fa08a', '#d3b56d', '#a9b4c4'], random),
+    ),
+    slate: painted(site.m.roof, '#4b4a55'),
+    sign: painted(
+      site.m.white,
+      pick(['#7a2f28', '#24453a', '#2f4460', '#c9a24a', '#5b3a52'], random),
+    ),
+  };
 }
 
 /** Builds the farmland and the verge. Returns what changes with time or distance: the wheels that turn, and the pieces of fence and wire. */
 export function farms(site, farmland, track, { farms: spec, verge }) {
   const { homes, sheds, herds } = farmland;
+  const shades = seeded(site.land.seed + 53);
   homes.forEach(farm => levelHome(site.land, farm));
   sheds.forEach(place => levelShed(site.land, place, place.random));
   homes.forEach(farm => home(site, farm, spec));
   sheds.forEach(place =>
     shed(site, place, place.size, paintsOf(site, spec, place.random), place.random),
   );
+  const builders = { paints: () => townPaints(site, spec, shades), house: townHouse };
+  site.land.towns.forEach(place => town(site, place, builders));
   const wheels = herds.filter(({ pumped }) => pumped).map(herd => windmill(site, herd));
   const side = site.land.seed % 2 ? 1 : -1;
   const telegraphs = telegraph(site, track, verge.telegraph, side);

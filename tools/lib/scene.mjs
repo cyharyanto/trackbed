@@ -33,6 +33,8 @@ const [
   { frameOf },
   { hideOf },
   { Site },
+  { church, hall, hotel, shop },
+  { car },
   { treeShapes },
   { join: joinShapes },
 ] = await Promise.all(
@@ -49,6 +51,8 @@ const [
     'animals',
     'animals/hide',
     'structures/site',
+    'structures/town-buildings',
+    'structures/ute',
     'land/tree-shapes',
     'join',
   ].map(name => import(`../../web/view/${name}.js`)),
@@ -117,9 +121,33 @@ const plainMaterials = () =>
     },
   );
 
+/** Each building of a town on its own, on even ground, to look for parts in the air. */
+export function buildTownThings(change) {
+  const land = { small: false, height: () => 0, keepClear: [] };
+  const paints = new Proxy(plainMaterials(), {});
+  const place = { x: 0, z: 0, heading: 0, floor: 0 };
+  const makers = [
+    site => hotel(site, place, paints),
+    site => hall(site, place, paints),
+    site => church(site, place, paints),
+    ...[0, 1, 2, 3].map(
+      i => site => shop(site, { ...place, wide: 7, deep: 14, high: 4.2, isCorner: !i }, paints, i),
+    ),
+    site => car(site, [0, 0], 0, paints.wall),
+  ];
+  return makers.map(make => {
+    const scene = new THREE.Scene();
+    make(new Site(scene, plainMaterials(), {}, land, { small: false }, false));
+    const [thing] = scene.children;
+    change?.(thing);
+    return thing;
+  });
+}
+
 /** Only the farms, on land of one's own making, to try a check on. */
 export function buildFarms(land, railway) {
   const scene = new THREE.Scene();
+  scene.userData.things = [];
   const farm = Object.create(Structures.prototype);
   farm.site = new Site(scene, plainMaterials(), {}, land, { small: false }, false);
   farm.farm(railway, land);
@@ -128,6 +156,7 @@ export function buildFarms(land, railway) {
 
 export function buildScene(railway, level = 'high') {
   const scene = new THREE.Scene();
+  scene.userData.things = []; // what is drawn together, each thing on its own
   const quality = LEVELS[level];
   const scenery = placeScenery(railway);
   const materials = plainMaterials();

@@ -88,8 +88,9 @@ function wayOut({ x, z, rx, rz }, track, things, off) {
   return end > 0 ? run.slice(0, end) : run;
 }
 
-function betweenPaddocks(track, off, { homes, sheds, dams, herds }) {
+function betweenPaddocks(track, off, towns, { homes, sheds, dams, herds }) {
   const things = [
+    ...towns.map(({ x, z, room }) => ({ x, z, room })),
     ...homes.map(({ x, z }) => ({ x, z, room: 34 })),
     ...[...sheds, ...homes.flatMap(home => home.sheds)].map(({ x, z }) => ({ x, z, room: 16 })),
     ...dams.map(({ x, z, size }) => ({ x, z, room: size + 9 })),
@@ -115,7 +116,8 @@ function betweenPaddocks(track, off, { homes, sheds, dams, herds }) {
 /** off: metres from the track to the railway's fence. Returns the pieces of fence, each with what is drawn of it. */
 export function paddocks(site, farmland, track, off) {
   farmland.dams.forEach(dam => water(site, dam));
-  return [...besideRailway(site, track, off), ...betweenPaddocks(track, off, farmland)].map(run =>
-    stringFence(site, [run]),
-  );
+  return [
+    ...besideRailway(site, track, off),
+    ...betweenPaddocks(track, off, site.land.towns, farmland),
+  ].map(run => stringFence(site, [run]));
 }

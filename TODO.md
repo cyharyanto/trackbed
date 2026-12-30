@@ -40,6 +40,7 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] The verge has single tufts on bare ground, where real grass makes a closed, matted cover
 - [ ] The bark of gums is one colour, without the pale, peeling patches of real ones, and no tree is dead or fallen
 - [ ] The sky repeats round clouds. High thin cloud and grey days are missing
+- [ ] **The town at Wattle Creek.** Cars stand still, shops have no names, houses have no garden fences, and the station itself is small and of timber where real ones are of brick with tall chimneys
 - [ ] A dam or a farm road more than 320 m from the line has rough edges, because the ground is coarse there
 - [ ] In low sun, grass on shaded ground is as bright as grass in the sun
 - [ ] The sides of the coaches shimmer in a pattern of squares in low light
@@ -63,6 +64,8 @@ These come after the first commits. Each is a line of work and not one task, so 
 ### Runs smoothly
 
 - [ ] A frame of 60 to 80 ms when the camera changes
+- [ ] In the cab of the Wattle Creek Line the page draws 51 to 60 frames a second at 1440p on High. Its processor writes some 1500 orders for each picture: join signals, fences and trees further
+- [ ] A drive on the Wattle Creek Line takes about 15 seconds to open. It was 11 before there were farms and a town
 - [ ] Frames of 30 to 37 ms now and then with the long coal train, when drawing keeps the processor busy
 - [ ] At 1440p and High, the Gilas Coal Line fell to about 50 frames a second in one of the measured rounds, with other programs at work. Measure it on a quiet machine
 - [ ] Speed on phones and tablets: frames a second on Low, Medium and High, heat and battery. On an iPad Air, Low and Medium can be played and High stutters. High must run there, or a level between must

@@ -12,6 +12,8 @@ import { join } from 'node:path';
 import {
   SpaceCheck,
   checkBuildings,
+  checkTownBuildings,
+  checkTownPlan,
   checkDams,
   checkCredit,
   checkCrossings,
@@ -32,6 +34,7 @@ import { EngineSession, root, together } from '../tools/lib/engine.mjs';
 import {
   THREE,
   buildFarms,
+  buildTownThings,
   buildScene,
   describe,
   finish,
@@ -43,6 +46,7 @@ import { levelPlaces, placeScenery } from '../web/view/scenery.js';
 import { validate } from '../tools/validate.mjs';
 import { inFull } from '../web/likes.js';
 import { borrowedPeople } from '../web/view/land/climate.js';
+import { townSites } from '../web/view/land/towns.js';
 
 const wanted = process.argv[2] ?? '';
 const route = 'PossumPark';
@@ -198,6 +202,7 @@ const withFarms = change => {
     keepClear: [],
     dams: [],
     homes: [],
+    towns: [],
     fine: [],
     climate: country,
     natural: () => 0,
@@ -218,7 +223,7 @@ example(
   () =>
     checkBuildings(
       withFarms(({ scene }) => {
-        const house = scene.children.find(({ name }) => name === 'a farmhouse');
+        const house = scene.userData.things.find(({ name }) => name === 'a farmhouse');
         house.add(new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1).translate(0, 9, 0)));
       }).scene,
     ),
@@ -271,6 +276,32 @@ example(
   'farms',
   () => people(like({ farms: null, animals: null })),
   () => people(like({})),
+);
+example(
+  'a building of a town with a part in the air',
+  'loose part',
+  () => checkTownBuildings(buildTownThings()),
+  () =>
+    checkTownBuildings(
+      buildTownThings(thing =>
+        thing.add(new THREE.Mesh(new THREE.BoxGeometry().translate(0, 40, 0))),
+      ),
+    ),
+);
+const planned = change => {
+  const platform = { station: 'A', side: 'left', from: [0, 0, -60], to: [0, 0, 60] };
+  const towns = townSites({ seed: 7 }, { platforms: [platform] }, { at: ['A'], along: 0 });
+  change?.(towns[0]);
+  return checkTownPlan(towns);
+};
+example(
+  'a house on a street',
+  'a town',
+  () => planned(),
+  () =>
+    planned(({ homes }) => {
+      homes[0].v = 130;
+    }),
 );
 const damsAfter = change => {
   const { land, farmland } = withFarms(change);
