@@ -56,6 +56,7 @@ It is not there yet. Every known gap to this outcome is named in `TODO.md`, unde
 ## Code that people can read
 
 - All code in this repository must be readable by a person. One statement on a line, names that say what they hold, and functions that do one thing. `npm run lint` checks only the layout, the length of functions and common mistakes, so read your code again as someone who has never seen it.
+- Build within [`ARCHITECTURE.md`](ARCHITECTURE.md), and read it before you begin. Use the ways it already has before you add one. If it cannot do what you need, do not work around it: write the limit down as a gap in `TODO.md`, so that it can be solved where it belongs.
 - Follow SOLID and DRY, and use a known design pattern where one fits the problem. Any departure needs a good reason, and a `TODO:` comment at the place that says why it is so and what would fix it. Larger ones also go in `TODO.md`.
 - Keep the mechanism apart from its numbers. Code that draws, plants or makes sound knows no railway, landscape, vehicle or engine by name. Those are content: JSON files in `template/`, or beside a vehicle or route. `npm run check:code` fails if the program names one. A change to content touches `template/` only, credits and expected figures too. A change to the program does not need one there.
 - A workflow in `.github/` only installs tools and calls one command. The logic lives in a script that anyone can run without GitHub.
@@ -87,6 +88,7 @@ It is not there yet. Every known gap to this outcome is named in `TODO.md`, unde
 ## Work with care
 
 - Ask a person before anything public, anything that costs money, and any question of licence: pushing, pull requests, posts, releases. Choices that can be undone, make yourself, and write down why.
+- Every merge to `main` goes to the players at once. So each pull request must be complete by itself, and a new railway is moved into `template/` last. Until then build it from a folder of its own, with `make TEMPLATE=folder`.
 - Everything reaches `main` through a pull request and is squashed. The message states the outcome. Commit with the address that the contributor chose for this repository.
 - Credit people. No commit, pull request or page carries an AI as co-author, a "generated with" line or a link to an AI session. The person who sends a change answers for it.
 - The computer is shared. Run one browser and one heavy build at a time, leave room for other programs, and stop only what you started.

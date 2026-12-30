@@ -21,6 +21,7 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] No lever or key for the locomotive's own brake, for sand, for throwing the switch behind, or for answering the alerter. The simulation takes all four
 - [ ] The headlight cannot be switched. It is lit by night and off by day, though in many countries trains run with it on by day too
 - [ ] The default train is heavy and slow, and nothing tells a new player why it hardly gathers speed
+- [ ] The panel shows the slope under the first vehicle only. On the hills of the Gilas line it can say downhill while the train as a whole climbs. Show what the whole train feels
 - [ ] No bell. In many countries it is rung at stations and crossings
 - [ ] Doors stay shut at stations, and nobody gets on or off
 - [ ] The briefing, the tasks and the result of an activity are not shown. See "Scenarios" in the [roadmap](ROADMAP.md#scenarios)
@@ -28,6 +29,7 @@ These come after the first commits. Each is a line of work and not one task, so 
 
 ### Looks right
 
+- [ ] The first screen shows the coal train for every railway. Each needs its own picture, with the length and mass of the train, the climbs of the line and how long the drive takes
 - [ ] Curves start at once, without the transition that eases a real train into them, and the track is not banked
 - [ ] Barriers at road crossings are always down, without lights, and no car ever comes
 - [ ] People beside the line and on platforms stand still
@@ -55,7 +57,7 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] A frame of 60 to 80 ms when the camera changes
 - [ ] Frames of 30 to 37 ms now and then with the long coal train, when drawing keeps the processor busy
 - [ ] At 1440p and High, the Gilas Coal Line fell to about 50 frames a second in one of the measured rounds, with other programs at work. Measure it on a quiet machine
-- [ ] Speed on real phones: frames a second on Low, Medium and High, heat and battery. Only the layout has been tried at their size
+- [ ] Speed on phones and tablets: frames a second on Low, Medium and High, heat and battery. On an iPad Air, Low and Medium can be played and High stutters. High must run there, or a level between must
 - [ ] A phone fetches about 40 MB for its first drive on Low, a quarter of it the engine. Smaller pictures would help most
 
 ## First screen
@@ -63,7 +65,7 @@ These come after the first commits. Each is a line of work and not one task, so 
 It has the choices of the Open Rails menu that make sense here, for the built-in railways and for a person's own folders.
 
 - [ ] The misty morning is only drawn: the simulation still has clear, dry air and rails
-- [ ] Not tried in Firefox and Safari. There a folder must be chosen again on each visit
+- [ ] Not tried in Firefox. In Safari only drives on an iPad have been tried. In both a folder must be chosen again on each visit
 - [ ] The first engine of a train is the one to drive. Open Rails has more settings than `web/shell/options.js` offers
 - [ ] Options and keys cannot be carried to another device, as saved drives can
 - [ ] Not everything needed at the Ultra level is kept for driving offline, only what was used before
@@ -100,6 +102,7 @@ The page draws the ground, the things placed on it, the trains and the cab from 
 
 - [ ] Air brakes follow the European rules. Sizes of cylinders and reservoirs, the 8 to 10 bar of the main reservoir, and the second pipe of the coal train are assumed
 - [ ] Compare the brakes with desktop Open Rails, which has not been done
+- [ ] Find how hard the brakes of the loaded coal wagon hold. 42 kN, 6.1 % of its weight, is assumed. It decides how far the train needs to stop: from 60 km/h between 430 m and 1.6 km, see [guide 8](docs/design/8-motion.md#weight-and-braking-effort)
 - [ ] Distributors that speed up braking along the train by letting out some air themselves (quick service)
 - [ ] Notches: the speeds and powers are measured on engines of the same families, not on the CC 205 and the NR class themselves. The pull of each at a standstill is assumed
 - [ ] A brake valve with named notches, in a person's own content: the page shows a percentage, not the name
@@ -153,6 +156,5 @@ What there is: `tests/` covers drives, brakes, signals, sound, the first screen 
 ## Not tried
 
 - Choosing a folder of your own with the browser's folder picker
-- Firefox and Safari
-- The site on its public host
+- Firefox, and Safari on a computer or an iPhone
 - The skill as it is now, by an agent that has never seen the project. An earlier version was tried that way

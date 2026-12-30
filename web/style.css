@@ -47,6 +47,7 @@ button.folder { background: none; color: var(--cream); }
 .fine { font-size: 14px; max-width: 62ch; margin: 10px 0; }
 #welcome #own .fine { margin: 8px 0 0; }
 #welcome .extras { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; } .extras button { color: var(--ink); }
+#welcome #lastDrive { margin: 0 0 16px; font-size: 16px; }
 .note { margin: 0; background: var(--cream); color: var(--red); border-radius: 6px; padding: 10px 14px; }
 #choose label:has(> select, > input[type=time]) { display: grid; gap: 4px; font-weight: 700; }
 #choose select, #choose input[type=time] { min-height: 44px; width: 100%; border: 0; border-radius: 6px; padding: 0 10px; background: var(--cream); color: var(--ink); font-weight: 400; }

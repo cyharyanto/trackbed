@@ -4,6 +4,8 @@ Larger things that Trackbed could grow into. Work that is open now is in [TODO.m
 
 | Plan | What people gain |
 |---|---|
+| [A mountain line](#a-mountain-line) | A long, steep descent, where holding a heavy train back is the whole art |
+| [The whole train in sight](#the-whole-train-in-sight) | See why the train does what it does |
 | [Everything the simulation can do](#everything-the-simulation-can-do) | Work a train as its crew does, not only drive it |
 | [Scenarios](#scenarios) | A task to master, with a beginning, an end and an honest verdict |
 | [Railways without end](#railways-without-end) | Always somewhere new to go |
@@ -13,7 +15,24 @@ Larger things that Trackbed could grow into. Work that is open now is in [TODO.m
 
 The three servers are separate, so that one can run without the others, and anyone can run their own. The site stays complete without any of them.
 
-The plans help each other. Scenarios need things to do, which the simulation supplies. A railway without end needs scenarios, or it is only long. So the first plan comes first.
+The plans help each other. Scenarios need things to do, which the simulation supplies. A railway without end needs scenarios, or it is only long. So we begin with one line that needs it all: a mountain, the brakes to get down it, and a view that explains them.
+
+## A mountain line
+
+None of the default railways has a long descent, and that is where heavy trains are hardest to drive. The line from Moss Vale down to Unanderra in New South Wales has one: standard gauge, and about 1 in 30 for some 20 km, from the highlands to the coast. The company that runs it publishes its speeds, loads and braking rules.
+
+- **First** the steep part, from Summit Tank to Unanderra, with a freight train and dynamic brakes. Then on to Moss Vale.
+- **Trains:** freight behind the NR class, which the rules of the line name, and a diesel passenger train that is sent this way when the main line is closed.
+- **Later** the electric line along the coast, which meets it at Unanderra. It needs double track, overhead wires, and our first electric train.
+- **Offered to players** only when it is better than the railways we have: in its place, its slopes, its driving, its looks and its speed.
+
+## The whole train in sight
+
+A long train is on several slopes at once, and its brakes work from the front to the rear. The simulation knows all of it, and the player sees one number.
+
+- **A picture of the train from the side,** with the ground under every vehicle. On it, by choice: the pressure in the brake pipe and the cylinders, push and pull in the couplings, and the force of gravity.
+- **Try it again, a little differently:** the commands of a drive are recorded, so the same drive can be repeated with the brake applied two seconds earlier, and the two compared.
+- **Change one thing:** one brake pipe against two, more load, weaker brakes, and see what becomes of it.
 
 ## Everything the simulation can do
 
@@ -52,7 +71,7 @@ A drive with a purpose: bring the loaded train down the mountain without letting
 Open Rails has *activities*, and they already run here. They can ask for stops, for wagons to be fetched or left, or for a speed to be reached, and things can happen at a place or a time. What is missing is all around them.
 
 - **Tell and show:** the briefing, the next task, what has been done, and the messages on the way
-- **An honest verdict:** time, stops, signals, speed limits, forces in the couplers, comfort, fuel. Measured by the simulation, and explained, so that one learns from it. No points for things that a real driver would not care about
+- **An honest verdict:** time, stops, signals, speed limits, forces in the couplers, as from braking too suddenly, comfort, fuel. Measured by the simulation, and explained, so that one learns from it. No points for things that a real driver would not care about
 - **Scenarios as content:** a short description in `template/`, from which the activity file is made, as for railways. So people and agents can write them, and they can live in a repository of their own
 - **For every default railway**, from a first lesson with one lever to a hard night on the mountain
 - **Lessons:** scenarios that teach one thing at a time, tied to the [guides](docs/README.md)

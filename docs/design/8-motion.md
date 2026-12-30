@@ -107,6 +107,42 @@ The simulation needs **37 s and 340 m**. A page of basic mechanics and many thou
 
 Look at the table again. Nine tenths of the way go by *while the air is still arriving*. An emergency brake empties the pipe much faster, yet it saves only some twenty metres, because each cylinder still fills through its own valve.
 
+### Weight and braking effort
+
+How far a train runs on depends on two things: how heavy it is, and how hard its brakes hold. Only their ratio counts:
+
+```text
+deceleration = braking force / mass
+```
+
+Our train holds with 6.1 % of its weight. That number is **assumed**. We found no published one for this wagon, and real loaded wagons may well have less, because a wagon that brakes hard when it is full would lock its wheels when it is empty. So here is the same sum for weaker brakes, and for a slope of 1 in 100 downhill, step by step as in exercise 6 below:
+
+| Braking force | Share of the weight | From 50 km/h, level | From 60 km/h, level | From 50 km/h, downhill | From 60 km/h, downhill |
+|---|---|---|---|---|---|
+| as in our files | 6.1 % | 320 m | 430 m | 400 m | 520 m |
+| three quarters | 4.6 % | 370 m | 500 m | 490 m | 650 m |
+| half | 3.1 % | 480 m | 640 m | 710 m | 950 m |
+| a third | 2.0 % | 620 m | 850 m | 1,160 m | 1,580 m |
+
+Look at the corners. Between the best and the worst lies a factor of five, with the same train. The slope hardly matters to strong brakes, and nearly doubles the way of weak ones, because gravity takes its share *first*: at a third of the force, half of what is left goes into holding the train against the hill.
+
+So "how far does it need to stop?" has no answer until you ask *how fast, how heavy, how good are the brakes, and which way does the ground lean?*
+
+### Why a driver brakes in steps
+
+The table above asks for everything at once. A real driver hardly ever does that. The air leaves the brake pipe at the front first, so the front wagons already hold back while those at the rear still roll on. They run up against the ones before them, and somewhere in the middle the push is greatest. Too much of it can lift a light wagon off the rails, above all in a curve.
+
+So the driver takes a first small step, lets the whole train close up, and only then asks for more. The price is distance. We stopped the same train from 50 km/h in the simulation, on nearly level track, and looked at each coupling twice a second:
+
+| How | Distance | Time | Greatest push between two wagons |
+|---|---|---|---|
+| Emergency at once | 302 m | 34 s | 65 kN |
+| Full service at once | 323 m | 36 s | 62 kN |
+| In four steps, 10 s apart, to full service | 357 m | 40 s | 57 kN |
+| In four steps, 20 s apart, to 70 % | 441 m | 54 s | 55 kN |
+
+Two things are worth a thought. The gentle stop needs nearly half as much distance again, so a driver must begin *early*: this is why they know their line by heart. And the push differs less than one might expect. Our train is 645 m long, and its cylinders take half a minute to fill, which is the slow way of goods trains. It was invented for exactly this, so that the front cannot brake hard before the rear has begun. Real coal trains are longer. There the air needs more time to reach the end, and the push grows.
+
 ## Energy: where does the speed go?
 
 A moving train holds energy: half of its mass times its speed squared.
@@ -140,8 +176,9 @@ Do the paper first. Then drive, with Train stats open.
 2. *Easy.* How far does the loaded train roll while you think for two seconds, at 50 km/h?
 3. *Medium.* At what speed will the loaded train settle on a slope of 1 in 100, with full power? Use 51 kN for rolling. Two forces must balance.
 4. *Medium.* Double the speed to 100 km/h in the stopping table. Does the distance double? Predict first.
-5. *Medium.* Write twenty lines in any language that step a train through time with these forces. Compare with the simulation at 30, 60 and 100 s. What did you leave out?
-6. *Hard.* Make the steps of your program 1/60 s, then 1 s, then 10 s. When does it go wrong, and how could you notice without knowing the right answer?
+5. *Medium.* Drive the loaded coal train and stop its front at a station, without ever going beyond half of the brake. Where must you begin? Work it out first.
+6. *Medium.* Write twenty lines in any language that step a train through time with these forces. Compare with the simulation at 30, 60 and 100 s. What did you leave out?
+7. *Hard.* Make the steps of your program 1/60 s, then 1 s, then 10 s. When does it go wrong, and how could you notice without knowing the right answer?
 
 ---
 

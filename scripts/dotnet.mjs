@@ -12,6 +12,10 @@ export const ownFolder = root => join(root, '.dotnet');
 /** The command to run, and the environment to run it in. */
 export function dotnet(root) {
   const env = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1' };
+  if (process.platform === 'linux') {
+    // Without it .NET stops on a bare machine, which lacks the library with the customs of each language (ICU). A build needs none of them.
+    env.DOTNET_SYSTEM_GLOBALIZATION_INVARIANT ??= '1';
+  }
   const folder = ownFolder(root);
   const own = join(folder, program);
   if (!existsSync(own)) {
