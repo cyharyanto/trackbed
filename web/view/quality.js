@@ -4,11 +4,14 @@
 
 // grass: how thick close grass is. far: how many metres things are drawn on a railway of ordinary size. grass: single tufts. dense and meadow: the light
 // grass beyond them, whole up to dense and ever thinner up to meadow. low and bush: whole shrubs and ferns, and thinned ones. tree: whole trees. shadow.
+// pixels: points for each of the page's own, see ratioOf(). colours: only the
+// colours of surfaces and plants, without the pictures of their bumps and gloss, which are 27 MB to fetch.
 // drops: of rain or flakes of snow around the eye. reach: how many squares of land with trees there are in each direction.
 export const LEVELS = {
   low: {
     ground: 4,
     pixels: 1,
+    colours: true,
     shadow: 1024,
     ao: false,
     bloom: false,
@@ -76,6 +79,11 @@ export const LEVELS = {
   },
 };
 
+const SHARP = 1e6; // points: about those of a 720p screen
+/** How many points are drawn for each of the page's own, along one side. */
+export const ratioOf = ({ pixels }, { width, height, dense }) =>
+  Math.min(dense, Math.max(pixels, Math.sqrt(SHARP / (width * height))));
+
 /** The same distances for a railway of this size. On a miniature railway everything is nearer. */
 export const farOf = ({ far }, small) =>
   small
@@ -87,18 +95,34 @@ export const farOf = ({ far }, small) =>
       )
     : far;
 
-const touch = () => matchMedia('(pointer: coarse)').matches;
+const handheld = () => matchMedia('(pointer: coarse)').matches;
+
+/** The levels to choose from. Ultra needs more graphics memory than a phone or a tablet gives to a page. */
+export const levelsHere = () =>
+  Object.keys(LEVELS).filter(level => level !== 'ultra' || !handheld());
+
+/** The level below, or null when there is none. */
+export const levelBelow = level =>
+  Object.keys(LEVELS)[Object.keys(LEVELS).indexOf(level) - 1] ?? null;
+
+const LARGEST_SHADOW = 4096; // points across, in the hand
+/** A level as far as this graphics chip can go. */
+export function qualityOf(level, { maxTextureSize, maxSamples }) {
+  const { shadow, samples, ...rest } = LEVELS[level];
+  const most = Math.min(maxTextureSize, handheld() ? LARGEST_SHADOW : Infinity);
+  return { ...rest, shadow: Math.min(shadow, most), samples: Math.min(samples, maxSamples) };
+}
 
 export function savedLevel() {
   try {
     const level = localStorage.getItem('trackbed.picture');
-    if (LEVELS[level]) {
+    if (levelsHere().includes(level)) {
       return level;
     }
   } catch {
     /* storage may be refused */
   }
-  return touch() ? 'low' : 'high';
+  return handheld() ? 'low' : 'high';
 }
 export function saveLevel(level) {
   try {

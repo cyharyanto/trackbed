@@ -2,7 +2,7 @@
 //
 // The first screen: one form for the built-in railways and for a person's own folders, with the choices that the menu of Open Rails gives.
 
-import { LEVELS, saveLevel, savedLevel } from '../view/quality.js';
+import { levelsHere, saveLevel, savedLevel } from '../view/quality.js';
 import { TIMES, lightAt } from '../view/sky.js';
 import { WEATHERS, weatherOf } from '../view/weather.js';
 import { $, fillChoices, make, tell } from './page.js';
@@ -62,7 +62,7 @@ export class FirstScreen {
     this.#showLight();
     fillChoices(
       $('levels'),
-      Object.keys(LEVELS).map(level => [level, capital(level)]),
+      levelsHere().map(level => [level, capital(level)]),
       savedLevel(),
       saveLevel,
     );

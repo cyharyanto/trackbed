@@ -20,6 +20,7 @@ These come after the first commits. Each is a line of work and not one task, so 
 
 - [ ] No lever or key for the locomotive's own brake, for sand, for throwing the switch behind, or for answering the alerter. The simulation takes all four
 - [ ] The headlight cannot be switched. It is lit by night and off by day, though in many countries trains run with it on by day too
+- [ ] The default train is heavy and slow, and nothing tells a new player why it hardly gathers speed
 - [ ] No bell. In many countries it is rung at stations and crossings
 - [ ] Doors stay shut at stations, and nobody gets on or off
 - [ ] The briefing, the tasks and the result of an activity are not shown. See "Scenarios" in the [roadmap](ROADMAP.md#scenarios)
@@ -54,7 +55,8 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] A frame of 60 to 80 ms when the camera changes
 - [ ] Frames of 30 to 37 ms now and then with the long coal train, when drawing keeps the processor busy
 - [ ] At 1440p and High, the Gilas Coal Line fell to about 50 frames a second in one of the measured rounds, with other programs at work. Measure it on a quiet machine
-- [ ] Low on a real phone
+- [ ] Speed on real phones: frames a second on Low, Medium and High, heat and battery. Only the layout has been tried at their size
+- [ ] A phone fetches about 40 MB for its first drive on Low, a quarter of it the engine. Smaller pictures would help most
 
 ## First screen
 
@@ -73,7 +75,7 @@ It has the choices of the Open Rails menu that make sense here, for the built-in
 - [ ] Gilas Coal Line: second main track, as the real line has, and stations and houses in the local style
 - [ ] Rivers and land use from the map, for imported places
 - [ ] Import has been run on one place only
-- [ ] The common stock of surfaces, plant models, skies and recordings is listed in `tools/fetch-assets.mjs` and `tools/make-sounds.mjs`. Content cannot bring its own yet, so a new plant needs a change to the program
+- [ ] The common stock of surfaces, plant models, skies and recordings is listed in `tools/fetch-assets.mjs` and `tools/make-sounds.mjs`. Content cannot bring its own yet, so a new plant needs a change to the program. The same holds for a person's own 3D models, such as `.glb` files of a station or a locomotive
 
 ## Skill for building railways
 

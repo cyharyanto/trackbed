@@ -2,6 +2,10 @@
 
 **Build and run any railway. Simulation by Open Rails.**
 
+### ▶ [Play now at trackbed.net](https://trackbed.net/)
+
+Nothing to install, on a computer, a tablet or a phone.
+
 The purpose of Trackbed is to let people build and drive full-size railways in a web browser, with the realism of Open Rails and no simulator to install. It opens Microsoft Train Simulator and Open Rails routes, and gives people a place to make their own.
 
 The simulation at its core is the work of the [Open Rails](https://www.openrails.org/) contributors. This project gives that simulation a new home and builds its own experience around it. It is neither a version of Open Rails nor a replacement for it.
@@ -10,13 +14,13 @@ Trackbed is also here to learn from. It shows one way, not the only one, in whic
 
 | **Drive** | **Learn** | **Build** |
 |---|---|---|
-| [Quick start](#quick-start) | [What you can learn here](docs/README.md): physics, sound, made-up worlds, the browser, engineering. Then [practise judgement](docs/cases.md) on real cases | [Make a railway with your agent](#build-content-with-your-agent), or [improve Trackbed](AGENTS.md) |
+| [Play now](https://trackbed.net/), or [run your own copy](#quick-start) | [What you can learn here](docs/README.md): physics, sound, made-up worlds, the browser, engineering. Then [practise judgement](docs/cases.md) on real cases | [Make a railway with your agent](#build-content-with-your-agent), or [improve Trackbed](AGENTS.md) |
 
 ![The first screen of Trackbed: a coal train in the morning mist, and beside it the choice of railway, train, direction, time of day and weather](docs/pictures/first-screen.webp)
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 20 or later, Git and GNU Make. In a copy of this repository:
+To drive, open [trackbed.net](https://trackbed.net/). To run your own copy, you need [Node.js](https://nodejs.org/) 20 or later, Git and GNU Make. In a copy of this repository:
 
 ```
 make tools serve

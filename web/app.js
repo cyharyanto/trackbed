@@ -5,6 +5,7 @@
 import { openDialogs } from './shell/dialogs.js';
 import { Drive } from './shell/drive.js';
 import { FirstScreen } from './shell/first-screen.js';
+import { fitTheHand } from './shell/handheld.js';
 import { offerKeeping } from './shell/keeping.js';
 import { listenToKeys } from './shell/keys.js';
 import { BuiltIn } from './shell/libraries.js';
@@ -126,6 +127,7 @@ globalThis.trackbed = {
 async function welcome() {
   openDialogs(options);
   listenToDriver();
+  fitTheHand();
   const builtIn = await BuiltIn.open();
   screen = new FirstScreen(builtIn, start);
   saves = new SavedDrives({

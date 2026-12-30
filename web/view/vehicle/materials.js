@@ -153,7 +153,7 @@ export function vehicleMaterials(surfaces, night) {
       color: '#17171a',
       roughness: 0.62,
       metalness: 0.15,
-      normalMap: surfaces.ballast.normalMap,
+      normalMap: surfaces.ballast.normalMap ?? null,
       normalScale: new THREE.Vector2(2.2, 2.2),
       map: surfaces.ballast.map,
     }),

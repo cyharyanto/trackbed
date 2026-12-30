@@ -37,7 +37,7 @@ export async function loadMaterials(assets) {
   await Promise.all(
     ['grass', 'dry', 'dirt'].map(async name => {
       ground[name] = await assets.picture(`surfaces/${name}.jpg`);
-      ground[name + 'Normal'] = await assets.picture(`surfaces/${name}-normal.jpg`, false);
+      ground[name + 'Normal'] = await assets.bumps(name);
     }),
   );
   return {
