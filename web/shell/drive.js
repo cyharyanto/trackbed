@@ -4,12 +4,14 @@
 
 import { Engine } from '../engine.js';
 import { Stats } from '../stats.js';
-import { savedLevel } from '../view/quality.js';
+import { levelBelow, saveLevel, savedLevel } from '../view/quality.js';
+import { Sharpness } from '../view/sharpness.js';
 import { lightAt } from '../view/sky.js';
 import { weatherOf } from '../view/weather.js';
 import { World } from '../view/world.js';
 import { Controls } from './controls.js';
 import { FaultList } from './fault-list.js';
+import { Awake } from './handheld.js';
 import { Listening } from './listening.js';
 import { $, toast } from './page.js';
 import { showFailure, showProgress } from './progress.js';
@@ -22,7 +24,6 @@ const SWITCH_WORDS = {
 };
 const SWITCH_REFUSED = 'The signaller has set this road for you. The switch cannot be moved.';
 const LONGEST_FRAME = 0.1; // seconds: after a pause the picture does not leap
-const SLOW_FRAME = 45; // milliseconds
 const FRAMES_PER_READING = 6;
 
 export class Drive {
@@ -32,7 +33,8 @@ export class Drive {
   faults = new FaultList();
   #seen = {}; // the last report of each kind. The picture is built once, and shows them when it is ready
   #rate = { shown: 0, drawn: 0, since: 0 };
-  #slow = 0;
+  #sharpness = new Sharpness();
+  #awake = new Awake(() => this.open && !this.paused);
   #frames = 0;
   #last = null;
 
@@ -141,6 +143,7 @@ export class Drive {
     this.listening.begin({ route: session.route, railway, reader, weather: conditions.weather });
     try {
       this.world = new World($('view'), session.level ?? savedLevel(), this.faults);
+      $('view').addEventListener('webglcontextlost', () => this.#loseThePicture());
       this.view = new Viewpoint(this.world);
       // A railway made with our tools has a description of its scenery in the place of shapes.
       if (reader && !railway.scenery) {
@@ -173,6 +176,20 @@ export class Drive {
     requestAnimationFrame(() => this.#open());
   }
 
+  /** The browser takes the graphics away from a page that asks for too much. The next drive begins one level lower. */
+  #loseThePicture() {
+    const lower = levelBelow(this.world.level);
+    if (lower) {
+      saveLevel(lower);
+    }
+    this.engine.stop();
+    this.#fail(
+      lower
+        ? `the graphics of this device gave up. The picture is set to ${lower} now. Try again.`
+        : 'the graphics of this device gave up. Close other pages and programs, and try again.',
+    );
+  }
+
   #fail(message) {
     showFailure(message, this.open);
   }
@@ -193,6 +210,7 @@ export class Drive {
     this.engine.pause(document.hidden);
     toast(this.#firstWords(), 7);
     this.faults.opened();
+    this.#awake.update();
     requestAnimationFrame(now => this.#frame(now));
   }
 
@@ -226,7 +244,9 @@ export class Drive {
       this.stats.update(state, { rate: this.#rate.shown, triangles: world.triangles });
     }
     this.#countFrame(now);
-    this.#easePicture(now);
+    if (this.#last !== null && this.#sharpness.after(now - this.#last)) {
+      world.sharpen(this.#sharpness.share);
+    }
     this.#last = now;
   }
 
@@ -240,24 +260,12 @@ export class Drive {
     rate.drawn++;
   }
 
-  /** A device that cannot keep up gets a softer picture before a jerky one. */
-  #easePicture(now) {
-    if (this.#last === null) {
-      return;
-    }
-    this.#slow = this.#slow * 0.97 + (now - this.#last > SLOW_FRAME ? 0.03 : 0);
-    const { renderer } = this.world;
-    if (this.#slow > 0.6 && renderer.getPixelRatio() > 0.75) {
-      renderer.setPixelRatio(renderer.getPixelRatio() * 0.8);
-      this.#slow = 0;
-    }
-  }
-
   pause(value) {
     this.paused = value;
     this.engine.pause(value);
     this.listening.pause(value);
     $('pause').textContent = value ? 'Resume' : 'Pause';
+    this.#awake.update();
     if (value) {
       toast('Paused', 2);
     }

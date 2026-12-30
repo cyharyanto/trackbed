@@ -10,6 +10,22 @@ import { plainModel, plainPicture, plainSky } from './materials/stand-ins.js';
 
 const here = new URL('../', import.meta.url).href;
 
+/** Leaves the pictures of bumps and gloss out of a model before they are fetched. */
+const coloursOnly = parser => ({
+  name: 'colours-only',
+  beforeRoot() {
+    for (const material of parser.json.materials ?? []) {
+      delete material.normalTexture;
+      delete material.occlusionTexture;
+      delete material.pbrMetallicRoughness?.metallicRoughnessTexture;
+      Object.assign((material.pbrMetallicRoughness ??= {}), {
+        metallicFactor: 0,
+        roughnessFactor: 0.9,
+      });
+    }
+  },
+});
+
 export class Assets {
   /** `faults` takes note of what did not arrive. Something plain stands in for it. */
   constructor(quality, progress, faults) {
@@ -19,6 +35,9 @@ export class Assets {
     this.manager.onProgress = (_, done, total) => progress(done, total);
     this.textures = new THREE.TextureLoader(this.manager);
     this.models = new GLTFLoader(this.manager);
+    if (quality.colours) {
+      this.models.register(coloursOnly);
+    }
     this.skies = new HDRLoader(this.manager);
     this.wind = { value: 0 };
     this.eye = { value: new THREE.Vector3() };
@@ -59,16 +78,25 @@ export class Assets {
     return texture;
   }
 
+  /** The bumps of a surface. On a level that draws only colours it is smooth, and nothing is fetched. */
+  bumps(name) {
+    return this.quality.colours
+      ? plainPicture(128, 128, 255)
+      : this.picture(`surfaces/${name}-normal.jpg`, false);
+  }
+
   async surface(name, options = {}, size = 1) {
-    const [map, normalMap, roughnessMap] = await Promise.all([
-      this.picture(`surfaces/${name}.jpg`),
-      this.picture(`surfaces/${name}-normal.jpg`, false),
-      this.picture(`surfaces/${name}-rough.jpg`, false),
-    ]);
-    for (const texture of [map, normalMap, roughnessMap]) {
-      texture.repeat.setScalar(1 / size);
-    }
-    return new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, ...options });
+    const shine = this.quality.colours
+      ? {}
+      : {
+          normalMap: this.bumps(name),
+          roughnessMap: this.picture(`surfaces/${name}-rough.jpg`, false),
+        };
+    const pictures = { map: this.picture(`surfaces/${name}.jpg`), ...shine };
+    const arrived = await Promise.all(Object.values(pictures));
+    arrived.forEach(texture => texture.repeat.setScalar(1 / size));
+    const maps = Object.fromEntries(Object.keys(pictures).map((kind, i) => [kind, arrived[i]]));
+    return new THREE.MeshStandardMaterial({ roughness: 0.95, ...maps, ...options });
   }
 
   async sky(name) {

@@ -133,6 +133,8 @@ node tests/behaviour.mjs  # switches, signals, meetings, brakes, and smoke that 
 node tests/own-sounds.mjs      # vehicles that bring their own sounds are heard with those
 node tests/decals.mjs          # pictures that a route lays on the ground follow every bump
 node tests/controls.mjs         # the brake lever and its keys, the camera on a chosen vehicle, and the usual light of the first screen
+node tests/phone.mjs           # a phone, held either way: the picture is free, and each control can be seen and hit
+node tests/sharpness.mjs       # a device that cannot keep up gets a softer picture, and a sharp one again when it can
 node tests/first-screen.mjs    # every choice of the first screen, options, keys, and drives that are saved, continued and replayed
 node tests/sound.mjs           # engines, wheels, compressors, brakes, rain, horns and whistles against what was measured, with recordings to listen to
 node tests/offline.mjs         # everything can be kept on the device, and then a railway drives without a server

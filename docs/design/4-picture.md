@@ -199,6 +199,32 @@ It holds a list of ways to stand: the usual one, the one it has now, a little to
 
 A vehicle may be coupled the other way round. The camera must not jump to the other side for it, so `ahead` compares each vehicle with its neighbours and with the engine.
 
+## A picture that fits the device
+
+**Code:** `web/view/quality.js`, `web/view/sharpness.js`
+
+A page measures in *points of its own*, and a phone packs about nine real points into each of them. Draw one point for each of the page's, and the picture looks as if it were made of bricks. Draw all nine, and a small chip has as much work as a desktop card. So we ask how many points the *whole picture* should have, at least a million, and work back from that:
+
+```text
+ratio = square root of (1,000,000 / (width x height))      360 x 675 gives 2.0
+never less than the level asks for, never more than the screen has
+```
+
+What a device can do is only known when it runs. So the time of each frame is watched, and the sharpness follows:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Sharp
+  Sharp --> Softer: most frames are late
+  Softer --> Softer: still late, one more step
+  Softer --> Sharp: quick for some seconds, try a step back
+  Sharp --> Softer: too much after all, now wait four times as long before the next try
+```
+
+The last arrow matters. Without it, a device that manages the soft picture but not the sharp one would go to and fro for ever, and the eye notices change more than softness.
+
+On the lowest level, bumps and gloss are left out. They are nearly half of what a phone would have to fetch, and can hardly be seen there.
+
 ## Why this way
 
 | Decision | Another way | Why this one | Its price |

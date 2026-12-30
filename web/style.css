@@ -15,7 +15,9 @@ a, .link { color: inherit; text-decoration: underline; text-underline-offset: 3p
 
 #welcome { position: fixed; inset: 0; overflow: auto; background: var(--green); color: var(--cream); }
 .poster { width: 100%; height: 44vh; display: block; object-fit: cover; object-position: 12% 60%; }
-#welcome section { box-sizing: border-box; width: min(100%, 860px); margin: 0 auto; padding: 20px 20px 40px; }
+#welcome section { box-sizing: border-box; width: min(100%, 860px); margin: 0 auto; padding: 20px 20px 0; }
+/* Space at the end. As padding it would hold the button that stays in reach away from the edge. */
+#welcome section::after { content: ''; display: block; height: 30px; }
 h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1; margin: 0; }
 #welcome section > p { margin: 8px 0 18px; font-size: 17px; }
 #welcome .tagline { margin: 8px 0 0; font-size: 23px; line-height: 1.25; font-weight: 700; color: var(--gold); }
@@ -24,7 +26,9 @@ legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
 #choose, #freely { display: grid; gap: 16px; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px 16px; align-items: end; }
 .when { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 10px; align-items: end; } .when .choice label { padding: 0 8px; }
-#choose .go { position: sticky; bottom: 12px; box-shadow: 0 4px 14px rgb(0 0 0 / .35); min-height: 54px; font-size: 20px; color: var(--ink); }
+/* The button stays in reach while the choices move past behind it. */
+.start { position: sticky; bottom: 0; margin: 0 -20px; padding: 10px 20px max(12px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--green) 10px); }
+#choose .go { width: 100%; min-height: 54px; font-size: 20px; color: var(--ink); }
 #railways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 10px; }
 #railways input, .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .railway:has(:checked) { background: var(--gold); }
@@ -62,6 +66,7 @@ button.folder { background: none; color: var(--cream); }
 #drive header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 8px 10px 8px 16px; background: rgb(23 72 58 / .92); color: var(--cream); }
 #drive nav { margin-left: auto; display: flex; gap: 6px; }
 #drive nav button { color: var(--ink); padding: 0 12px; }
+#extras { display: contents; } #more { display: none; }
 #along { display: flex; align-items: center; gap: 6px; }
 #along[hidden] { display: none; }
 #along output { min-width: 5.2em; text-align: center; font-variant-numeric: tabular-nums; }
@@ -84,6 +89,7 @@ button.folder { background: none; color: var(--cream); }
 /* The red end of the track is the emergency position, beyond full service. */
 .brake input::-webkit-slider-runnable-track { background: linear-gradient(var(--red) 12%, #b9b29d 12%); }
 .brake input::-moz-range-track { background: linear-gradient(var(--red) 12%, #b9b29d 12%); }
+.readings { display: contents; }
 .panel { background: rgb(243 237 220 / .95); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; align-items: center; justify-self: center; width: 100%; }
 #speedBox { display: grid; justify-items: center; line-height: 1.1; min-width: 88px; }
 #speedBox b { font-size: 52px; line-height: .95; font-variant-numeric: tabular-nums; }
@@ -150,20 +156,61 @@ kbd { font: inherit; font-weight: 700; border: 1px solid #9c947c; border-radius:
 @media (min-width: 1000px) {
   #welcome { overflow: hidden; }
   .poster { position: absolute; inset: 0; height: 100%; object-position: 0 60%; }
-  #welcome section { position: absolute; inset: 0 0 0 auto; width: clamp(500px, 34vw, 640px); overflow: auto; padding: 32px 30px; background: rgb(23 72 58 / .93); }
+  #welcome section { position: absolute; inset: 0 0 0 auto; width: clamp(500px, 34vw, 640px); overflow: auto; padding: 32px 30px 0; background: rgb(23 72 58 / .93); }
   #railways { grid-template-columns: 1fr 1fr; } .railway { padding: 12px 14px; }
   .railway strong { font-size: 19px; } .railway span { font-size: 15px; }
 }
 
-@media (max-width: 640px) {
-  .when { grid-template-columns: 1fr; } #stats { top: 100px; } #stats > div { max-height: 38vh; } .more button { min-height: 40px; font-size: 14px; }
-  #clock { display: none; }
-  #drive header { padding: 6px 8px; } #drive nav { margin-left: 0; width: 100%; } #drive nav button { flex: 1 0 auto; padding: 0 7px; font-size: 14px; } #along { gap: 2px; } #along output { min-width: 3.6em; font-size: 14px; }
-  #drive footer { grid-template-columns: 62px minmax(0, 1fr) 62px; gap: 6px; padding: 6px; }
-  .panel { grid-template-columns: 1fr; padding: 8px; gap: 6px; }
-  #speedBox { grid-template-columns: auto auto auto; align-items: baseline; justify-content: center; gap: 6px; } #speedBox b { font-size: 38px; }
-  dl { font-size: 14px; } #horn { min-height: 40px; } dl div { grid-template-columns: 46px minmax(0, 1fr); }
-  .row { flex-direction: column; gap: 6px; } .more { flex-direction: row; } #cutoffBox { flex-basis: 100%; min-height: 36px; } .more button { padding: 0 6px; } #reverser button { font-size: 13px; }
+/*
+ * A phone, held either way. The picture comes first: the readings are a strip below the buttons, the levers stand at the edges where the thumbs are, and between
+ * them is only what is needed all the time. "More" shows the rest.
+ *
+ *   buttons   buttons   buttons
+ *   readings  readings  readings
+ *   power     (picture) brake
+ *   power     keys      brake
+ */
+@media (max-width: 640px), (max-height: 480px) {
+  .poster { height: 34vh; }
+  .when { grid-template-columns: 1fr; }
+  #drive { display: grid; grid-template: "top top top" auto "readings readings readings" auto "power air brake" 1fr "power keys brake" auto / 64px minmax(0, 1fr) 64px; gap: 6px 8px; padding: 0 max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  #drive footer, .panel { display: contents; }
+
+  #drive header { grid-area: top; margin: 0 calc(-1 * max(6px, env(safe-area-inset-right))) 0 calc(-1 * max(6px, env(safe-area-inset-left))); padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left)); }
+  #railwayName, #clock { display: none; }
+  #drive nav { width: 100%; margin: 0; flex-wrap: wrap; } #drive nav button { flex: 1 0 auto; min-width: 40px; padding: 0 6px; font-size: 14px; }
+  #along { flex: 1 0 auto; gap: 2px; } #along button { min-width: 40px; } #along output { flex: 1; min-width: 3.4em; font-size: 13px; white-space: nowrap; }
+  #more { display: block; order: 1; } #extras { display: none; order: 2; flex: 1 0 100%; gap: 6px; } .all #extras { display: flex; }
+  #more[aria-expanded=true] { background: var(--gold); }
+
+  .readings { grid-area: readings; justify-self: center; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; max-width: 100%; padding: 4px 12px; border-radius: 10px; background: rgb(243 237 220 / .88); }
+  #speedBox { display: grid; grid-template-columns: auto auto; column-gap: 5px; min-width: 0; justify-items: start; align-items: baseline; } #speedBox b { font-size: 34px; grid-row: 1 / 3; min-width: 2ch; text-align: right; } #speedUnit, #limit { font-size: 12px; line-height: 1.2; }
+  .readings dl { grid-template-columns: minmax(0, auto) auto; gap: 1px 14px; font-size: 13px; } .readings dl div { display: block; } .readings dd { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .readings dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #lamp { display: inline-block; width: 11px; height: 11px; margin-right: 5px; }
+
+  .lever { align-self: end; height: min(236px, 100%); background: rgb(243 237 220 / .8); } .lever span { font-size: 14px; } .lever output { font-size: 12px; }
+  .power { grid-area: power; } .brake { grid-area: brake; }
+  .keys { grid-area: keys; gap: 6px; align-self: end; justify-self: center; width: min(100%, 420px); } #reverser { background: rgb(243 237 220 / .88); } #reverser button { font-size: 14px; }
+  .more button { display: none; background: var(--cream); padding: 0 8px; font-size: 14px; } .all .more button:not([hidden]) { display: block; }
+  #cutoffBox { padding: 0 10px; border-radius: 6px; background: rgb(243 237 220 / .88); font-size: 14px; }
+
+  #stats { top: 0; right: 0; position: relative; grid-area: air; grid-column: 1 / -1; justify-self: end; align-self: start; } #stats:not([open]) { display: none; } .all #stats { display: block; } #stats[open] { width: 100%; }
+  #stats > div { max-height: 34vh; min-height: 0; }
+  #toast { grid-area: air; align-self: end; justify-self: center; max-width: 100%; padding: 8px 12px; font-size: 14px; }
 }
-@media (max-height: 480px) { .lever { height: 176px; } #drive header { padding-block: 4px; } }
+/* Upright there is room for the horn below the direction. */
+@media (max-width: 640px) { .keys .row:first-child { flex-direction: column; gap: 6px; } }
+/* On its side a phone is low: one line for everything, and the first screen stands beside its picture. */
+@media (max-height: 480px) and (min-width: 600px) {
+  #welcome { overflow: hidden; }
+  .poster { position: absolute; inset: 0; height: 100%; object-position: 0 60%; }
+  #welcome section { position: absolute; inset: 0 0 0 auto; width: 54%; overflow: auto; padding: 14px max(20px, env(safe-area-inset-right)) 0 20px; background: rgb(23 72 58 / .95); }
+  h1 { font-size: 34px; } #welcome .tagline { font-size: 18px; }
+}
+@media (max-height: 480px) {
+  #drive { row-gap: 4px; } #drive nav button { min-height: 40px; } .all #drive nav, #drive nav { flex-wrap: nowrap; } #extras { flex: 0 0 auto; order: 0; } .readings dl { grid-template-columns: repeat(4, auto); }
+  .readings { padding: 2px 12px; } #speedBox { grid-template-columns: repeat(3, auto); } #speedBox b { font-size: 26px; grid-row: auto; }
+  .keys { display: flex; flex-wrap: wrap; justify-content: center; align-items: end; width: 100%; } .keys .row { flex: 1 1 250px; max-width: 420px; } .more:not(:has(#cutoffBox:not([hidden]))) { display: none; } .all .more { display: flex; }
+  .lever { height: 100%; max-height: 220px; } #stats { grid-column: 2; } #stats > div { max-height: 42vh; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

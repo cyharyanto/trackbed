@@ -15,7 +15,7 @@ import { Line } from './line.js';
 import { sizes } from './track/sizes.js';
 import { Mist } from './mist.js';
 import { loadPlants } from './plants.js';
-import { LEVELS, farOf } from './quality.js';
+import { LEVELS, farOf, qualityOf, ratioOf } from './quality.js';
 import { seedOf } from './random.js';
 import { placeScenery } from './scenery.js';
 import { Sky } from './sky.js';
@@ -46,7 +46,8 @@ export class World {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 14000);
     this.level = level;
-    this.quality = LEVELS[level];
+    this.quality = qualityOf(level, this.renderer.capabilities);
+    this.sharpness = 1;
     this.watching = new Watching(() => this.watched?.());
     this.cameras = new Cameras(this.camera, this.watching);
     this.ears = new Hearing(this.camera);
@@ -234,7 +235,7 @@ export class World {
   /** Changes the level during a drive. The picture stops for a moment, because the land is made anew before it is shown. */
   setLevel(level) {
     this.level = level;
-    this.quality = LEVELS[level];
+    this.quality = qualityOf(level, this.renderer.capabilities);
     this.land.setQuality(this.quality);
     this.line.setQuality(this.quality);
     this.setReaches();
@@ -250,9 +251,16 @@ export class World {
     }
   }
 
+  /** Draws fewer points, or all of them again. share: of the full number along one side. */
+  sharpen(share) {
+    this.sharpness = share;
+    this.resize();
+  }
+
   resize() {
     const { innerWidth: w, innerHeight: h } = window;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.quality.pixels));
+    const full = ratioOf(this.quality, { width: w, height: h, dense: devicePixelRatio });
+    this.renderer.setPixelRatio(full * this.sharpness);
     this.renderer.setSize(w, h, false);
     this.composer?.setPixelRatio(this.renderer.getPixelRatio());
     this.composer?.setSize(w, h);

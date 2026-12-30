@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Trackbed</title>
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Build and run any railway. Simulation by Open Rails.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317483a'/%3E%3Cpath d='M9 4h3l-2 24H6zM20 4h3l3 24h-4z' fill='%23f3eddc'/%3E%3Cpath d='M6 9h20M5 16h22M4 23h24' stroke='%23e2ad3a' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -51,7 +51,7 @@
       </div>
       <div id="chosen" role="status"></div>
       <fieldset class="choice" id="levels"><legend>Picture</legend></fieldset>
-      <button class="go">Drive</button>
+      <div class="start"><button class="go">Drive</button></div>
     </form>
     <p class="extras"><button id="openSaved" type="button">Saved drives</button> <button type="button" data-opens="options">Options</button> <button type="button" data-opens="keys">Keys</button> <button id="keepAll" type="button" hidden></button></p>
     <p id="keepNote" class="fine" role="status" hidden></p>
@@ -62,7 +62,7 @@
 <div id="loading" hidden><p id="loadingText" role="status">Fetching the engine</p><div class="track"><div id="bar"></div></div><button id="again" hidden>Back</button></div>
 
 <div id="drive" hidden>
-  <header><strong id="railwayName"></strong><span id="clock"></span><nav><button id="camera">Outside</button><span id="along" role="group" aria-label="Vehicle to look at"><button id="towardsFront" aria-label="Next vehicle towards the front">‹</button><output id="watched"></output><button id="towardsBack" aria-label="Next vehicle towards the back">›</button></span><button id="pause">Pause</button><button id="save">Save</button><button data-opens="keys" aria-label="Keys and options">?</button><button id="leave">Leave</button></nav></header>
+  <header><strong id="railwayName"></strong><span id="clock"></span><nav><button id="camera">Outside</button><span id="along" role="group" aria-label="Vehicle to look at"><button id="towardsFront" aria-label="Next vehicle towards the front">‹</button><output id="watched"></output><button id="towardsBack" aria-label="Next vehicle towards the back">›</button></span><button id="pause">Pause</button><span id="extras"><button id="save">Save</button><button data-opens="keys" aria-label="Keys and options">?</button><button id="fullScreen" hidden>Full screen</button><button id="leave">Leave</button></span><button id="more" aria-expanded="false">More</button></nav></header>
   <details id="stats"><summary>Train stats</summary>
     <div>
       <section id="faults" hidden><h3>Not used in this drive</h3><p>These parts are missing, damaged or not understood. The drive goes on without them.</p><ul></ul></section>
@@ -82,8 +82,8 @@
   <footer>
     <label class="lever power"><span>Power</span><input id="throttle" type="range" min="0" max="100" value="0"><output id="throttleText">Idle</output></label>
     <div class="panel">
-      <div id="speedBox"><b id="speed">0</b><span id="speedUnit">km/h</span><span id="limit"></span></div>
-      <dl><div><dt>Signal</dt><dd><i id="lamp"></i><span id="signal"></span></dd></div><div><dt>Next</dt><dd id="station"></dd></div><div><dt>Slope</dt><dd id="grade"></dd></div><div><dt>Air</dt><dd id="pressure" title="Brake pipe / brake cylinder"></dd></div></dl>
+      <div class="readings"><div id="speedBox"><b id="speed">0</b><span id="speedUnit">km/h</span><span id="limit"></span></div>
+      <dl><div><dt>Signal</dt><dd><i id="lamp"></i><span id="signal"></span></dd></div><div><dt>Next</dt><dd id="station"></dd></div><div><dt>Slope</dt><dd id="grade"></dd></div><div><dt>Air</dt><dd id="pressure" title="Brake pipe / brake cylinder"></dd></div></dl></div>
       <div class="keys"><div class="row"><div id="reverser" role="group" aria-label="Direction"><button value="1" aria-pressed="true">Forward</button><button value="0" aria-pressed="false">Neutral</button><button value="-1" aria-pressed="false">Reverse</button></div><button id="horn">Horn</button></div>
       <div class="row more"><button id="switchAhead">Switch ahead</button><button id="askSignal">Ask to pass signal</button><button id="cocks" aria-pressed="false" hidden>Cylinder cocks</button><label id="cutoffBox" hidden>Cutoff <input id="cutoff" type="range" min="5" max="85" value="75"><output id="cutoffText">75%</output></label></div></div>
     </div>
