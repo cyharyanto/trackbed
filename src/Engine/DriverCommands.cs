@@ -72,7 +72,8 @@ namespace Trackbed.Engine
                 case "alerter":
                     locomotive.AlerterReset();
                     return true;
-                default: return false;
+                default:
+                    return false;
             }
         }
 

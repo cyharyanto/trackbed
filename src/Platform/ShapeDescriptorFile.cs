@@ -20,10 +20,18 @@ namespace Orts.Formats.Msts
         public ShapeDescriptorFile(string filename)
         {
             var key = filename.ToLowerInvariant();
-            if (Cache.TryGetValue(key, out shape) || !File.Exists(filename)) return;
+            if (Cache.TryGetValue(key, out shape) || !File.Exists(filename))
+            {
+                return;
+            }
+
             using var words = new STFReader(filename, false);
             words.ParseFile(new[] { new STFReader.TokenProcessor("shape", () => shape = new SDShape(words)) });
-            if (shape == null) throw new STFException(words, "Missing shape statement");
+            if (shape == null)
+            {
+                throw new STFException(words, "Missing shape statement");
+            }
+
             Cache.Add(key, shape);
         }
 
@@ -77,7 +85,11 @@ namespace Orts.Formats.Msts
             public ESD_Bounding_Box(STFReader words)
             {
                 words.MustMatch("(");
-                if (words.ReadString() == ")") return;
+                if (words.ReadString() == ")")
+                {
+                    return;
+                }
+
                 words.StepBackOneItem();
                 TWorldPosition Corner()
                 {

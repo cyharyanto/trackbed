@@ -33,7 +33,10 @@ namespace Trackbed.Platform
             for (var cut = name.LastIndexOf('\\'); cut > 0; cut = name.LastIndexOf('\\'))
             {
                 name = name[..cut];
-                if (!Folders.TryAdd(Normalise(name), name)) break;
+                if (!Folders.TryAdd(Normalise(name), name))
+                {
+                    break;
+                }
             }
         }
 
@@ -42,9 +45,19 @@ namespace Trackbed.Platform
             var parts = new List<string>();
             foreach (var part in path.Replace('/', '\\').Split('\\'))
             {
-                if (part.Length == 0 || part == ".") continue;
-                if (part == ".." && parts.Count > 0) parts.RemoveAt(parts.Count - 1);
-                else parts.Add(part);
+                if (part.Length == 0 || part == ".")
+                {
+                    continue;
+                }
+
+                if (part == ".." && parts.Count > 0)
+                {
+                    parts.RemoveAt(parts.Count - 1);
+                }
+                else
+                {
+                    parts.Add(part);
+                }
             }
             return string.Join('\\', parts).ToLowerInvariant();
         }
@@ -130,9 +143,19 @@ namespace Trackbed.Platform
             var result = "";
             foreach (var part in parts)
             {
-                if (string.IsNullOrEmpty(part)) continue;
-                if (result.Length == 0 || IsPathRooted(part)) result = part;
-                else result += (result[^1] is '\\' or '/' ? "" : "\\") + part;
+                if (string.IsNullOrEmpty(part))
+                {
+                    continue;
+                }
+
+                if (result.Length == 0 || IsPathRooted(part))
+                {
+                    result = part;
+                }
+                else
+                {
+                    result += (result[^1] is '\\' or '/' ? "" : "\\") + part;
+                }
             }
             return result;
         }
@@ -142,7 +165,11 @@ namespace Trackbed.Platform
 
         public static string GetDirectoryName(string path)
         {
-            if (string.IsNullOrEmpty(path)) return null;
+            if (string.IsNullOrEmpty(path))
+            {
+                return null;
+            }
+
             var cut = LastSeparator(path);
             return cut < 0 ? "" : cut == 0 ? null : path[..cut].TrimEnd('\\', '/');
         }
@@ -151,7 +178,11 @@ namespace Trackbed.Platform
 
         public static string GetExtension(string path)
         {
-            if (path == null) return null;
+            if (path == null)
+            {
+                return null;
+            }
+
             var name = GetFileName(path);
             var dot = name.LastIndexOf('.');
             return dot < 0 || dot == name.Length - 1 ? "" : name[dot..];
@@ -159,7 +190,11 @@ namespace Trackbed.Platform
 
         public static string GetFileNameWithoutExtension(string path)
         {
-            if (path == null) return null;
+            if (path == null)
+            {
+                return null;
+            }
+
             var name = GetFileName(path);
             var dot = name.LastIndexOf('.');
             return dot < 0 ? name : name[..dot];
@@ -167,7 +202,11 @@ namespace Trackbed.Platform
 
         public static string ChangeExtension(string path, string extension)
         {
-            if (path == null) return null;
+            if (path == null)
+            {
+                return null;
+            }
+
             var dot = path.LastIndexOf('.');
             var stem = dot > LastSeparator(path) ? path[..dot] : path;
             return extension == null ? stem : stem + (extension.StartsWith('.') ? extension : "." + extension);

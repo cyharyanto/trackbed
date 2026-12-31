@@ -17,7 +17,11 @@ namespace Trackbed.Engine
         public static string Read(string path)
         {
             var group = new SoundManagmentFile(path).Tr_SMS?.ScalabiltyGroups.FirstOrDefault(group => group.DetailLevel <= MostDetail);
-            if (group?.Streams == null || group.Activation == null) return "null";
+            if (group?.Streams == null || group.Activation == null)
+            {
+                return "null";
+            }
+
             return JsonText.Of(writer => Write(writer, group));
         }
 
@@ -43,7 +47,11 @@ namespace Trackbed.Engine
             Condition(writer, "start", group.Activation);
             Condition(writer, "stop", group.Deactivation);
             writer.WriteStartArray("streams");
-            foreach (var stream in group.Streams) Write(writer, stream);
+            foreach (var stream in group.Streams)
+            {
+                Write(writer, stream);
+            }
+
             writer.WriteEndArray();
             writer.WriteEndObject();
         }
@@ -51,7 +59,11 @@ namespace Trackbed.Engine
         // Where the listener must be.
         static void Condition(Utf8JsonWriter writer, string name, Activation condition)
         {
-            if (condition == null) return;
+            if (condition == null)
+            {
+                return;
+            }
+
             writer.WriteStartObject(name);
             writer.WriteBoolean("outside", condition.ExternalCam);
             writer.WriteBoolean("cab", condition.CabCam);
@@ -65,7 +77,11 @@ namespace Trackbed.Engine
             writer.WriteStartObject();
             Number(writer, "volume", stream.Volume);
             writer.WriteStartArray("loudness");
-            foreach (var curve in stream.VolumeCurves) Curve(writer, curve);
+            foreach (var curve in stream.VolumeCurves)
+            {
+                Curve(writer, curve);
+            }
+
             writer.WriteEndArray();
             if (stream.FrequencyCurve != null)
             {
@@ -73,7 +89,11 @@ namespace Trackbed.Engine
                 Curve(writer, stream.FrequencyCurve);
             }
             writer.WriteStartArray("triggers");
-            foreach (var trigger in stream.Triggers ?? Enumerable.Empty<Trigger>()) Write(writer, trigger);
+            foreach (var trigger in stream.Triggers ?? Enumerable.Empty<Trigger>())
+            {
+                Write(writer, trigger);
+            }
+
             writer.WriteEndArray();
             writer.WriteEndObject();
         }
@@ -149,11 +169,22 @@ namespace Trackbed.Engine
             {
                 writer.WriteBoolean("random", play.SelectionMethod == SoundCommand.SelectionMethods.RandomSelection);
                 writer.WriteStartArray("files");
-                foreach (var file in play.Files ?? Array.Empty<string>()) writer.WriteStringValue(file);
+                foreach (var file in play.Files ?? Array.Empty<string>())
+                {
+                    writer.WriteStringValue(file);
+                }
+
                 writer.WriteEndArray();
             }
-            if (command is SetStreamVolume volume) Number(writer, "to", volume.Volume);
-            if (command is DisableTrigger other) writer.WriteNumber("trigger", other.TriggerID - 1);
+            if (command is SetStreamVolume volume)
+            {
+                Number(writer, "to", volume.Volume);
+            }
+
+            if (command is DisableTrigger other)
+            {
+                writer.WriteNumber("trigger", other.TriggerID - 1);
+            }
         }
 
         /// <summary>The name of what steers a sound, such as Speed or EngineRPM0. Session.SoundFields lists those that a drive reports.</summary>

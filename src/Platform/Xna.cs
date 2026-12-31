@@ -23,7 +23,11 @@ namespace Microsoft.Xna.Framework
         /// <summary>The same direction as an angle above -Pi, and at most Pi.</summary>
         public static float WrapAngle(float angle)
         {
-            if (angle > -Pi && angle <= Pi) return angle;
+            if (angle > -Pi && angle <= Pi)
+            {
+                return angle;
+            }
+
             var turned = angle % TwoPi;
             return turned <= -Pi ? turned + TwoPi : turned > Pi ? turned - TwoPi : turned;
         }
@@ -188,20 +192,24 @@ namespace Microsoft.Xna.Framework
             float sum = m.M11 + m.M22 + m.M33, root, part;
             if (sum > 0)
             {
-                root = MathF.Sqrt(sum + 1); part = 0.5f / root;
+                root = MathF.Sqrt(sum + 1);
+                part = 0.5f / root;
                 return new Quaternion((m.M23 - m.M32) * part, (m.M31 - m.M13) * part, (m.M12 - m.M21) * part, root * 0.5f);
             }
             if (m.M11 >= m.M22 && m.M11 >= m.M33)
             {
-                root = MathF.Sqrt(1 + m.M11 - m.M22 - m.M33); part = 0.5f / root;
+                root = MathF.Sqrt(1 + m.M11 - m.M22 - m.M33);
+                part = 0.5f / root;
                 return new Quaternion(root * 0.5f, (m.M12 + m.M21) * part, (m.M13 + m.M31) * part, (m.M23 - m.M32) * part);
             }
             if (m.M22 > m.M33)
             {
-                root = MathF.Sqrt(1 + m.M22 - m.M11 - m.M33); part = 0.5f / root;
+                root = MathF.Sqrt(1 + m.M22 - m.M11 - m.M33);
+                part = 0.5f / root;
                 return new Quaternion((m.M12 + m.M21) * part, root * 0.5f, (m.M23 + m.M32) * part, (m.M31 - m.M13) * part);
             }
-            root = MathF.Sqrt(1 + m.M33 - m.M11 - m.M22); part = 0.5f / root;
+            root = MathF.Sqrt(1 + m.M33 - m.M11 - m.M22);
+            part = 0.5f / root;
             return new Quaternion((m.M13 + m.M31) * part, (m.M23 + m.M32) * part, root * 0.5f, (m.M12 - m.M21) * part);
         }
 
@@ -221,8 +229,22 @@ namespace Microsoft.Xna.Framework
         public Matrix(float m11, float m12, float m13, float m14, float m21, float m22, float m23, float m24,
             float m31, float m32, float m33, float m34, float m41, float m42, float m43, float m44)
         {
-            M11 = m11; M12 = m12; M13 = m13; M14 = m14; M21 = m21; M22 = m22; M23 = m23; M24 = m24;
-            M31 = m31; M32 = m32; M33 = m33; M34 = m34; M41 = m41; M42 = m42; M43 = m43; M44 = m44;
+            M11 = m11;
+            M12 = m12;
+            M13 = m13;
+            M14 = m14;
+            M21 = m21;
+            M22 = m22;
+            M23 = m23;
+            M24 = m24;
+            M31 = m31;
+            M32 = m32;
+            M33 = m33;
+            M34 = m34;
+            M41 = m41;
+            M42 = m42;
+            M43 = m43;
+            M44 = m44;
         }
 
         public static Matrix Identity => new Matrix(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);

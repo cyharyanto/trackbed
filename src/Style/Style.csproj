@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Never built. It lists all C# of our own, and nothing of Open Rails, for scripts/check-csharp.mjs to look at. -->
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../**/*.cs" Exclude="../**/obj/**;../**/bin/**" />
+  </ItemGroup>
+</Project>

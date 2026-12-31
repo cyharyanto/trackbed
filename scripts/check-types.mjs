@@ -133,7 +133,7 @@ const NAMES_IN_CSHARP = [
   {
     type: 'Commands',
     file: 'src/Engine/DriverCommands.cs',
-    list: /public bool Command\(([\s\S]*?)default: return false/,
+    list: /public bool Command\(([\s\S]*?)default:\s*return false/,
     each: /case "(\w+)"/g,
   },
   {

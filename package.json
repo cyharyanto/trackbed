@@ -19,13 +19,14 @@
   },
   "scripts": {
     "check": "npm run check:code && npm run check:skills && npm run check:engine",
-    "check:code": "npm run lint && npm run check:title && npm run check:types && node scripts/check-separation.mjs",
+    "check:code": "npm run lint && npm run check:csharp && npm run check:title && npm run check:types && node scripts/check-separation.mjs",
+    "check:csharp": "node scripts/check-csharp.mjs --prove",
     "check:types": "node scripts/check-types.mjs && node tests/types.mjs",
     "check:skills": "node scripts/check-skills.mjs",
     "check:engine": "node scripts/setup.mjs && node tests/divergence.mjs && node scripts/check-divergence.mjs",
     "check:title": "node scripts/check-title.mjs --prove",
     "lint": "eslint . && prettier --check .",
-    "format": "eslint --fix . && prettier --write ."
+    "format": "eslint --fix . && prettier --write . && node scripts/check-csharp.mjs --fix"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
