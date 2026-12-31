@@ -1,6 +1,6 @@
 {
   "name": "trackbed",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Build and run any railway in a web browser, with the simulation of Open Rails.",
   "private": true,
   "license": "AGPL-3.0-or-later AND GPL-3.0-or-later",
@@ -19,10 +19,11 @@
   },
   "scripts": {
     "check": "npm run check:code && npm run check:skills && npm run check:engine",
-    "check:code": "npm run lint && npm run check:types && node scripts/check-separation.mjs",
+    "check:code": "npm run lint && npm run check:title && npm run check:types && node scripts/check-separation.mjs",
     "check:types": "node scripts/check-types.mjs && node tests/types.mjs",
     "check:skills": "node scripts/check-skills.mjs",
     "check:engine": "node scripts/setup.mjs && node tests/divergence.mjs && node scripts/check-divergence.mjs",
+    "check:title": "node scripts/check-title.mjs --prove",
     "lint": "eslint . && prettier --check .",
     "format": "eslint --fix . && prettier --write ."
   },

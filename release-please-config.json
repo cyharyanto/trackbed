@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "d35aaeee484dd5750ad7fe1b642721cebfc80c6939574990dbc6756ee4e8e824",
+  "include-component-in-tag": false,
+  "initial-version": "0.1.0",
+  "bump-minor-pre-major": true,
+  "changelog-sections": [
+    { "type": "feat", "section": "New" },
+    { "type": "fix", "section": "Repaired" },
+    { "type": "perf", "section": "Smoother" },
+    { "type": "docs", "section": "To learn from" },
+    { "type": "refactor", "section": "Inside", "hidden": true },
+    { "type": "test", "section": "Inside", "hidden": true },
+    { "type": "build", "section": "Inside", "hidden": true },
+    { "type": "ci", "section": "Inside", "hidden": true },
+    { "type": "chore", "section": "Inside", "hidden": true }
+  ],
+  "packages": { ".": { "release-type": "node" } }
+}
