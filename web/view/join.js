@@ -2,9 +2,14 @@
 //
 // Joins simple shapes into one, because each mesh is a separate order to the graphics card.
 
+// @ts-check
+
 import * as THREE from 'three';
 
-/** Joins simple shapes that share the same attributes into one. */
+/**
+ * Joins simple shapes that share the same attributes into one.
+ * @param {THREE.BufferGeometry[]} shapes
+ */
 export function join(shapes) {
   const parts = shapes.map(shape => (shape.index ? shape.toNonIndexed() : shape));
   const result = new THREE.BufferGeometry();

@@ -2,10 +2,17 @@
 //
 // How far, how high and how fast things are for the cameras, on an ordinary railway and on a miniature one. Lengths are in metres.
 
+// @ts-check
+
+/** @import { Point, VehicleReport } from '../../../types/engine.ts' */
+/** @typedef {typeof FULL} Measures */
+/** @typedef {Pick<VehicleReport, 'length' | 'width' | 'height'>} VehicleSize */
+
 const FULL = {
   pace: 1, // how fast the train seems, for the swaying of a seat
   bob: 0.007,
   rider: {
+    /** @type {(vehicle: VehicleSize) => Point} */
     seat: ({ width, height }) => [-width * 0.5 - 0.42, height * 0.66, 0], // leaning out of a window
     aside: 0.2, // radians
     down: 0.07,
@@ -25,6 +32,7 @@ const FULL = {
   },
 };
 
+/** @type {Measures} */
 const MINIATURE = {
   pace: 2.6,
   bob: 0.004,
@@ -48,4 +56,5 @@ const MINIATURE = {
   },
 };
 
+/** @param {boolean} small */
 export const measures = small => (small ? MINIATURE : FULL);
