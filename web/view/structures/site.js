@@ -6,6 +6,25 @@ import * as THREE from 'three';
 import { join } from '../join.js';
 import { peopleMaterial } from '../people.js';
 
+/** A material in another colour. Things that are drawn together share the material, and carry the colour in their points: see pour(). */
+export function painted(material, colour) {
+  const copy = material.clone();
+  copy.color?.set(colour);
+  copy.userData = { ...copy.userData, paintOf: material };
+  return copy;
+}
+
+/** Writes one colour into every point of a shape. */
+function tinted(shape, { r, g, b }) {
+  const { count } = shape.attributes.position;
+  const data = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    data.set([r, g, b], i * 3);
+  }
+  shape.setAttribute('color', new THREE.BufferAttribute(data, 3));
+  return shape;
+}
+
 /** A copy of a thing that is drawn together with others, for the validator, which looks at each on its own. */
 function apart(group, pieces) {
   const copy = group.clone();
@@ -33,13 +52,26 @@ export class Site {
       emissive: '#ffb860',
       emissiveIntensity: night ? 1.4 : 0,
     });
+    this.undercoats = new Map(); // by the material that is painted
     this.lamps = [];
     this.stands = []; // stands: the floor of each building, for the validator
     this.watchers = []; // everybody beside the track, for the validator
     this.making = '';
   }
 
-  /** The same workshop for things that are drawn together: call pour() when all are made. It joins them by material. */
+  /** The material that all paints on another one share. The colour comes from the points of a shape. */
+  undercoat(material) {
+    const { undercoats } = this;
+    if (!undercoats.has(material)) {
+      const under = material.clone();
+      under.vertexColors = true;
+      under.color?.set('#ffffff');
+      undercoats.set(material, under);
+    }
+    return undercoats.get(material);
+  }
+
+  /** The same workshop for things that are drawn together: call pour() when all are made. It joins them by material, whatever their colour. */
   together() {
     const shared = Object.create(this);
     shared.pool = new Map();
@@ -47,7 +79,15 @@ export class Site {
   }
 
   pour(name) {
+    const bases = new Set([...this.pool.keys()].map(({ userData }) => userData?.paintOf));
+    const joined = new Map();
     for (const [material, shapes] of this.pool) {
+      const base = material.userData?.paintOf ?? (bases.has(material) ? material : null);
+      const look = base?.color ? this.undercoat(base) : material;
+      const all = joined.get(look) ?? joined.set(look, []).get(look);
+      all.push(...(look === material ? shapes : shapes.map(s => tinted(s, material.color))));
+    }
+    for (const [material, shapes] of joined) {
       const mesh = new THREE.Mesh(join(shapes), material);
       mesh.name = name;
       mesh.castShadow = mesh.receiveShadow = true;

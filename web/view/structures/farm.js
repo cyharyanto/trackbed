@@ -16,6 +16,7 @@ import { ute } from './ute.js';
 import { town } from './town.js';
 import { ruts, telegraph } from './verge.js';
 import { windmill } from './windmill.js';
+import { painted } from './site.js';
 
 const COTTAGE = { wide: 8.4, deep: 6, high: 2.7, veranda: 1.9 };
 const FLOOR = 0.5; // metres: the house stands on stumps
@@ -403,12 +404,6 @@ function levelShed(land, place, random) {
   place.floor = land.natural(place.x, place.z);
   level(land, 'the shed', place, place.size.wide / 2 + 2, place.size.deep / 2 + 2);
 }
-
-const painted = (material, colour) => {
-  const copy = material.clone();
-  copy.color?.set(colour);
-  return copy;
-};
 
 /** Paints of one farm, drawn from those that the landscape file offers. */
 function paintsOf(site, { walls, roofs, renders, trims, rust }, random, empty = false) {

@@ -3,6 +3,7 @@
 // Draws the plants around the eye in full detail. Beyond them the squares show their far shapes.
 
 import * as THREE from 'three';
+import { keepStill } from '../still-scene.js';
 import { farOf } from '../quality.js';
 import { barkOf } from './plant-mesh.js';
 
@@ -63,7 +64,7 @@ export class NearPlants {
         mesh.receiveShadow = true;
         mesh.setColorAt(0, new THREE.Color(1, 1, 1));
         this.pools.set(shape, mesh);
-        this.land.scene.add(mesh);
+        this.land.scene.add(keepStill(mesh));
       }
       mesh.count = places.length;
       places.forEach(({ matrix, tint }, i) => {
