@@ -9,7 +9,7 @@
   "village": {
     "about": "Houses of villages in South Sumatra. The map of a real place says where they stand and how large they are. tiled: which part of them has a roof of clay tiles, and not of iron. The paints and that part are assumed, from the look of photographs.",
     "tiled": 0.72,
-    "walls": ["#e9e1cd", "#d8e0d2", "#cfdde2", "#ead9b0", "#e3c9b4", "#b9d0b4", "#f0ece2", "#d9b98c"],
+    "walls": ["#e9e1cd", "#d8e0d2", "#d9dcd6", "#ead9b0", "#e3c9b4", "#b9d0b4", "#f0ece2", "#d9b98c"],
     "trims": ["#f2efe6", "#e4dfd0", "#7a5a3c", "#4f7a68"],
     "doors": ["#6b4327", "#3f6b5a", "#7b2f25", "#8a6a3c"],
     "shutters": ["#5f7f94", "#7d8b8c", "#4d7a5c", "#a9834a", "#8c3b30"],
@@ -20,8 +20,8 @@
     "mosques": { "walls": ["#f3f1e8", "#e6efe4", "#f1e8cf"], "domes": ["#3f8a63", "#c9cdd0", "#4a7fa8", "#c9a24a"] }
   },
   "rice": {
-    "about": "Rice stands where the map of a real place has fields. size: metres of one plot. stages: how often each is met. looks: the ground, as dry, bare and light, whether it is under water, and the plants. besideLine: fields beyond those of the map, so that a driver meets them as elsewhere on this line: which part of the land, metres from the track, and from the next house. Sizes and mix are assumed, from the look of photographs.",
-    "size": [34, 21], "heading": 24, "within": 420,
+    "about": "Rice stands where the map of a real place has fields. size: metres of one plot. together: how many plots across and along are planted at about the same time. stages: how often each is met. looks: the ground, as dry, bare and light, whether it is under water, and the plants. besideLine: fields beyond those of the map, so that a driver meets them as elsewhere on this line: which part of the land, metres from the track, and from the next house. Sizes and mix are assumed, from the look of photographs.",
+    "size": [31, 16], "heading": 24, "within": 420, "together": [4, 5],
     "besideLine": { "share": 0.36, "within": 190, "houses": [45, 1100] },
     "stages": { "flooded": 3, "young": 4, "green": 6, "ripe": 2, "stubble": 2 },
     "looks": {
@@ -48,6 +48,7 @@
     "forest giant": { "form": "limbs", "seed": 11, "height": 23, "limbs": 8, "reach": 5.2, "spray": 2.7, "sprays": 13, "leaves": "leaves", "trunk": 0.42, "droop": true },
     "broad tree": { "form": "limbs", "seed": 12, "height": 12, "limbs": 9, "reach": 4.6, "spray": 2.4, "sprays": 13, "leaves": "leaves", "trunk": 0.36, "droop": true },
     "slim tree": { "form": "limbs", "seed": 13, "height": 16, "limbs": 6, "reach": 3, "spray": 2, "sprays": 13, "leaves": "leaves", "trunk": 0.22, "droop": true },
+    "bush": { "form": "limbs", "seed": 41, "height": 3.1, "limbs": 6, "reach": 1.5, "spray": 1.9, "sprays": 7, "leaves": "leaves", "trunk": 0.06, "droop": true },
     "young tree": { "form": "limbs", "seed": 31, "height": 4.6, "limbs": 5, "reach": 1.9, "spray": 1.7, "sprays": 7, "leaves": "leaves", "trunk": 0.1, "droop": true },
     "oil palm": { "form": "palm", "seed": 14, "height": 6.5, "fronds": 34, "long": 5.4, "wide": 1.9, "trunk": 0.36, "lean": 0.2, "rise": 1.25, "droop": 1.9, "leaves": "palm" },
     "coconut palm": { "form": "palm", "seed": 15, "height": 15, "fronds": 22, "long": 4.6, "wide": 1.6, "trunk": 0.17, "lean": 2.2, "rise": 1.1, "droop": 2, "leaves": "palm" },
@@ -67,8 +68,15 @@
       "tint": { "hue": 0.24, "saturation": 0.12, "light": [0.72, 0.92] }
     },
     {
+      "rule": "homes", "count": 620, "margin": 8.5, "on": "ts", "within": 26, "lean": 0.14,
+      "mix": { "bush": 0.68, "young tree": 0.14, "banana": 0.18 },
+      "size": [0.7, 1.4],
+      "sizes": { "banana": [0.9, 1.6], "young tree": [0.6, 1.2] },
+      "tint": { "hue": [0.22, 0.32], "saturation": [0.3, 0.5], "light": [0.42, 0.8] }
+    },
+    {
       "rule": "wood", "count": 520, "margin": 9, "on": "ts", "thicket": [-0.7, -0.1], "lean": 0.12,
-      "mix": { "banana": 0.34, "young tree": 0.5, "coconut palm": 0.06, "oil palm": 0.1 },
+      "mix": { "bush": 0.4, "banana": 0.24, "young tree": 0.22, "coconut palm": 0.07, "oil palm": 0.07 },
       "size": [0.6, 1.3],
       "sizes": { "banana": [0.8, 1.5], "coconut palm": [0.5, 1], "oil palm": [0.4, 0.8] },
       "tint": { "hue": [0.24, 0.31], "saturation": [0.3, 0.45], "light": [0.42, 0.7] }

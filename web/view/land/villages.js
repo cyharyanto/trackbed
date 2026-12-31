@@ -8,6 +8,8 @@ import { hash, seeded } from '../random.js';
 const CLEAR = 6.5; // metres between a house and the middle of any track
 const SHOP = 26; // metres from a main road within which shops stand
 const MOSQUES = 700; // metres between two mosques
+const HALL = 260; // square metres: more than a family builds
+const EAVES = 0.75; // metres that a roof needs on every side
 
 const nearestRoad = (roads, x, z) => {
   let best = { d: Infinity };
@@ -41,7 +43,7 @@ function kindOf(home, road, random) {
   if (road.kind === 'main' && road.d < SHOP && area > 50 && random() < 0.45) {
     return 'shops';
   }
-  return area < 34 ? 'hut' : 'home';
+  return area < 34 ? 'hut' : area > HALL ? 'hall' : 'home';
 }
 
 /** The largest square buildings, far enough from each other, are mosques. */
@@ -61,7 +63,39 @@ function chooseMosques(homes) {
   }
 }
 
-/** Houses that have room: { x, z, heading, wide, deep, kind, random }. The front looks along heading. */
+/** Whether two rectangles on the ground meet, when each is made wider by so much on every side. */
+export function overlaps(a, b, wider) {
+  const [dx, dz] = [b.x - a.x, b.z - a.z];
+  const axes = [a, b].flatMap(({ heading }) => [
+    [Math.cos(heading), Math.sin(heading)],
+    [Math.sin(heading), -Math.cos(heading)],
+  ]);
+  const reach = ({ heading, wide, deep }, [ux, uz]) =>
+    Math.abs(Math.cos(heading) * ux + Math.sin(heading) * uz) * (wide / 2 + wider) +
+    Math.abs(Math.sin(heading) * ux - Math.cos(heading) * uz) * (deep / 2 + wider);
+  return axes.every(
+    axis => Math.abs(dx * axis[0] + dz * axis[1]) < reach(a, axis) + reach(b, axis),
+  );
+}
+
+/** Leaves out what stands in a larger building, and marks those that touch another as tight: their roofs end at the wall. */
+function apart(homes) {
+  const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 60;
+  const kept = [];
+  for (const home of [...homes].sort((a, b) => b.wide * b.deep - a.wide * a.deep)) {
+    const others = kept.filter(other => near(home, other));
+    if (others.some(other => overlaps(home, other, -0.15))) {
+      continue;
+    }
+    for (const other of others.filter(one => overlaps(home, one, EAVES))) {
+      home.tight = other.tight = true;
+    }
+    kept.push(home);
+  }
+  return kept;
+}
+
+/** Houses that have room: { x, z, heading, wide, deep, kind, tight, random }. The front looks along heading. */
 export function villageHouses(land, { houses, roads }) {
   const homes = houses
     .filter(({ x, z, long, deep }) => {
@@ -85,6 +119,7 @@ export function villageHouses(land, { houses, roads }) {
       const home = { x, z, random, ...turned(house, x, z, road.place ?? [x, z - 1]) };
       return { ...home, kind: kindOf(home, road, random) };
     });
-  chooseMosques(homes);
-  return homes;
+  const free = apart(homes);
+  chooseMosques(free);
+  return free;
 }

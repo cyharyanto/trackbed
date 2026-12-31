@@ -175,7 +175,7 @@ The Gilas line lies in South Sumatra, and there every house can stand where it r
 
 Here the map could be trusted. In New South Wales it could not: see above. **The same source can be good in one country and useless in another.**
 
-The map gives a rectangle. The program decides what stands on it: the side towards the road becomes the front; small ones are kitchens and stalls; some by the main road are shops; the largest square ones, 700 m apart, are mosques. The landscape file holds the paints and the share of tiled roofs.
+The map gives a rectangle. The program decides what stands on it: the side towards the road becomes the front; small ones are kitchens and stalls; those above 260 m² are halls; some by the main road are shops; the largest square ones, 700 m apart, are mosques. On the map some houses lie partly in each other. The smaller one is left out, and where two walls touch, the roofs end there. The landscape file holds the paints and the share of tiled roofs.
 
 **Plants ask the cover.** A rule of growth may say `on`, a list of letters: forest grows on `t`, single trees on grass and between houses. The edges of the squares are bent by noise, so nobody sees the grid.
 
@@ -190,6 +190,10 @@ inside a plot       the level of that plot
 beside a plot       no further from its level than half the way to it
 elsewhere           the ground as it was
 ```
+
+Between two plots stands one bank, and the higher plot owns it. Its slopes are as steep as wet earth and grass can hold. The first try was a box around each plot. From the train it looked like a stack of crates.
+
+Neighbours share their water, so they are planted together. Blocks of 4 by 5 plots draw one stage, and one plot in five goes its own way. A draw for each plot alone made a chessboard.
 
 ## A dam that holds its water
 

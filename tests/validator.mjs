@@ -405,6 +405,18 @@ example(
   },
 );
 example(
+  'two houses in each other',
+  'a village',
+  () => checkVillages(settled(), settled().villages, FOOT),
+  () => {
+    const land = settled(([house, other]) => {
+      house.x = other.x + 2;
+      house.z = other.z + 2;
+    });
+    return checkVillages(land, land.villages, FOOT);
+  },
+);
+example(
   'a house that hangs over a slope',
   'a village',
   () => checkVillages(settled(), settled().villages, FOOT),

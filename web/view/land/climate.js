@@ -95,7 +95,9 @@ const countryFaults = ({ village, rice }) => [
         'mosques',
       ])
     : []),
-  ...(rice ? missing('rice', rice, ['size', 'heading', 'within', 'stages', 'looks']) : []),
+  ...(rice
+    ? missing('rice', rice, ['size', 'heading', 'within', 'together', 'stages', 'looks'])
+    : []),
   ...Object.keys(rice?.stages ?? {})
     .filter(stage => !rice.looks?.[stage])
     .map(stage => `rice has a stage ${stage} without looks`),

@@ -11,6 +11,7 @@ import { at, sheet } from './iron.js';
 
 const SQUARE = 250; // metres of land whose houses are drawn together
 export const FOOT = 2.2; // metres that walls go into the ground, for houses on a slope
+const HIGHEST = 3; // metres from the eaves of a home to its ridge
 const EVERY = 2.5; // metres between the places where a road follows the ground
 const ROADS = {
   main: { half: 3.1, lift: 0.1, bare: false },
@@ -79,7 +80,7 @@ function roof({ add }, kind, colour, { wide, deep, eaves, fall, over, hipped }, 
   return top;
 }
 
-function openings({ box }, { wide, deep, sill = 1 }, { frame, door }, random) {
+function openings({ box }, { wide, deep, sill = 1 }, { frame, door, curtain }, random) {
   const front = -deep / 2;
   const count = Math.max(1, Math.floor((wide - 1.6) / 2.4));
   const way = count > 1 ? Math.floor(random() * count) : 0;
@@ -91,6 +92,13 @@ function openings({ box }, { wide, deep, sill = 1 }, { frame, door }, random) {
     } else {
       box('paint', frame, [1.3, 1.3, 0.08], [x, sill + 0.6, front]);
       box('window', '#ffffff', [1.1, 1.1, 0.14], [x, sill + 0.6, front]);
+      box('paint', frame, [0.07, 1.1, 0.18], [x, sill + 0.6, front]);
+      box(
+        'paint',
+        curtain,
+        [0.36, 1, 0.16],
+        [x + (random() < 0.5 ? 0.32 : -0.32), sill + 0.6, front],
+      );
     }
   }
   for (const s of [-1, 1]) {
@@ -101,13 +109,13 @@ function openings({ box }, { wide, deep, sill = 1 }, { frame, door }, random) {
 }
 
 /** A village house: painted walls on a plinth, a roof of tiles or iron, and a terrace before the door. */
-function home(put, { wide, deep, random }, paints) {
+function home(put, { wide, deep, tight, random }, paints) {
   const wall = pick(paints.walls, random);
   const isTiled = random() < paints.tiled;
   const kind = isTiled ? 'tiles' : 'iron';
   const cover = pick(isTiled ? paints.tiles : paints.irons, random);
   const eaves = 2.7 + random() * 0.5;
-  const terrace = wide > 5 && deep > 6 ? 1.6 + random() * 0.6 : 0;
+  const terrace = wide > 5 && deep > 6 && !tight ? 1.6 + random() * 0.6 : 0;
   const body = { wide, deep: deep - terrace };
   const shifted = {
     add: (k, shape, colour) => put.add(k, shape.translate(0, 0, terrace / 2), colour),
@@ -115,12 +123,17 @@ function home(put, { wide, deep, random }, paints) {
   };
   shifted.box('paint', wall, [wide, eaves + FOOT, body.deep], [0, (eaves - FOOT) / 2, 0]);
   shifted.box('paint', paints.plinth, [wide + 0.06, 0.45, body.deep + 0.06], [0, 0.2, 0]);
-  const shape = { ...body, eaves, fall: isTiled ? 0.62 : 0.4, over: 0.6, hipped: random() < 0.45 };
+  const steep = Math.min(isTiled ? 0.62 : 0.4, HIGHEST / (body.deep / 2));
+  const shape = { ...body, eaves, fall: steep, over: tight ? 0.08 : 0.6, hipped: random() < 0.45 };
   roof(shifted, kind, cover, shape, wall);
   openings(
     shifted,
     body,
-    { frame: pick(paints.trims, random), door: pick(paints.doors, random) },
+    {
+      frame: pick(paints.trims, random),
+      door: pick(paints.doors, random),
+      curtain: pick(paints.walls, random),
+    },
     random,
   );
   if (terrace) {
@@ -255,7 +268,28 @@ function mosque(put, { wide, deep, random }, paints) {
   );
 }
 
-const BUILDERS = { home, hut, shops, mosque };
+/** A school, a store or a workshop: long plain walls under a low iron roof. */
+function hall(put, { wide, deep, tight, random }, paints) {
+  const high = 3.6 + random() * 0.8;
+  const wall = pick(paints.walls, random);
+  put.box('paint', wall, [wide, high + FOOT, deep], [0, (high - FOOT) / 2, 0]);
+  const shape = { wide, deep, eaves: high, over: tight ? 0.08 : 0.5, hipped: false };
+  roof(
+    put,
+    'iron',
+    pick(paints.irons, random),
+    { ...shape, fall: Math.min(0.3, 3.2 / (deep / 2)) },
+    wall,
+  );
+  const looks = {
+    frame: pick(paints.trims, random),
+    door: pick(paints.doors, random),
+    curtain: wall,
+  };
+  openings(put, { wide, deep, sill: 1.2 }, looks, random);
+}
+
+const BUILDERS = { home, hut, shops, mosque, hall };
 
 /** One building alone, for the validator. */
 export function buildAlone(house, paints) {
@@ -281,6 +315,13 @@ function floorOf(land, { x, z, heading, wide, deep }) {
   return Math.min(Math.max(...corners), Math.min(...corners) + FOOT - 0.3) + 0.12;
 }
 
+/** Around a house and before its door, feet and brooms keep the ground bare. */
+function trodden(land, { x, z, heading, wide, deep }) {
+  land.keepClear.push([x, z, Math.max(wide, deep) / 2 + 1.2, 'path']);
+  const ahead = deep / 2 + 2.5;
+  land.keepClear.push([x + Math.sin(heading) * ahead, z - Math.cos(heading) * ahead, 2.8, 'path']);
+}
+
 /** Returns the houses, each with its floor, for the validator. */
 export function village(site, houses, paints) {
   const { scene, land } = site;
@@ -290,7 +331,7 @@ export function village(site, houses, paints) {
     const square = squares.get(key) ?? squares.set(key, new Square()).get(key);
     house.floor = floorOf(land, house);
     BUILDERS[house.kind](square.put(house), house, paints);
-    land.keepClear.push([house.x, house.z, Math.max(house.wide, house.deep) / 2 + 0.8]);
+    trodden(land, house);
   }
   const paint = new THREE.MeshStandardMaterial({
     vertexColors: true,

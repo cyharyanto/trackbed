@@ -7,7 +7,9 @@ import * as THREE from 'three';
 import { join } from '../join.js';
 import { seeded } from '../random.js';
 
-const BANK = { wide: 0.7, high: 0.28 };
+const BANK = { top: 0.2, high: 0.22 }; // metres: half the width of its top, and its height above the plot
+const SLOPE = 1.1; // metres outwards for each metre down
+const OUTSIDE = 0.7; // metres that a bank goes down where no plot is beside it
 const CLUMPS = 0.8; // metres between clumps of plants
 const PIECE = 12; // plots whose plants are drawn together
 const GROUND = 200; // shapes of ground that are drawn together
@@ -45,18 +47,63 @@ function lifted(shape) {
   return shape;
 }
 
-function banks(plot) {
-  const { wide, deep } = plot;
-  const foot = 1.4;
-  const side = (w, d, u, v) =>
-    placed(
-      new THREE.BoxGeometry(w, BANK.high + foot, d).translate(u, (BANK.high - foot) / 2, v),
-      plot,
-    );
-  return [-1, 1].flatMap(s => [
-    side(wide + BANK.wide, BANK.wide, 0, (s * deep) / 2),
-    side(BANK.wide, deep, (s * wide) / 2, 0),
-  ]);
+/**
+ * One bank along a side of a plot, with slopes that grass can hold. s runs outwards from the edge. The ends grow with s, so that two banks meet
+ * at a corner as the parts of a picture frame do. drop: how far the ground outside lies below the plot.
+ */
+function bank({ long, out }, [across, along], drop) {
+  const fall = drop + 0.15;
+  const profile = [
+    [-BANK.top - BANK.high * 1.2, -0.1],
+    [-BANK.top, BANK.high],
+    [BANK.top, BANK.high],
+    [BANK.top + (BANK.high + fall) * SLOPE, -fall],
+  ];
+  const position = [];
+  const index = [];
+  profile.forEach(([s, y], n) => {
+    for (const end of [-1, 1]) {
+      const a = end * (long / 2 + s);
+      const b = out / 2 + s;
+      position.push(across * b - along * a, y, along * b + across * a);
+    }
+    if (n) {
+      const at = n * 2;
+      index.push(at - 2, at - 1, at, at, at - 1, at + 1);
+    }
+  });
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  shape.setAttribute(
+    'uv',
+    new THREE.Float32BufferAttribute(new Array(profile.length * 4).fill(0), 2),
+  );
+  shape.setIndex(index);
+  shape.computeVertexNormals();
+  if (shape.attributes.normal.getY(2) < 0) {
+    shape.setIndex(index.reverse());
+    shape.computeVertexNormals();
+  }
+  return shape;
+}
+
+/** The banks of a plot. Between two plots stands one bank, and it belongs to the higher one. */
+function banks(plot, terraces) {
+  const { wide, deep, floor, i, j } = plot;
+  const sides = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ];
+  return sides.flatMap(side => {
+    const next = terraces.beside(plot, side);
+    const isLower =
+      next && (next.floor > floor || (next.floor === floor && next.i + next.j > i + j));
+    const [long, out] = side[0] ? [deep, wide] : [wide, deep];
+    const drop = next ? floor - next.floor : OUTSIDE;
+    return isLower ? [] : [placed(bank({ long, out }, side, drop), plot)];
+  });
 }
 
 /** A clump of rice: narrow blades that bend outwards. One metre high, so that a plot can say how high it stands. */
@@ -202,7 +249,9 @@ export function riceFields(site, plots, stages) {
   for (const plot of plots) {
     const { ground, water } = stages[plot.stage];
     const floor = new THREE.PlaneGeometry(plot.wide, plot.deep, 1, 1).rotateX(-Math.PI / 2);
-    grounds.soil.push(...banks(plot).map(bank => soil(lifted(bank), [0.1, 0.2, 0.85])));
+    grounds.soil.push(
+      ...banks(plot, land.terraces).map(bank => soil(lifted(bank), [0.1, 0.2, 0.85])),
+    );
     grounds[water ? 'water' : 'soil'].push(placed(soil(floor, ground), plot));
     land.keepClear.push([plot.x, plot.z, Math.hypot(plot.wide, plot.deep) / 2 + 0.4]);
   }

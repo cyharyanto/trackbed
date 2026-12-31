@@ -5,8 +5,11 @@
 
 import { hash, noise, seeded } from '../random.js';
 
-const TRACK = 16; // metres between a plot and any track
-const STEEPEST = 0.06;
+const TRACK = 9; // metres between the corner of a plot and any track
+const BANKED = 2.5; // metres that a plot beside the track may lie above or below it
+const STEEPEST = 0.035;
+const COMPANY = 7; // plots among the 25 around a place, itself included, that make a field
+const FOLLOWS = 0.8; // how many plots are at the same stage as their neighbours
 const EDGE = 1.5; // metres inside a plot that belong to its bank
 const LEAN = 0.5; // how steeply the ground beside a terrace falls or rises to it
 
@@ -47,10 +50,10 @@ export function sowBesideLine(land, houses, { share, within, houses: [near, far]
 
 /** The plots of a railway on one turned grid. The ground follows them, as terraces do: dug in on the high side and filled on the low one. */
 export class Terraces {
-  /** spec: size of a plot, heading of the grid, stages and how often each is met. within: metres from the line. */
-  constructor({ size: [wide, deep], heading, stages, within }) {
+  /** spec: size of a plot, heading of the grid, stages and how often each is met. within: metres from the line. together: [across, along], plots planted at one time. */
+  constructor({ size: [wide, deep], heading, stages, within, together }) {
     const angle = (heading * Math.PI) / 180;
-    Object.assign(this, { wide, deep, angle, stages, within, plots: new Map() });
+    Object.assign(this, { wide, deep, angle, stages, within, together, plots: new Map() });
     [this.sin, this.cos] = [Math.sin(angle), Math.cos(angle)];
   }
 
@@ -87,14 +90,30 @@ export class Terraces {
         this.plots.set(key, plot);
       }
     }
+    this.#leaveOutTheLonely();
     return this;
   }
 
+  /** Nobody leads water to a single plot in the forest: a field needs company. */
+  #leaveOutTheLonely() {
+    const around = [-2, -1, 0, 1, 2].flatMap(a => [-2, -1, 0, 1, 2].map(b => [a, b]));
+    const lonely = [...this.plots].filter(
+      ([, plot]) => around.filter(side => this.beside(plot, side)).length < COMPANY,
+    );
+    for (const [key] of lonely) {
+      this.plots.delete(key);
+    }
+  }
+
   #plotAt(land, houses, i, j) {
-    const { wide, deep, stages } = this;
+    const { wide, deep } = this;
     const [x, z] = this.place(i + 0.5, j + 0.5);
     const reach = Math.hypot(wide, deep) / 2;
     if (land.cover.at(x, z) !== 'f' || !hasRoom(land, houses, x, z, reach)) {
+      return null;
+    }
+    const corners = [0, 1].flatMap(a => [0, 1].map(b => land.nearest(...this.place(i + a, j + b))));
+    if (corners.some(({ distance }) => distance < TRACK)) {
       return null;
     }
     const heights = [0.02, 0.5, 0.98].flatMap(a =>
@@ -103,12 +122,28 @@ export class Terraces {
     if (Math.max(...heights) - Math.min(...heights) > STEEPEST * reach * 2) {
       return null;
     }
-    const random = seeded(hash(i, j, land.seed + 907));
-    const names = Object.entries(stages);
-    let left = random() * names.reduce((total, [, often]) => total + often, 0);
-    const [stage] = names.find(([, often]) => (left -= often) < 0) ?? names[0];
     const floor = heights.reduce((sum, height) => sum + height, 0) / heights.length;
-    return { x, z, heading: this.angle, wide, deep, floor, stage, random };
+    if (corners.some(near => near.distance < 25 && Math.abs(near.height - floor) > BANKED)) {
+      return null;
+    }
+    const random = seeded(hash(i, j, land.seed + 907));
+    const [across, along] = this.together;
+    const row = Math.floor(j / along);
+    const block = hash(Math.floor((i + (row % 2) * 2) / across), row, land.seed + 911) / 4294967296;
+    const stage = this.#stageOf(random() < FOLLOWS ? block : random());
+    return { i, j, x, z, heading: this.angle, wide, deep, floor, stage, random };
+  }
+
+  /** chance: from 0 to 1. */
+  #stageOf(chance) {
+    const names = Object.entries(this.stages);
+    let left = chance * names.reduce((total, [, often]) => total + often, 0);
+    return (names.find(([, often]) => (left -= often) < 0) ?? names[0])[0];
+  }
+
+  /** The plot beside another one: [across, along] says on which side. */
+  beside({ i, j }, [across, along]) {
+    return this.plots.get(this.key(i + across, j + along));
   }
 
   /** The ground inside a plot. By its edge it is as low as the next plot, because its bank stands there and the soil hides the rest. */
@@ -147,7 +182,6 @@ export class Terraces {
 
 function hasRoom(land, houses, x, z, reach) {
   return (
-    land.nearest(x, z).distance > TRACK + reach * 0.8 &&
     land.isClear(x, z, 4) &&
     !land.isWet(x, z) &&
     land.level.every(p => {

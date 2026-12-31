@@ -142,7 +142,7 @@ export class Planting {
 
   *homes(rule, square) {
     for (let i = 0; i < rule.count; i++) {
-      const place = this.spot(square, rule.margin);
+      const place = this.spot(square, rule.margin, rule.on);
       if (place && place.near.distance <= rule.within && this.planted(place.x, place.z) <= WILD) {
         this.stand(rule, square, place);
       }
