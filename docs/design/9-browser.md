@@ -52,8 +52,8 @@ At 60 frames a second there are **16.7 ms** for each round. A function that take
 
 | Cure | When | Here |
 |---|---|---|
-| Do it elsewhere | Long work that does not touch the page | The simulation runs in a worker |
-| Do it in slices | Long work that must touch the page | Land is made for about 3 ms in each frame ([guide 3](3-land.md)) |
+| Do it elsewhere | Long work that does not touch the page | The simulation runs in a worker, and the [land](3-land.md#helpers-on-other-cores) is made in others |
+| Do it in slices | Long work that must touch the page | Where no core is free, land is made for about 3 ms in each frame ([guide 3](3-land.md)) |
 | Do not do it | Work that nobody would notice | The cab's screen is drawn 5 times a second, not 60 ([guide 4](4-picture.md)) |
 
 ## Workers: a neighbour behind a wall

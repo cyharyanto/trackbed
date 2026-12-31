@@ -76,7 +76,7 @@ The largest addition is **procedural generation**. Open Rails shows and plays fi
 |---|---|---|
 | Engine in a browser: files, steps, adapter, interface | `src/`, `web/engine*.js` | [Guide 1](docs/design/1-engine.md) |
 | Track from a description or a real place. The descriptions are content, in `template/railways/` | `tools/lib/`, `tools/import-place.mjs` | [Guide 2](docs/design/2-track.md) |
-| Land, trees and grass: the mechanism. What grows in a landscape is content, in `template/climates/` | `web/view/land.js`, `web/view/land/` | [Guide 3](docs/design/3-land.md) |
+| Land, trees and grass: the mechanism. What grows in a landscape is content, in `template/climates/` | `web/view/land.js`, `web/view/land/`, `web/land-worker.js` | [Guide 3](docs/design/3-land.md) |
 | Trains: the mechanism. The look of each vehicle is content, in `template/looks/` | `web/view/vehicle/`, `web/view/trains.js` | [Guide 4](docs/design/4-picture.md) |
 | Stations, bridges, buildings, crossings and fences | `web/view/structures.js`, `web/view/structures/` | [Guide 4](docs/design/4-picture.md) |
 | Smoke, mist and cameras | `web/view/` | [Guide 4](docs/design/4-picture.md) |

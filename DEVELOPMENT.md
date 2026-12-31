@@ -128,6 +128,8 @@ node tests/looks.mjs                    # looks of vehicles: wrong files are ref
 node tests/validator.mjs                # proves each check with a deliberately broken railway
 node tests/grass.mjs                  # the grass ahead of a train is ready in time, also on a slow computer
 node tests/orders.mjs                 # how many orders a picture needs, and that no tree is lost when distant land is joined
+node tests/helpers.mjs                # a worker makes the same land as the page, number for number
+node tests/land-workers.mjs           # in a browser: the land comes with workers, without them, and when they do not start
 ```
 
 Look at each vehicle of a train from close by:

@@ -100,6 +100,40 @@ That holds only while the grass is made as fast as the train comes. It was made 
 
 `tests/grass.mjs` rides on slow computers that exist only as numbers: the test sets the clock. A quick computer had hidden the fault from every test before.
 
+## Helpers on other cores
+
+**Code:** `web/land-worker.js`, `web/view/land/helpers.js`, `grower.js`, `snapshot.js`, `tests/helpers.mjs`, `tests/land-workers.mjs`
+
+A reserve bridges a busy moment. When the page is busy all the time, only another core of the processor helps. So the work is cut in two:
+
+| Who | Does | Why there |
+|---|---|---|
+| The page | Decides what is most urgent, and puts finished land into the scene | It knows where the eye is, and only it may draw |
+| Workers | Calculate: heights, triangles, and where each tree and blade stands | It takes long, and needs nothing but numbers |
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant W as Worker
+  P->>W: begin: the shape of the land, once
+  loop while the train moves
+    P->>W: the most urgent square, cell or patch
+    W->>W: grower.js calculates
+    W-->>P: lists of numbers, handed over without a copy
+    P->>P: into the scene, one square for each picture
+  end
+```
+
+**One recipe, two kitchens.** The page and the worker run the same `Grower`. Where a device has fewer than four cores, or a worker does not start, the page cooks itself, a few milliseconds at a time as above. That works only if both give the same land. Otherwise a tree would jump when one takes over from the other. So chance comes from the place and never from the moment, and `tests/helpers.mjs` compares both, number for number.
+
+**What a message forgets.** A message carries numbers, texts and lists. It carries no functions, and an object arrives without its class. `snapshot.js` notes the classes and gives them back on the other side. A class that it does not know is refused at once. Without that, the ground of a town would have been missing one function, and that is how the test found it.
+
+**Few questions at a time.** What waits in a worker cannot be put in another order any more. So the page asks for two squares or 24 cells of grass, and chooses anew when they come. Grass has a worker of its own, because a square takes long and grass must not wait behind it.
+
+**What it brought,** in the cab at 77 km/h on the Wattle Creek Line: the land takes 0.2 ms of the page's time for each picture, and took 3.4. The drive opens in about 11 seconds instead of 15 to 17. With the processor of the page slowed to a third, all grass ahead is there.
+
+**The price.** Each worker holds the shape of the land in memory once more. And there are two ways to the same result, which have to stay the same.
+
 ## What grows where
 
 The program knows a few **ways of growing**. A climate file says which plants use them, how many, how large and in what colours. So a new landscape needs a new file, and no program.

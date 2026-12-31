@@ -44,6 +44,7 @@ export class Land extends Earth {
     this.helpers = null; // workers that make the land: see callHelpers()
     this.asked = new Set(); // names of squares that they are at
     this.arrived = []; // squares that they have sent
+    this.isOpen = false; // whether the first picture was asked for
     this.nearPlants = new NearPlants(this);
     this.blocks = new LandBlocks(scene);
     this.hills = new Hills(scene, this);
@@ -145,7 +146,7 @@ export class Land extends Earth {
 
   /** One of everything that the land will draw. Seen once before the drive, so that the graphics card has all its programs ready. */
   samples() {
-    const { materials, plants, planting, shade } = this;
+    const { materials, plants, trees, shade } = this;
     const list = [];
     const add = (shape, material, casts = false) => {
       const mesh = new THREE.InstancedMesh(shape, material, 1);
@@ -155,7 +156,7 @@ export class Land extends Earth {
       mesh.castShadow = casts;
       list.push(mesh);
     };
-    for (const parts of Object.values(planting.trees)) {
+    for (const parts of Object.values(trees)) {
       for (const { shape, material, far, farMaterial } of parts) {
         add(shape, material, true);
         add(far, farMaterial);
@@ -298,7 +299,7 @@ export class Land extends Earth {
       asked.add(name);
       helpers.ask('square', cx, cz).then(
         made => {
-          asked.delete(name);
+          // It stays on the list of what was asked for until it is in its place.
           if (asked === this.asked) {
             this.arrived.push(made);
             this.askSquares();
@@ -312,6 +313,9 @@ export class Land extends Earth {
   /** Takes one square that has arrived. The others wait for the next pictures. Returns whether there was one. */
   takeSquare() {
     const made = this.arrived.shift();
+    if (made) {
+      this.asked.delete(`${made.cx},${made.cz}`);
+    }
     const isWanted = made && this.queue.some(([name]) => name === `${made.cx},${made.cz}`);
     if (isWanted) {
       this.add(made);
@@ -392,6 +396,7 @@ export class Land extends Earth {
 
   follow(x, z, all = false) {
     this.hills.follow(x, z, all);
+    this.isOpen ||= all;
     const { square } = this;
     const { reach } = this.quality;
     const cx = Math.floor(x / square);
@@ -434,6 +439,9 @@ export class Land extends Earth {
     if (this.helpers && !all) {
       this.askSquares();
       grown = this.takeSquare();
+      while (!this.isOpen && this.takeSquare()) {
+        // Before the first picture nobody waits for the next one, so all that has arrived is put in its place.
+      }
     } else {
       // A few milliseconds of work for each picture keeps the drive smooth. The first picture waits for the nearer squares, and the others come on the way.
       grown = this.makeSquares(all);

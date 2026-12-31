@@ -42,7 +42,8 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] The sky repeats round clouds. High thin cloud and grey days are missing
 - [ ] **The town at Wattle Creek.** Cars stand still, shops have no names, houses have no garden fences, and the station itself is small and of timber where real ones are of brick with tall chimneys
 - [ ] **Villages of Gilas.** Nobody is in the streets, and no motorbike, fence, well or washing. Houses have one floor, but for some shops. The minaret and dome are the same shape everywhere
-- [ ] Grass and land are made by the same thread as the pictures. On a computer that is too slow all the time, grass comes late in spite of its reserve. A worker could make both on another core of the processor. Before that, `web/view/land/pace.js` could measure how much of each picture's time is left over and use that, where it now takes a fixed share
+- [ ] The workers that make the land have run on one computer with 16 threads only. On phones, look at memory and heat, and whether one worker is better than none
+- [ ] Without workers the grass gets a fixed share of the time. `web/view/land/pace.js` could measure what each picture leaves over, and use that
 - [ ] **Crowns of tropical trees** hang in sheets, like cloth. Real ones are airy, with clusters of leaves and sky between them, and each kind has its own shape and green
 - [ ] **Rice plots** are all of one size on one straight grid. Real banks bend, and plots differ in size, with ditches and single trees between them
 - [ ] Beyond the drawn trees the land of Gilas is a smooth green sheet, though its forest goes on
@@ -72,7 +73,7 @@ These come after the first commits. Each is a line of work and not one task, so 
 
 - [ ] A frame of 60 to 80 ms when the camera changes
 - [ ] The processor still needs 6 to 8 ms for a picture from the cab, a third of it for shadows. Trains and trees are most of the orders that are left
-- [ ] A drive on the Wattle Creek Line takes about 15 seconds to open. It was 11 before there were farms and a town
+- [ ] A drive on the Wattle Creek Line takes about 11 seconds to open, most of it for the engine, the pictures and the programs of the graphics card
 - [ ] Frames of 30 to 37 ms now and then with the long coal train, when drawing keeps the processor busy
 - [ ] At 1440p and High, the Gilas Coal Line fell to about 50 frames a second in one of the measured rounds, with other programs at work. Measure it on a quiet machine
 - [ ] Speed on phones and tablets: frames a second on Low, Medium and High, heat and battery. On an iPad Air, Low and Medium can be played and High stutters. High must run there, or a level between must

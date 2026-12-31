@@ -50,7 +50,7 @@ Inside one small function you see both ends of a mistake. Between two files, two
 
 | Seam | Described in | What it prevents |
 |---|---|---|
-| Page and worker | `types/messages.ts` | A message that nobody hears, or with the wrong thing in it |
+| Page and workers | `types/messages.ts` | A message that nobody hears, or with the wrong thing in it |
 | Worker and engine | `types/engine.ts` | A wrong name, or pascals taken for bar |
 | Program and content | `types/content.ts` | A landscape without a word that it needs |
 | Small helpers that many files call | Comments beside them | Two arguments in the wrong order, if their types differ |
