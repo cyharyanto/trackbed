@@ -12,10 +12,21 @@ import { hash, layered, seeded } from '../random.js';
 const TALL = { full: 46, miniature: 58 };
 const TUFTS = { full: 90, miniature: 84 };
 
+// Growing takes time from the picture. It gets a share of the time that passes, and not a fixed time for each picture: a slow computer draws fewer
+// pictures, and would then grow less grass for the same metres.
+const SHARE = 0.18;
+const LEAST = 3; // milliseconds for one picture
+const MOST = 24;
+const SHOWN_AFTER = 120; // milliseconds that finished grass waits at most until it is shown
+const LEAD = 0.6; // seconds of travel that grass is grown ahead of where it can be seen
+const FURTHEST = 0.4; // of the reach: the meshes have room for so much more
+
 export class CloseGrass {
-  constructor(scene, earth, plants, quality) {
-    Object.assign(this, { scene, earth, plants, quality });
+  /** clock: the time in milliseconds, which a test may set. */
+  constructor(scene, earth, plants, quality, clock = () => performance.now()) {
+    Object.assign(this, { scene, earth, plants, quality, clock });
     this.cells = new Map();
+    this.velocity = [0, 0]; // metres a second
   }
 
   get size() {
@@ -46,6 +57,7 @@ export class CloseGrass {
     const cx = Math.floor(x / this.size);
     const cz = Math.floor(z / this.size);
     const key = `${cx},${cz}`;
+    const passed = this.measure(x, z);
     if (key === this.key) {
       return false;
     }
@@ -54,19 +66,17 @@ export class CloseGrass {
     this.meshes ??= this.makeMeshes(kinds);
     const { wanted, missing } = this.cellsAround(cx, cz);
     // After the camera has jumped there is nothing around it yet, so that one picture may take longer.
-    const jumped = !this.at || Math.hypot(x - this.at[0], z - this.at[1]) > this.reach * 0.25;
-    this.at = [x, z];
-    const made = this.growSome(missing, kinds.length, all ? Infinity : jumped ? 90 : 3);
-    // Filling the meshes takes time too, so after a jump they are filled for each quarter that is ready.
-    this.unfilled = (this.unfilled ?? 0) + made;
+    const { jumped } = this;
+    const time = Math.min(MOST, Math.max(LEAST, passed * SHARE));
+    const made = this.growSome(missing, kinds.length, all ? Infinity : jumped ? 90 : time);
+    // Filling the meshes takes time too, so what is ready waits a moment for more.
     if (made < missing.length) {
       this.key = null;
-      if (this.shown && !jumped && this.unfilled < wanted.size / 4) {
+      if (this.filledAt !== undefined && !jumped && this.clock() - this.filledAt < SHOWN_AFTER) {
         return true;
       }
     }
-    this.shown = true;
-    this.unfilled = 0;
+    this.filledAt = this.clock();
     for (const name of this.cells.keys()) {
       if (!wanted.has(name)) {
         this.cells.delete(name);
@@ -74,6 +84,23 @@ export class CloseGrass {
     }
     this.fillMeshes();
     return true;
+  }
+
+  /** Notes how fast the eye moves, or that it has jumped. Returns the milliseconds since the last picture. */
+  measure(x, z) {
+    const now = this.clock();
+    const passed = now - (this.measuredAt ?? now);
+    const [fromX, fromZ] = this.at ?? [x, z];
+    const away = Math.hypot(x - fromX, z - fromZ);
+    this.jumped = !this.at || away > this.reach * 0.25;
+    if (this.jumped) {
+      this.velocity = [0, 0];
+    } else if (passed > 0) {
+      this.velocity = [((x - fromX) / passed) * 1000, ((z - fromZ) / passed) * 1000];
+    }
+    this.at = [x, z];
+    this.measuredAt = now;
+    return passed;
   }
 
   /** Every shape that can grow here, in the order of the meshes: tall grass, flowers, tufts. */
@@ -101,33 +128,41 @@ export class CloseGrass {
     });
   }
 
-  /** The names of all cells within reach, and those that have not grown yet, nearest first. */
+  /**
+   * The names of all cells within reach, and those that have not grown yet, the most urgent first: those that the eye comes to soonest. Ahead of
+   * a moving eye the reach is longer, so that grass is ready before it can be seen.
+   */
   cellsAround(cx, cz) {
-    const cells = Math.ceil(this.reach / this.size);
+    const seen = Math.ceil(this.reach / this.size);
+    const lead = this.velocity.map(speed => (speed * LEAD) / this.size);
+    const far = Math.min(seen * FURTHEST, Math.hypot(...lead));
+    const cells = seen + Math.ceil(far);
+    const [ux, uz] = far > 0 ? lead.map(part => part / Math.hypot(...lead)) : [0, 0];
     const wanted = new Set();
     const missing = [];
     for (let i = -cells; i <= cells; i++) {
       for (let j = -cells; j <= cells; j++) {
-        const away = i * i + j * j;
-        if (away > (cells + 0.5) ** 2) {
+        const away = Math.hypot(i, j);
+        const ahead = away ? (i * ux + j * uz) / away : 0; // 1 straight ahead, -1 straight behind
+        if (away > seen + 0.5 + far * Math.max(0, ahead)) {
           continue;
         }
         const name = `${cx + i},${cz + j}`;
         wanted.add(name);
         if (!this.cells.has(name)) {
-          missing.push({ away, name, cx: cx + i, cz: cz + j });
+          missing.push({ urgency: away * (1.5 - ahead), name, cx: cx + i, cz: cz + j });
         }
       }
     }
-    missing.sort((a, b) => a.away - b.away);
+    missing.sort((a, b) => a.urgency - b.urgency);
     return { wanted, missing };
   }
 
   /** Grows cells for so many milliseconds. The outer ones come last, and are faded out anyway. Returns how many were made. */
   growSome(missing, kinds, milliseconds) {
-    const until = performance.now() + milliseconds;
+    const until = this.clock() + milliseconds;
     let made = 0;
-    for (; made < missing.length && performance.now() < until; made++) {
+    for (; made < missing.length && this.clock() < until; made++) {
       const { name, cx, cz } = missing[made];
       const random = seeded(hash(cx, cz, this.earth.seed + 400));
       const cell = [...this.tallPlants(cx, cz, random), ...this.tufts(cx, cz, random)];

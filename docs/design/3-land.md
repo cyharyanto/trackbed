@@ -90,6 +90,14 @@ sequenceDiagram
 
 Squares wait in a queue, nearest first. Trees and grass are only drawn near the eye and fade at the edge, so nothing pops up.
 
+That holds only while the grass is made as fast as the train comes. It was made for 3 ms in each picture, nearest first. On a busy computer there are fewer pictures a second, so there was less time for grass just when it was scarce, and a player saw bare banks ahead of the cab. Now:
+
+- **Time:** grass gets a share of the time that *passes*, and not a fixed time for each picture.
+- **Order:** a list by urgency. A place ahead of the train comes before one just as near behind it, and the list reaches further ahead at higher speed.
+- **Showing:** what is ready is shown after 120 ms at most.
+
+`tests/grass.mjs` rides on slow computers that exist only as numbers: the test sets the clock. A quick computer had hidden the fault from every test before.
+
 ## What grows where
 
 The program knows a few **ways of growing**. A climate file says which plants use them, how many, how large and in what colours. So a new landscape needs a new file, and no program.

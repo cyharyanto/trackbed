@@ -113,6 +113,7 @@ node scripts/check-divergence.mjs       # fails if the engine is not that of Ope
 node tests/divergence.mjs               # proves that check with deliberate changes to a made-up engine
 node tests/looks.mjs                    # looks of vehicles: wrong files are refused, ours are right
 node tests/validator.mjs                # proves each check with a deliberately broken railway
+node tests/grass.mjs                  # the grass ahead of a train is ready in time, also on a slow computer
 ```
 
 Look at each vehicle of a train from close by:
