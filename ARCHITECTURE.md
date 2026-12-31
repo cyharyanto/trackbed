@@ -81,7 +81,7 @@ The largest addition is **procedural generation**. Open Rails shows and plays fi
 | Stations, bridges, buildings, crossings and fences | `web/view/structures.js`, `web/view/structures/` | [Guide 4](docs/design/4-picture.md) |
 | Smoke, mist and cameras | `web/view/` | [Guide 4](docs/design/4-picture.md) |
 | Sound: the mechanism. The numbers of each engine and its compressor, of wheels and brakes, and of rain are content, in `template/sounds/` | `web/sound.js`, `web/sound/`, `web/engine-sound.js`, `web/weather-sound.js`, `web/voices.js` | [Guide 5](docs/design/5-sound.md) |
-| Drawing a person's own folder | `web/route/`, `src/Engine/Scenery.cs` | [Guide 6](docs/design/6-own-folder.md) |
+| Drawing a person's own folder | `web/route/`, and the readers in `src/Engine/`: `Offers.cs`, `ShapeReader.cs`, `WorldReader.cs`, `GroundReader.cs` | [Guide 6](docs/design/6-own-folder.md) |
 | Driving without a connection | `web/kept.js`, `web/offline.js` | [Delivery](#keeping-files-on-the-device) |
 | Checks of a railway | `tools/validate.mjs`, `tools/lib/checks/` | [Guide 7](docs/design/7-checks.md) |
 | Types of the data between the parts, and their check | `types/`, `scripts/check-types.mjs` | [Guide 10](docs/design/10-types.md) |
@@ -202,7 +202,7 @@ Each such coupling must have a test that fails if the adapter stops handling it.
 ### Content from a person's own folder
 
 - A folder made for Open Rails must be drawn from its own files: ground, scenery, trains and cab. Nothing in it leaves the device.
-- The engine's own file readers must read it, in a second runtime apart from the simulation, so that loading a tile never delays a step of the train. `src/Engine/Scenery.cs` reads, `web/route/` draws. Textures are the exception: `web/route/pictures.js` reads them, because the Open Rails reader needs a graphics device.
+- The engine's own file readers must read it, in a second runtime apart from the simulation, so that loading a tile never delays a step of the train. The readers in `src/Engine/` read, `web/route/` draws. Textures are the exception: `web/route/pictures.js` reads them, because the Open Rails reader needs a graphics device.
 - Files must be read when they are first needed, a tile at a time, because a route can be larger than the memory of a phone.
 - Such content must not be copied into this repository, its tests or its evidence, unless its licence allows it.
 
@@ -223,7 +223,7 @@ Train scripts are programs supplied with content. A script that needs something 
 
 A saved session must record the engine version that made it. It must be refused if that version cannot be shown to be compatible.
 
-The page keeps a drive with a print of the engine's files and of the railway, and refuses it when either differs. Beside what Open Rails saves it keeps the driver's commands, each with the number of the step before which it was given. The simulation counts equal steps and draws its chances from a fixed start, so the same commands give the same drive. That is how a drive is replayed. `tests/first-screen.mjs` compares the two, byte for byte.
+The page keeps a drive with a print of the engine's files and of the railway, and refuses it when either differs. Beside what Open Rails saves it keeps the driver's commands, each with the number of the step before which it was given. The simulation counts equal steps and draws its chances from a fixed start, so the same commands give the same drive. That is how a drive is replayed. `tests/first-screen.mjs` compares the two, byte for byte. One thing in Open Rails follows the clock of the computer: on a line with more than ten signals it updates them in batches, and ends a batch after a certain time. A signal may then change a few steps earlier or later in a replay.
 
 ### Building
 

@@ -88,7 +88,7 @@ The repository needs one setting: Settings, Actions, General, "Allow GitHub Acti
 
 | To change | Look in |
 |---|---|
-| What the engine offers to a page | `src/Engine/Session.cs`, `src/Hosts/Browser/Program.cs`, `web/engine-worker.js`, and its description in `types/engine.ts` |
+| What the engine offers to a page | `src/Engine/Session.cs` and the parts that it names, `src/Hosts/Browser/Program.cs`, `web/engine-worker.js`, and its description in `types/engine.ts` |
 | The picture | `web/view/` |
 | The first screen: choices, folders, options, keys and saved drives | `web/shell/first-screen.js`, `web/shell/libraries.js`, `web/shell/dialogs.js`, `web/shell/saved-drives.js`, `web/index.html` |
 | Controls and readings of a drive | `web/shell/drive.js` joins them |
@@ -123,16 +123,17 @@ Run what a pull request must pass. The workflows in `.github/` only install the 
 npm ci
 npm run check           # all of these
 npm run check:code      # readable code, types, and a program that names no content
+npm run check:csharp    # part of check:code: the layout of our C#, by Microsoft's own formatter. The rules are in src/.editorconfig
 npm run check:types     # part of check:code: names and words that fit together, and the proof of that check with deliberate faults
 npm run check:skills    # agents can use the skill and the recipe. Its script says which two official tools it needs
 npm run check:engine    # the engine is that of Open Rails, unchanged
 ```
 
-Check the JavaScript. Prettier decides the layout, and ESLint finds mistakes:
+Prettier decides the layout of the JavaScript, and ESLint finds mistakes in it:
 
 ```
 npm run lint      # must pass
-npm run format    # corrects what can be corrected without thinking
+npm run format    # corrects what can be corrected without thinking, in the JavaScript and in our C#
 ```
 
 Check the types. TypeScript reads the comments in the JavaScript, the descriptions in `types/` and the content, and changes nothing. [Guide 10](docs/design/10-types.md) explains it:
@@ -178,6 +179,7 @@ node tests/slope.mjs      # the reported slope and its force agree with the trac
 node tests/drives.mjs     # every railway, train and run, from end to end
 node tests/offers.mjs     # the first screen offers what the engine finds in the files
 node tests/behaviour.mjs  # switches, signals, meetings, brakes, and smoke that follows the engine's work
+node tests/same-engine.mjs --keep       # before the code in src/ is moved: keeps a print of all that the engine says. Without --keep it compares
 node tests/own-sounds.mjs      # vehicles that bring their own sounds are heard with those
 node tests/decals.mjs          # pictures that a route lays on the ground follow every bump
 node tests/controls.mjs         # the brake lever and its keys, the camera on a chosen vehicle, and the usual light of the first screen

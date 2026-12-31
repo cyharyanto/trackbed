@@ -34,27 +34,44 @@ namespace Trackbed.Platform
 
         protected override void HashCore(byte[] array, int start, int size)
         {
-            for (var i = start; i < start + size; i++) Add(array[i]);
+            for (var i = start; i < start + size; i++)
+            {
+                Add(array[i]);
+            }
         }
 
         protected override byte[] HashFinal()
         {
             var bits = length * 8;
             Add(0x80);
-            while (length % BlockSize != BlockSize - LengthSize) Add(0);
+            while (length % BlockSize != BlockSize - LengthSize)
+            {
+                Add(0);
+            }
+
             var end = new byte[LengthSize];
             BinaryPrimitives.WriteInt64LittleEndian(end, bits);
-            foreach (var value in end) Add(value);
+            foreach (var value in end)
+            {
+                Add(value);
+            }
 
             var hash = new byte[16];
-            for (var i = 0; i < state.Length; i++) BinaryPrimitives.WriteUInt32LittleEndian(hash.AsSpan(i * 4), state[i]);
+            for (var i = 0; i < state.Length; i++)
+            {
+                BinaryPrimitives.WriteUInt32LittleEndian(hash.AsSpan(i * 4), state[i]);
+            }
+
             return hash;
         }
 
         void Add(byte value)
         {
             block[length++ % BlockSize] = value;
-            if (length % BlockSize == 0) Mix();
+            if (length % BlockSize == 0)
+            {
+                Mix();
+            }
         }
 
         void Mix()

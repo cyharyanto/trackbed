@@ -18,7 +18,7 @@ flowchart TB
   end
   subgraph worker["Worker: engine-worker.js"]
     Clock["equal steps of 1/60 s"] --> Bridge["Program.cs: what the page may call"]
-    Bridge --> Session["Session.cs: the adapter"]
+    Bridge --> Session["Session.cs: the facade, with the adapter parts behind it"]
     Session --> OR["Open Rails simulation, unedited"]
     OR --> Files["VirtualFiles.cs: files held in memory"]
   end
@@ -54,7 +54,9 @@ if more than 6 steps are still owed: forget them
 
 The last line matters. A slow device that tries to catch up gets slower, owes more, and never recovers. It is better for the train to run a little slow.
 
-**What this gives:** the same inputs give the same numbers, on any device. `tests/Parity/` proves it. It runs one drive in a browser and as an ordinary program, and compares a hash of every number of every step.
+**What this gives:** the same inputs give the same numbers, on any device. `tests/Parity/` compares them: it runs one drive in a browser and as an ordinary program, and takes a hash of every number of every step.
+
+**The exception that hid.** Open Rails looks after its signals in batches of ten or more, and ends a batch when a certain *time* has passed (`Signals.Update`). How many signals fit depends on how busy the computer is. So on a line with more than ten signals, one may change a few steps earlier in one run than in the next, and a train that waits for it leaves earlier. It stayed unnoticed until `tests/same-engine.mjs` ran the same meeting of two trains twice and got two results. That test now holds the clock still. **Whoever wants repeatable results must look for every place where a program asks what time it is.**
 
 ## Trick 3: draw a moment ago
 
@@ -75,9 +77,20 @@ Rotations need care. A rotation is stored as four numbers, a *quaternion*. The f
 
 ## What the adapter does
 
-Open Rails was made with a viewer attached. Some of its code asks the viewer a question and waits for the answer. `Session.cs` answers (`AnswerSimulation`), passes messages on, and turns objects into plain numbers. Nothing from Open Rails leaks out: the page only knows names in `StateFields` and `VehicleFields`.
+Open Rails was made with a viewer attached. Some of its code asks the viewer a question and waits for the answer. So something must stand in the viewer's place, and something must turn objects of Open Rails into plain numbers. `Session.cs` is the one class that a caller sees. Behind it, each part has one job:
 
-The viewer also *tells* the simulation things, and `Session.cs` must do that too. An example is the weather (`SetWeather`). Open Rails works out how well wheels hold the rail from how far one can see: in fog, rails are damp. If nobody sets the distance it is 0 m, which means the thickest fog, and every train loses 40 % of its grip. Nothing looks wrong, but heavy trains cannot start.
+| Part in `src/Engine/` | Its job |
+|---|---|
+| `Opening.cs` | Opens the route: an activity, a timetable or a free drive |
+| `ViewerStandIn.cs` | Answers the simulation, and keeps its messages for the page |
+| `DriverCommands.cs`, `BrakeValve.cs` | Carry out what the driver does |
+| `StateReport.cs` | This moment as a flat list of numbers. Each number stands beside its name |
+| `RailwayReport.cs`, `VehicleReport.cs`, `ForcesReport.cs` | Describe the line, the vehicles, and the forces on the train |
+| `TrackSurvey.cs` | Points along the track, for drawing it |
+
+Nothing from Open Rails leaks out: the page only knows names in `StateFields` and `VehicleFields`.
+
+The viewer also *tells* the simulation things, and the stand-in must do that too. An example is the weather (`TellWeather`). Open Rails works out how well wheels hold the rail from how far one can see: in fog, rails are damp. If nobody sets the distance it is 0 m, which means the thickest fog, and every train loses 40 % of its grip. Nothing looks wrong, but heavy trains cannot start.
 
 **How much can an engine pull?** Two limits meet. The first is grip:
 
@@ -100,7 +113,7 @@ The file of a vehicle has these two rows as `notches`. `notched()` in `tools/lib
 
 ## How a train brakes
 
-Open Rails works all this out. Our part is to describe each vehicle well (`tools/lib/railway/trains.mjs`) and to move the driver's valve rightly (`SetTrainBrake` in `Session.cs`).
+Open Rails works all this out. Our part is to describe each vehicle well (`tools/lib/railway/trains.mjs`) and to move the driver's valve rightly (`src/Engine/BrakeValve.cs`).
 
 A brake must also work when a train breaks in two. So the pipe along the train is *full* while it runs, and **letting air out** puts the brakes on.
 
@@ -132,7 +145,7 @@ Three things decide how it feels:
 - **Emptying.** All wagons let out their air at once, each through a small hole, the *release choke*. The flow falls with the pressure, so it starts fast and ends slowly: P(t) = P₀·e^(−kt).
 - **The pipe.** The distributor lets go only as fast as the pipe fills again. With one pipe, the reservoirs of all wagons drink from it too, and a long train waits. The **feed pipe** of the coal train fills them instead, so the brake pipe only carries the command.
 
-The lever of the page runs from 0 to 100 for service, and 110 is the emergency position. Open Rails enters that position only above 100 and leaves it only below 100, which is why `SetTrainBrake` asks for 99.9 when the driver wants full service.
+The lever of the page runs from 0 to 100 for service, and 110 is the emergency position. Open Rails enters that position only above 100 and leaves it only below 100, which is why `Move` in `BrakeValve.cs` asks for 99.9 when the driver wants full service.
 
 The pressures and times come from the European rules, [Decision 2006/861/EC, annex I](https://www.legislation.gov.uk/eudn/2006/861/annex/annex/I/2006-07-28). `tests/behaviour.mjs` checks them on a whole train.
 
@@ -179,7 +192,7 @@ How to read such a table, and how to make your own, is in [guide 0](0-engineerin
 
 1. *Easy.* In a browser console, run `trackbed.engine.sample()`. Find the speed and the brake pressure.
 2. *Medium.* Change the 40 ms in `engine.js` to 0, then to 300. What do you see, and what do you feel at the controls?
-3. *Medium.* Add a number to `StateFields` and `State()`, then show it on the page. `tests/Parity/compare.mjs` must still pass.
+3. *Medium.* Add a number to the table in `src/Engine/StateReport.cs`, then show it on the page. `tests/Parity/compare.mjs` must still pass.
 4. *Hard.* Send only the numbers that changed. Is it faster? Measure first, because copying a small list is very cheap.
 
 ---

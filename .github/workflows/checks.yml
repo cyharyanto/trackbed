@@ -19,7 +19,7 @@ jobs:
       matrix:
         include:
           # Code that a person can read, and without common mistakes
-          - { name: Readable code, command: check:code, node: 22 }
+          - { name: Readable code, command: check:code, node: 22, dotnet: true }
           # The engine is that of Open Rails, unchanged. Engine changes go there: see docs/open-rails.md
           - { name: No divergence from Open Rails, command: check:engine, node: 22, dotnet: true }
           # Agents can use the skill and the recipe. The official checker needs Node.js 26

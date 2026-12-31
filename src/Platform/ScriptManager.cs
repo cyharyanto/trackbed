@@ -15,7 +15,11 @@ namespace Orts.Common.Scripting
 
         public object Load(string[] pathArray, string name, string nameSpace = "ORTS.Scripting.Script")
         {
-            if (pathArray != null && !string.IsNullOrEmpty(name)) Skipped.Add(name);
+            if (pathArray != null && !string.IsNullOrEmpty(name))
+            {
+                Skipped.Add(name);
+            }
+
             return null;
         }
 

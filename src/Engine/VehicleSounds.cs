@@ -1,7 +1,9 @@
 // This file is part of Trackbed, licensed under GPLv3 or later. See src/LICENSE.
 //
-// What the sounds of a vehicle follow: numbers such as its speed, and events such as the horn. The simulation announces both to its viewer, and this listens
-// in the viewer's place. It changes nothing.
+// What the sounds of a vehicle follow: numbers such as its speed, and events such as the horn. The numbers are read when somebody asks. The events are
+// announced by each vehicle to whoever is on its list, and this puts itself there in the viewer's place. It changes nothing in how the train runs.
+//
+// Pattern: Observer, in VehicleEar. One listener for each vehicle, so that it is known who made the sound.
 
 using System;
 using System.Collections.Generic;
@@ -23,7 +25,10 @@ namespace Trackbed.Engine
 
         public Event[] Take()
         {
-            if (heard.Count == 0) return Array.Empty<Event>();
+            if (heard.Count == 0)
+            {
+                return Array.Empty<Event>();
+            }
             var all = heard.ToArray();
             heard.Clear();
             return all;
@@ -73,7 +78,14 @@ namespace Trackbed.Engine
                 ears.Remove(gone);
             }
             foreach (var car in roster.OfType<MSTSWagon>())
-                if (!ears.ContainsKey(car)) car.EventHandlers.Add(ears[car] = new VehicleEar());
+            {
+                if (!ears.ContainsKey(car))
+                {
+                    var ear = new VehicleEar();
+                    ears[car] = ear;
+                    car.EventHandlers.Add(ear);
+                }
+            }
         }
 
         /// <summary>The numbers of all vehicles, one vehicle after the other.</summary>
@@ -81,12 +93,17 @@ namespace Trackbed.Engine
         {
             var values = new double[roster.Count * fields.Length];
             for (var i = 0; i < roster.Count; i++)
-                if (roster[i] is MSTSWagon car)
-                    for (var k = 0; k < fields.Length; k++)
-                    {
-                        var value = fields[k].Read(car);
-                        values[i * fields.Length + k] = float.IsFinite(value) ? value : 0;
-                    }
+            {
+                if (roster[i] is not MSTSWagon car)
+                {
+                    continue;
+                }
+                for (var k = 0; k < fields.Length; k++)
+                {
+                    var value = fields[k].Read(car);
+                    values[i * fields.Length + k] = float.IsFinite(value) ? value : 0;
+                }
+            }
             return values;
         }
 
@@ -96,17 +113,23 @@ namespace Trackbed.Engine
         /// </summary>
         public string Events(IReadOnlyList<TrainCar> roster)
         {
-            if (!ReferenceEquals(followed, roster)) Follow(followed = roster);
-            return SoundFiles.Json(writer =>
+            if (!ReferenceEquals(followed, roster))
+            {
+                followed = roster;
+                Follow(roster);
+            }
+            return JsonText.Of(writer =>
             {
                 writer.WriteStartArray();
                 for (var i = 0; i < roster.Count; i++)
-                    if (ears.TryGetValue(roster[i], out var ear))
-                        foreach (var heard in ear.Take())
-                        {
-                            writer.WriteNumberValue(i);
-                            writer.WriteStringValue(heard.ToString());
-                        }
+                {
+                    var heard = ears.TryGetValue(roster[i], out var ear) ? ear.Take() : Array.Empty<Event>();
+                    foreach (var one in heard)
+                    {
+                        writer.WriteNumberValue(i);
+                        writer.WriteStringValue(one.ToString());
+                    }
+                }
                 writer.WriteEndArray();
             });
         }
@@ -115,9 +138,15 @@ namespace Trackbed.Engine
         public static void Describe(Utf8JsonWriter writer, MSTSWagon wagon, string folder)
         {
             var names = new[] { wagon.MainSoundFileNames, wagon.InteriorSoundFileNames, (wagon as MSTSLocomotive)?.CabSoundFileNames }
-                .Where(list => list != null).SelectMany(list => list).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase);
+                .Where(list => list != null)
+                .SelectMany(list => list)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase);
             writer.WriteStartArray("sounds");
-            foreach (var name in names) writer.WriteStringValue($@"{folder}\sound\{name}");
+            foreach (var name in names)
+            {
+                writer.WriteStringValue($@"{folder}\sound\{name}");
+            }
             writer.WriteEndArray();
         }
     }

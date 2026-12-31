@@ -1,8 +1,12 @@
 // This file is part of Trackbed, licensed under GPLv3 or later. See src/LICENSE.
 //
-// Offers the engine interface to JavaScript. web/engine-worker.js is its only caller.
+// Offers the engine interface to JavaScript. Three workers call it: web/engine-worker.js for a drive, web/route/content-worker.js to read what a route looks
+// like, and tools/lib/engine-worker.mjs for tools and tests.
+//
+// types/engine.ts describes each function, and scripts/check-types.mjs reads their names here.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices.JavaScript;
@@ -28,7 +32,7 @@ public static partial class Bridge
         foreach (var path in paths)
         {
             var file = path;
-            VirtualFiles.Add(Session.ContentFolder + "\\" + file, () => ReadFile(file));
+            VirtualFiles.Add(ContentPaths.Whole(file), () => ReadFile(file));
         }
     }
 
@@ -42,13 +46,19 @@ public static partial class Bridge
 
     static void Open(string options, byte[] saved)
     {
-        try { session = new Session(SessionOptions.FromJson(options), saved); }
+        try
+        {
+            session = new Session(SessionOptions.FromJson(options), saved);
+        }
         catch (Exception error)
         {
             Trace.TraceError(error.ToString());
             // Open Rails wraps the cause in errors that only name the file. JavaScript is given one message, so it gets them all.
-            var reasons = new System.Collections.Generic.List<string>();
-            for (var reason = error; reason != null; reason = reason.InnerException) reasons.Add(reason.Message);
+            var reasons = new List<string>();
+            for (var reason = error; reason != null; reason = reason.InnerException)
+            {
+                reasons.Add(reason.Message);
+            }
             throw new InvalidOperationException(string.Join(": ", reasons.Distinct()), error);
         }
     }
@@ -75,16 +85,16 @@ public static partial class Bridge
     [JSExport] public static void Step(double seconds) => session.Step(seconds);
     [JSExport] public static bool Command(string name, double value) => session.Command(name, value);
 
-    // What things look like. These need no session. web/content-worker.js calls them.
-    [JSExport] public static void PrepareScenery() => Scenery.Prepare();
-    [JSExport] public static string Offered() => Scenery.Offered();
-    [JSExport] public static string Runs(string route) => Scenery.Runs(route);
-    [JSExport] public static byte[] Shape(string path, bool still) => Scenery.Shape(path, still);
-    [JSExport] public static string World(string route, string file) => Scenery.World(route, file);
-    [JSExport] public static string Sound(string file) => SoundFiles.Read(Session.ContentFolder + "\\" + file);
-    [JSExport] public static string TrackSounds(string file) => SoundFiles.Track(Session.ContentFolder + "\\" + file);
-    [JSExport] public static string Ground(string file) => Scenery.Ground(file);
-    [JSExport] public static string GroundName(int tileX, int tileZ, int size) => Scenery.GroundName(tileX, tileZ, size);
+    // What a folder holds and what things look like. These need no session.
+    [JSExport] public static void PrepareScenery() => FileCustoms.Follow();
+    [JSExport] public static string Offered() => Offers.RoutesAndTrains();
+    [JSExport] public static string Runs(string route) => Offers.Runs(route);
+    [JSExport] public static byte[] Shape(string path, bool still) => ShapeReader.Read(path, still);
+    [JSExport] public static string World(string route, string file) => WorldReader.Read(route, file);
+    [JSExport] public static string Sound(string file) => SoundFiles.Read(ContentPaths.Whole(file));
+    [JSExport] public static string TrackSounds(string file) => SoundFiles.Track(ContentPaths.Whole(file));
+    [JSExport] public static string Ground(string file) => GroundReader.Read(file);
+    [JSExport] public static string GroundName(int tileX, int tileZ, int size) => GroundReader.NameAt(tileX, tileZ, size);
 
     /// <summary>The scripted drive used to compare platforms. See tests/Parity.</summary>
     [JSExport] public static string ScriptedDrive(double seconds) => new ScriptedDrive(session).Run(seconds, print: false);

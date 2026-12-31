@@ -120,20 +120,20 @@ function wordsOf(program, name) {
 const NAMES_IN_CSHARP = [
   {
     type: 'StateNumbers',
-    file: 'src/Engine/Session.cs',
-    list: /string\[\] StateFields =\s*\{([^}]*)\}/,
-    each: /"(\w+)"/g,
+    file: 'src/Engine/StateReport.cs',
+    list: / trainNumbers =\s*\{([\s\S]*?)\n\s*\};/,
+    each: /\("(\w+)", now =>/g,
   },
   {
     type: 'VehicleNumbers',
-    file: 'src/Engine/Session.cs',
+    file: 'src/Engine/StateReport.cs',
     list: /string\[\] VehicleFields =\s*\{([^}]*)\}/,
     each: /"(\w+)"/g,
   },
   {
     type: 'Commands',
-    file: 'src/Engine/Session.cs',
-    list: /public bool Command\(([\s\S]*?)default: return false/,
+    file: 'src/Engine/DriverCommands.cs',
+    list: /public bool Command\(([\s\S]*?)default:\s*return false/,
     each: /case "(\w+)"/g,
   },
   {

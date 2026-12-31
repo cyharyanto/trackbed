@@ -4,7 +4,7 @@
 
 **Question:** a player has a route made for Open Rails on their own device. How is it drawn without a server and without uploading it?
 
-**Code:** `src/Engine/Scenery.cs`, `src/Engine/SoundFiles.cs`, `src/Engine/VehicleSounds.cs`, `web/route/`, `web/faults.js`, `web/shell/libraries.js`, `web/shell/remember.js`
+**Code:** `src/Engine/`: `Offers.cs` (what a folder has), `ShapeReader.cs`, `WorldReader.cs`, `GroundReader.cs`, `SoundFiles.cs`, `VehicleSounds.cs`. `web/route/`, `web/faults.js`, `web/shell/libraries.js`, `web/shell/remember.js`
 
 ## Two engines at once
 
@@ -15,7 +15,7 @@ flowchart TB
     Sim["Open Rails simulation"]
   end
   subgraph w2["Worker 2: reads"]
-    Read["Open Rails file readers, through Scenery.cs"]
+    Read["Open Rails file readers, through ShapeReader.cs, WorldReader.cs and GroundReader.cs"]
     Pic["pictures.js: textures"]
   end
   Folder --> Sim

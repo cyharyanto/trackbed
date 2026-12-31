@@ -3,7 +3,7 @@
 // Where railways come from: the site itself, or a folder on the person's device. Both answer the same questions, so there is one first screen.
 //
 //   routes          [{ file, name, about }]
-//   offer(route)    { trains, paths, activities, timetables, weathers, seasons }, in the words of src/Engine/Scenery.cs
+//   offer(route)    { trains, paths, activities, timetables, weathers, seasons }, in the words of src/Engine/Offers.cs
 //                   seasons: whether the land looks different through the year
 //   engineFiles     what the engine needs to open a drive
 //   reader          reads shapes and pictures of a person's own files, or null

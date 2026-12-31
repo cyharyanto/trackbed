@@ -1,12 +1,12 @@
 // This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
 //
-// What passes between the page, its worker and the engine. Names, types and units are those of src/Engine/Session.cs and
+// What passes between the page, its worker and the engine. Names, types and units are those of src/Engine/ and of
 // src/Hosts/Browser/Program.cs. Only the type checker reads this file: the browser never sees it. docs/design/10-types.md explains it.
 
 /** East, up and south of the place where the train began, in metres. */
 export type Point = [x: number, y: number, z: number];
 
-/** The numbers at the start of State(), by name: Session.StateFields. Pressures are above that of the air outside. */
+/** The numbers at the start of State(), by name: StateReport.StateFields. Pressures are above that of the air outside. */
 export interface StateNumbers {
   /** Seconds since midnight. */
   time: number;
@@ -60,7 +60,7 @@ export interface StateNumbers {
   pipeFlow: number;
 }
 
-/** The numbers of each vehicle, by name: Session.VehicleFields. */
+/** The numbers of each vehicle, by name: StateReport.VehicleFields. */
 export interface VehicleNumbers {
   /** Metres: the place of the vehicle, as in Point. */
   x: number;
@@ -125,7 +125,7 @@ export interface SessionOptions {
   settings?: Record<string, string | number | boolean>;
 }
 
-/** What a driver can do, and what `value` means for each: Session.Command. */
+/** What a driver can do, and what `value` means for each: DriverCommands.Command. */
 export interface Commands {
   /** Percent, 0 to 100. */
   throttle: number;
@@ -189,7 +189,7 @@ export interface Signal {
   heading: number;
 }
 
-/** What stays the same during a drive, as Session.Railway() writes it. */
+/** What stays the same during a drive, as RailwayReport.cs writes it. */
 export interface RailwayReport {
   interfaceVersion: number;
   name: string;
@@ -264,7 +264,7 @@ export interface Eye {
   picture?: string;
 }
 
-/** One vehicle, as Session.Roster() describes it. */
+/** One vehicle, as VehicleReport.cs describes it. */
 export interface VehicleReport {
   /** Whether it belongs to the player's train. */
   player: boolean;
@@ -326,7 +326,7 @@ export type RosterVehicle<Vehicle = VehicleReport> = Vehicle & {
   look?: unknown;
 };
 
-/** Session.Details(): what the player's train is doing. Motive and gravity forces push it on when they are more than nothing. */
+/** ForcesReport.cs: what the player's train is doing. Motive and gravity forces push it on when they are more than nothing. */
 export interface Details {
   /** The mode of signalling, in the words of Open Rails. */
   control: string;
@@ -482,7 +482,7 @@ export interface Bridge {
   /** The numbers of StateFields, then those of VehicleFields for each vehicle. */
   State(): Float64Array;
   Step(seconds: number): void;
-  /** Whether the name is known, and for a switch whether it moved. */
+  /** False if nothing came of it: an unknown name, a switch that did not move, or a lever that only a steam engine has. */
   Command(name: CommandName, value: number): boolean;
   PrepareScenery(): void;
   Offered(): string;
