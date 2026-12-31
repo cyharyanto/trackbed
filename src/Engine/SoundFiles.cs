@@ -3,9 +3,7 @@
 // Reads the sound files (.sms) of a route and its trains with Open Rails' own file reader, and hands them over as JSON. web/route/sounds.js plays them.
 
 using System;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 using Orts.Formats.Msts;
 
@@ -20,28 +18,20 @@ namespace Trackbed.Engine
         {
             var group = new SoundManagmentFile(path).Tr_SMS?.ScalabiltyGroups.FirstOrDefault(group => group.DetailLevel <= MostDetail);
             if (group?.Streams == null || group.Activation == null) return "null";
-            return Json(writer => Write(writer, group));
+            return JsonText.Of(writer => Write(writer, group));
         }
 
         /// <summary>The sounds of the track itself, inside and outside a vehicle: the first kind of track that the route names.</summary>
         public static string Track(string path)
         {
             var track = new TrackTypesFile(path).FirstOrDefault();
-            return Json(writer =>
+            return JsonText.Of(writer =>
             {
                 writer.WriteStartArray();
                 writer.WriteStringValue(track?.InsideSound);
                 writer.WriteStringValue(track?.OutsideSound);
                 writer.WriteEndArray();
             });
-        }
-
-        // Written by hand, because the web build leaves out the part of .NET that turns any object into JSON.
-        internal static string Json(Action<Utf8JsonWriter> write)
-        {
-            using var stream = new MemoryStream();
-            using (var writer = new Utf8JsonWriter(stream)) write(writer);
-            return Encoding.UTF8.GetString(stream.ToArray());
         }
 
         static void Write(Utf8JsonWriter writer, ScalabiltyGroup group)

@@ -1,7 +1,7 @@
 // This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
 //
 // What the first screen can offer on a railway, in the words that the engine uses for a person's own folder: see Offered() and Runs() in
-// src/Engine/Scenery.cs. It is written into the index, so that the page need not start the engine to ask. tests/offers.mjs compares the two.
+// src/Engine/Offers.cs. It is written into the index, so that the page need not start the engine to ask. tests/offers.mjs compares the two.
 
 import { meetingOf } from './meeting.mjs';
 import { pathsOf } from './route-files.mjs';

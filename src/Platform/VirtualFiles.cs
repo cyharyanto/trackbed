@@ -1,8 +1,10 @@
 // This file is part of Trackbed, licensed under GPLv3 or later. See src/LICENSE.
 //
 // Open Rails reads content through System.IO with Windows paths. The browser has no such file system,
-// so Aliases.cs points File, Directory, Path and StreamReader at the types below. Paths are matched without
+// so Aliases.cs points File, Directory, Path, StreamReader and FileStream at the types below. Paths are matched without
 // regard to case, as on Windows, and content is read only when Open Rails asks for it.
+//
+// Pattern: Proxy, in VirtualFiles. It has the name of every file from the start, and fetches the bytes when one is opened.
 
 using System;
 using System.Collections.Generic;
@@ -23,8 +25,6 @@ namespace Trackbed.Platform
 
         /// <summary>Paths Open Rails asked for that do not exist.</summary>
         public static readonly HashSet<string> Missing = new();
-
-        public static int FilesRead { get; private set; }
 
         public static void Add(string path, Func<byte[]> read)
         {
@@ -59,7 +59,6 @@ namespace Trackbed.Platform
                 Missing.Add(key);
                 throw new SystemIO.FileNotFoundException(path, path);
             }
-            FilesRead++;
             return entry.Read();
         }
 

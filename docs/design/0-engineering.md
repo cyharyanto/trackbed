@@ -63,7 +63,7 @@ sequenceDiagram
   participant K as Shell: keys.js, controls.js
   participant E as Page side: engine.js
   participant W as Worker: engine-worker.js
-  participant B as Adapter: Program.cs, Session.cs
+  participant B as Adapter: Program.cs, src/Engine/
   participant O as Open Rails
   K->>E: command("throttle", 12.5)
   E->>W: message { type: "command", name, value }
@@ -158,7 +158,7 @@ There is seldom one right answer. There are choices with different prices. An en
 | Everything in the browser, only static files | A server that simulates | Free to host, works without a connection, a player's files never leave the device | The player's own machine must be fast enough | Several people drive together |
 | Generate land, trains and sound | Store models, pictures and recordings | A railway is some hundred kilobytes, not some hundred megabytes, and one better rule improves every railway | Hard to get right. A rule makes every tree a little wrong at once | A thing cannot be described in numbers |
 | Numbers in files, apart from the code | Numbers in the code | New trains without programming, and no train is a special case | Files need a format, checks and a guide | There were only ever one train |
-| Equal time steps | Steps as long as the last frame took | The same input always gives the same drive. So a drive can be repeated, and two machines compared | A slow device runs slow, and does not skip | Nobody needed to repeat anything |
+| Equal time steps | Steps as long as the last frame took | The same input gives the same drive, with one exception that [guide 1](1-engine.md) names. So a drive can be repeated, and two machines compared | A slow device runs slow, and does not skip | Nobody needed to repeat anything |
 | Go on without a broken part | Stop with an error | A missing deer should not end a journey | A fault can hide, so each is listed for the player | The part decides how trains behave: then it must stop |
 
 Look at the fifth row. Equal steps were chosen for truth, and then replays, saved drives and exact comparisons came almost for free. Good decisions keep paying. Bad ones do too, in the other direction.

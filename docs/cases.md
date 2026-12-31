@@ -41,7 +41,7 @@ The weight was right, and the grip was wrong. The page had left out how far one 
 - "Nothing was set" is also a value. Look at what a program assumes when you say nothing.
 - The fault touched *every* train. The workaround would have hidden it in one.
 
-**Look at** `SetWeather` in `src/Engine/Session.cs`.
+**Look at** `TellWeather` in `src/Engine/ViewerStandIn.cs`.
 </details>
 
 ## 2. One floating carriage

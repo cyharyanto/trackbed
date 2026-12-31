@@ -59,8 +59,8 @@ export function draw(structures) {
   ],
   [
     'a number of the state under another name in C#',
-    /Session\.cs: engineRevs is missing in StateNumbers/,
-    () => broken('src/Engine/Session.cs', '"engineSpeed"', '"engineRevs"'),
+    /StateReport\.cs: engineRevs is missing in StateNumbers/,
+    () => broken('src/Engine/StateReport.cs', '"engineSpeed"', '"engineRevs"'),
   ],
   [
     'a function of the engine under another name in C#',

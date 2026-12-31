@@ -124,7 +124,7 @@ A **cast**, such as `/** @type {Climate} */ (thing)`, tells the checker to belie
 
 ## Across to C#
 
-TypeScript cannot read C#. The engine sends its names as text, so the checker has to believe a cast there as well. That is one place where a mistake could still hide. `scripts/check-types.mjs` closes it: it reads the lists of names in `Session.cs` and `Program.cs`, and compares them with the types. It compares names only. That a number is in pascals was read in the source by a person.
+TypeScript cannot read C#. The engine sends its names as text, so the checker has to believe a cast there as well. That is one place where a mistake could still hide. `scripts/check-types.mjs` closes it: it reads the lists of names in `StateReport.cs`, `DriverCommands.cs` and `Program.cs`, and compares them with the types. It compares names only. That a number is in pascals was read in the source by a person.
 
 ## Why this way
 

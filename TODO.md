@@ -130,12 +130,15 @@ The page draws the ground, the things placed on it, the trains and the cab from 
 - [ ] Loudness of compressors and brake air is set by estimate. No recording of a modern locomotive's compressor was found, so its tones are those of a workshop compressor
 - [ ] Find the brake pipe pressure of the real coal train. It is said not to be the usual 5 kg/cm2
 - [ ] Review by a competent person, against what the menu and the viewer of Open Rails do:
-  - moving the brake valve: `SetTrainBrake` in `src/Engine/Session.cs`, with full service and the emergency position
-  - reading the notches of the power lever: `PlacesOf` in `src/Engine/Session.cs`
-  - `SetWeather` in `src/Engine/Session.cs`, which tells the simulation the visibility. Compare the grip with desktop Open Rails first
-  - starting an activity, a timetable or a free drive with a season, weather and settings: `src/Engine/SessionOptions.cs` and `Session.Begin`
+  - moving the brake valve: `src/Engine/BrakeValve.cs`, with full service and the emergency position
+  - reading the notches of the power lever: `PlacesOf` in `src/Engine/VehicleReport.cs`
+  - `TellWeather` in `src/Engine/ViewerStandIn.cs`, which tells the simulation the visibility. Compare the grip with desktop Open Rails first
+  - starting an activity, a timetable or a free drive with a season, weather and settings: `src/Engine/SessionOptions.cs` and `src/Engine/Opening.cs`
   - saving and resuming: `Session.Save` and `Session.Resume`
   - `src/Platform/Md5.cs`, which .NET lacks in a browser. Open Rails names cache files by it
+- [ ] A replay can differ from the drive on a line with more than ten signals: Open Rails updates them in batches that end by the clock of the computer (`Signals.Update`). Three of the four railways have more. A person can take this to Open Rails, with `tests/same-engine.mjs` as evidence
+- [ ] After a resumed drive, the count of how far each vehicle has rolled begins at 0 again: `travelled` in `src/Engine/StateReport.cs`
+- [ ] Asking for a signal behind the train fails with an error where Open Rails keeps no route there: `signalPermission` in `src/Engine/DriverCommands.cs`
 - [ ] A resumed drive goes on at the same place and speed, but Open Rails does not save how far the pull had been built up
 - [ ] Steam at miniature size: Open Rails uses fixed rod weights, so wheel weight swings too much, and steam use goes negative, so the boiler does not lose steam. The small wheels turn over six times a second, which 60 steps a second sample too coarsely, so the pull jumps
 - [ ] A results comparison with the released Open Rails application
@@ -189,7 +192,7 @@ What there is: `tests/` covers drives, brakes, signals, sound, the first screen 
 - [ ] The first readers of the engine's state: `web/stats.js`, `web/plan.js`, `web/shell/readings.js`, `web/shell/controls.js`, `web/shell/drive.js`, `web/shell/listening.js`, `web/view/world.js`. Most fill themselves with `Object.assign(this, { ... })`, which hides their fields. Each has to name its fields first. Until then a wrong name there is not found
 - [ ] The readers of a landscape: `web/view/land/` and `web/view/structures/`, with `trackbed-scenery.json`, which `web/view/scenery.js` reads
 - [ ] Looks, sounds, vehicles and couplings have no types. `web/view/vehicle/format.js` and `web/voices.js` check looks and sounds when they are read. Nothing checks the words of a vehicle
-- [ ] The messages between the page and `web/route/content-worker.js`, and what `src/Engine/Scenery.cs` writes
+- [ ] The messages between the page and `web/route/content-worker.js`, and what the readers of a person's own folder in `src/Engine/` write
 - [ ] Of the JSON that the engine writes, such as `Railway()`, `Roster()` and `Details()`, the names were read in the C# source by a person. A check compares only the state, the vehicles, the commands and the functions
 
 **Found by the types**, in `web/view/land/planting.js`

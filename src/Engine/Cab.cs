@@ -14,7 +14,8 @@ namespace Trackbed.Engine
 {
     static class Cab
     {
-        static readonly HashSet<CABViewControlTypes> ByShare = new()
+        /// <summary>Levers and valves that say how far they are open, from 0 to 1. The picture with the nearest share is shown.</summary>
+        static readonly HashSet<CABViewControlTypes> ShownByShare = new()
         {
             CABViewControlTypes.ENGINE_BRAKE, CABViewControlTypes.BRAKEMAN_BRAKE, CABViewControlTypes.TRAIN_BRAKE, CABViewControlTypes.REGULATOR,
             CABViewControlTypes.CUTOFF, CABViewControlTypes.BLOWER, CABViewControlTypes.DAMPERS_FRONT, CABViewControlTypes.STEAM_HEAT,
@@ -23,17 +24,20 @@ namespace Trackbed.Engine
             CABViewControlTypes.DYNAMIC_BRAKE, CABViewControlTypes.DYNAMIC_BRAKE_DISPLAY, CABViewControlTypes.CP_HANDLE, CABViewControlTypes.CPH_DISPLAY,
         };
 
-        static IEnumerable<CabViewControl> Controls(MSTSLocomotive engine) =>
-            engine.CabViewList.Count > 0 ? (IEnumerable<CabViewControl>)engine.CabViewList[0].CVFFile?.CabViewControls ?? Array.Empty<CabViewControl>() : Array.Empty<CabViewControl>();
+        static IEnumerable<CabViewControl> Controls(MSTSLocomotive engine)
+        {
+            var file = engine.CabViewList.Count > 0 ? engine.CabViewList[0].CVFFile : null;
+            return (IEnumerable<CabViewControl>)file?.CabViewControls ?? Array.Empty<CabViewControl>();
+        }
 
-        public static void Describe(Utf8JsonWriter writer, MSTSLocomotive engine, Func<string, string> within)
+        public static void Describe(Utf8JsonWriter writer, MSTSLocomotive engine)
         {
             writer.WriteStartArray();
             foreach (var control in Controls(engine))
             {
                 writer.WriteStartObject();
                 writer.WriteString("type", control.ControlType.Type.ToString());
-                writer.WriteString("picture", string.IsNullOrEmpty(control.ACEFile) ? "" : within(control.ACEFile));
+                writer.WriteString("picture", string.IsNullOrEmpty(control.ACEFile) ? "" : ContentPaths.Within(control.ACEFile));
                 Numbers(writer, "box", control.PositionX, control.PositionY, control.Width, control.Height);
                 Numbers(writer, "range", control.MinValue, control.MaxValue);
                 writer.WriteString("style", control.ControlStyle.ToString());
@@ -56,7 +60,14 @@ namespace Trackbed.Engine
                         break;
                     case CVCDigital digital:
                         writer.WriteString("kind", digital is CVCDigitalClock ? "clock" : "digital");
-                        Numbers(writer, "digits", digital.LeadingZeros, digital.Accuracy, digital.AccuracySwitch, digital.Justification, digital.FontSize, digital.FontStyle, digital.Rotation);
+                        Numbers(writer, "digits",
+                            digital.LeadingZeros,
+                            digital.Accuracy,
+                            digital.AccuracySwitch,
+                            digital.Justification,
+                            digital.FontSize,
+                            digital.FontStyle,
+                            digital.Rotation);
                         Colour(writer, "above", digital.PositiveColor);
                         Colour(writer, "below", digital.NegativeColor);
                         break;
@@ -80,26 +91,59 @@ namespace Trackbed.Engine
             return control is CVCWithFrames frames ? Picture(engine, frames, value) : value;
         }).ToArray();
 
+        /// <summary>Which of its pictures an instrument shows, counted from 0.</summary>
         static double Picture(MSTSLocomotive engine, CVCWithFrames control, float value)
         {
-            var type = control.ControlType.Type;
-            var index = type == CABViewControlTypes.DYNAMIC_BRAKE && engine.DynamicBrakeController != null && !engine.HasSmoothStruc ? engine.DynamicBrakeController.CurrentNotch
-                : type is CABViewControlTypes.CP_HANDLE or CABViewControlTypes.CPH_DISPLAY ? Nearest(control, engine.GetCombinedHandleValue(false))
-                : type == CABViewControlTypes.FRICTION_BRAKING ? value > 0.001 ? 1 : 0
-                : ByShare.Contains(type) ? Nearest(control, value) : (int)value;
-            if (control is CVCDiscrete lever and not CVCSignal && lever.Positions.Count == control.Values.Count && index >= 0 && index < lever.Positions.Count) index = lever.Positions[index];
+            var index = PictureFor(engine, control, value);
+            // Some levers name the picture of each of their positions.
+            if (control is CVCDiscrete lever and not CVCSignal && lever.Positions.Count == control.Values.Count && index >= 0 && index < lever.Positions.Count)
+            {
+                index = lever.Positions[index];
+            }
             return Math.Clamp(index, 0, Math.Max(0, control.FramesCount - 1));
+        }
+
+        static int PictureFor(MSTSLocomotive engine, CVCWithFrames control, float value)
+        {
+            var type = control.ControlType.Type;
+            switch (type)
+            {
+                case CABViewControlTypes.DYNAMIC_BRAKE when engine.DynamicBrakeController != null && !engine.HasSmoothStruc:
+                    return engine.DynamicBrakeController.CurrentNotch;
+                case CABViewControlTypes.CP_HANDLE:
+                case CABViewControlTypes.CPH_DISPLAY:
+                    return Nearest(control, engine.GetCombinedHandleValue(false));
+                case CABViewControlTypes.FRICTION_BRAKING:
+                    return value > 0.001 ? 1 : 0;
+                default:
+                    return ShownByShare.Contains(type) ? Nearest(control, value) : (int)value;
+            }
         }
 
         // The picture whose own value is nearest. Without values, the pictures are spread evenly.
         static int Nearest(CVCWithFrames control, float share)
         {
-            if (share > 1) share /= 100;
-            if (control.MinValue != control.MaxValue) share = Math.Clamp(share, (float)control.MinValue, (float)control.MaxValue);
+            if (share > 1)
+            {
+                share /= 100; // it was given in percent
+            }
+            var hasRange = control.MinValue != control.MaxValue;
+            if (hasRange)
+            {
+                share = Math.Clamp(share, (float)control.MinValue, (float)control.MaxValue);
+            }
             if (control.Values.Count <= 1)
-                return control.MaxValue != control.MinValue ? (int)(control.FramesCount * share / (control.MaxValue - control.MinValue)) : 0;
+            {
+                return hasRange ? (int)(control.FramesCount * share / (control.MaxValue - control.MinValue)) : 0;
+            }
             var best = 0;
-            for (var i = 1; i < control.Values.Count; i++) if (Math.Abs(control.Values[i] - share) < Math.Abs(control.Values[best] - share)) best = i;
+            for (var i = 1; i < control.Values.Count; i++)
+            {
+                if (Math.Abs(control.Values[i] - share) < Math.Abs(control.Values[best] - share))
+                {
+                    best = i;
+                }
+            }
             return control.Reversed ? control.Values.Count - 1 - best : best;
         }
 
@@ -108,7 +152,10 @@ namespace Trackbed.Engine
         static void Numbers(Utf8JsonWriter writer, string name, params double[] values)
         {
             writer.WriteStartArray(name);
-            foreach (var value in values) writer.WriteNumberValue(double.IsFinite(value) ? value : 0);
+            foreach (var value in values)
+            {
+                writer.WriteNumberValue(double.IsFinite(value) ? value : 0);
+            }
             writer.WriteEndArray();
         }
     }

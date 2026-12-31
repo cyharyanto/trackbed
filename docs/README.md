@@ -18,7 +18,7 @@ You need to be able to program a little. An AI may help you with the code. These
 | **Software design** | How do large programs stay possible to change? | [Thinking like an engineer](design/0-engineering.md): parts, contracts, decisions, patterns | `web/shell/drive.js` | Follow one key press through all parts |
 | **Interfaces** | How do JavaScript and C# understand each other? | [The four contracts](design/0-engineering.md#the-four-contracts) and [Engine](design/1-engine.md) | `src/Hosts/Browser/Program.cs`, `web/engine-worker.js` | List every message that crosses a border |
 | **Data types** | How can a program find a mistake before it runs? | [Data types](design/10-types.md): units, nothing and `null`, one of several | `types/engine.ts`, `tests/types.mjs` | Take one word out of a railway, and read what the checker says |
-| **Old files, new uses** | How does one read formats from 2001 without changing them? | [A person's own folder](design/6-own-folder.md) | `src/Engine/Scenery.cs` | Open a folder of your own |
+| **Old files, new uses** | How does one read formats from 2001 without changing them? | [A person's own folder](design/6-own-folder.md) | `src/Engine/ShapeReader.cs` | Open a folder of your own |
 | **Proof** | How does a program know that a railway is good? Who checks the checks? | [Checks](design/7-checks.md) | `tests/validator.mjs` | Break a railway on purpose |
 | **Working with others** | How does one build on other people's work, fairly? | [Working with Open Rails](open-rails.md), [`CREDITS.md`](../CREDITS.md) | [`AGENTS.md`](../AGENTS.md) | Find out why a "free" file may still be forbidden |
 

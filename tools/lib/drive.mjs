@@ -1,6 +1,7 @@
 // This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
 //
-// Drives a train through the engine interface alone, as a person at the page does, and notes what happened.
+// Drives a train through the engine interface alone, as a person at the page does, and notes what happened. src/Engine/SignalDriver.cs has the same cautious
+// driver for the command line: a change to one belongs in the other too.
 
 // @ts-check
 
