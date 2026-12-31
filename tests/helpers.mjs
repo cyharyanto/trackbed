@@ -60,5 +60,16 @@ for (const [route, consist] of RAILWAYS) {
       ...[page, worker].map(g => finish(g.patch(...at(96 * k), 0.15, 96 * k, k))),
     );
   }
+  // Things with functions of their own are where a parcel can go wrong. A railway may have none of a kind.
+  const special = {
+    'a rice field': [...(land.terraces?.plots.values() ?? [])][0],
+    'a town': land.towns[0],
+    'a dam': land.dams[0],
+    'a village': land.villages[0],
+  };
+  for (const [name, thing] of Object.entries(special).filter(([, found]) => found)) {
+    const at = [Math.floor(thing.x / land.square), Math.floor(thing.z / land.square)];
+    compare(`${route}, the square of ${name}`, ...[page, worker].map(g => finish(g.square(...at))));
+  }
 }
 process.exitCode = failed ? 1 : 0;

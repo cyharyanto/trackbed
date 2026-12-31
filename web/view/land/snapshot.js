@@ -9,7 +9,10 @@ import { Earth } from './earth.js';
 import { Terraces } from './rice-fields.js';
 import { Plan } from './towns.js';
 
-/** The classes that may be in a land. One that is missing here is refused, because its functions would be gone without a word. */
+/**
+ * The classes that may be in a land. One that is missing here is refused, because its functions would be gone without a word. They have no private
+ * functions, those with a # before the name: nobody can give them back to a thing that was not made by its own class.
+ */
 const CLASSES = { Cover, Plan, Terraces };
 const CLASS = '#class';
 

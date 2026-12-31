@@ -126,7 +126,7 @@ sequenceDiagram
 
 **One recipe, two kitchens.** The page and the worker run the same `Grower`. Where a device has fewer than four cores, or a worker does not start, the page cooks itself, a few milliseconds at a time as above. That works only if both give the same land. Otherwise a tree would jump when one takes over from the other. So chance comes from the place and never from the moment, and `tests/helpers.mjs` compares both, number for number.
 
-**What a message forgets.** A message carries numbers, texts and lists. It carries no functions, and an object arrives without its class. `snapshot.js` notes the classes and gives them back on the other side. A class that it does not know is refused at once. Without that, the ground of a town would have been missing one function, and that is how the test found it.
+**What a message forgets.** A message carries numbers, texts and lists. It carries no functions, and an object arrives without its class. `snapshot.js` notes the classes and gives them back on the other side. A class that it does not know is refused at once. The first try lost the functions of a town, and the test found it. The second lost the *private* functions of the rice fields, which no one can give back, and the test missed it: neither of its two squares had rice. The page made the land alone then, and only a line in the list of faults told. **Test where the unusual things are.**
 
 **Few questions at a time.** What waits in a worker cannot be put in another order any more. So the page asks for two squares or 24 cells of grass, and chooses anew when they come. Grass has a worker of its own, because a square takes long and grass must not wait behind it.
 

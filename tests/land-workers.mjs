@@ -39,13 +39,17 @@ const isWhole = ({ squares, cells, drawn, patches }) =>
   squares > 40 && cells > 100 && drawn > 1000 && patches > 10;
 
 /** prepare: changes the browser before the drive. expected: { helped, told }. */
-async function drive(name, expected, prepare = async () => {}) {
+async function drive(
+  name,
+  expected,
+  { prepare = async () => {}, route = 'WattleCreek', consist = 'branch-steam' } = {},
+) {
   const browser = await openBrowser({ width: 640, height: 360 });
   try {
     await prepare(browser.context);
     const { page, errors } = await startDrive(browser, {
-      route: 'WattleCreek',
-      consist: 'branch-steam',
+      route,
+      consist,
       light: 'day',
       level: 'medium',
     });
@@ -76,13 +80,26 @@ async function drive(name, expected, prepare = async () => {}) {
   }
 }
 
-await drive('with workers', { helped: true, told: false });
-await drive('with two cores', { helped: false, told: false }, context =>
-  context.addInitScript(() => {
-    Object.defineProperty(navigator, 'hardwareConcurrency', { value: 2 });
-  }),
+for (const [route, consist] of [
+  ['WattleCreek', 'branch-steam'],
+  ['Gilas', 'coal-loaded'],
+  ['PossumPark', 'ride-on-steam'],
+]) {
+  await drive(`${route} with workers`, { helped: true, told: false }, { route, consist });
+}
+await drive(
+  'with two cores',
+  { helped: false, told: false },
+  {
+    prepare: context =>
+      context.addInitScript(() => {
+        Object.defineProperty(navigator, 'hardwareConcurrency', { value: 2 });
+      }),
+  },
 );
-await drive('with workers that do not start', { helped: false, told: true }, context =>
-  context.route('**/land-worker.js', route => route.abort()),
+await drive(
+  'with workers that do not start',
+  { helped: false, told: true },
+  { prepare: context => context.route('**/land-worker.js', route => route.abort()) },
 );
 process.exitCode = failed ? 1 : 0;
