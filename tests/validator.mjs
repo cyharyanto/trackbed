@@ -12,7 +12,10 @@ import { join } from 'node:path';
 import {
   SpaceCheck,
   checkBuildings,
+  checkHouses,
+  checkTerraces,
   checkTownBuildings,
+  checkVillages,
   checkTownPlan,
   checkDams,
   checkCredit,
@@ -34,7 +37,9 @@ import { EngineSession, root, together } from '../tools/lib/engine.mjs';
 import {
   THREE,
   buildFarms,
+  FOOT,
   buildTownThings,
+  sampleHouses,
   buildScene,
   describe,
   finish,
@@ -46,7 +51,10 @@ import { levelPlaces, placeScenery } from '../web/view/scenery.js';
 import { validate } from '../tools/validate.mjs';
 import { inFull } from '../web/likes.js';
 import { borrowedPeople } from '../web/view/land/climate.js';
+import { Cover } from '../web/view/land/cover.js';
+import { Terraces } from '../web/view/land/rice-fields.js';
 import { townSites } from '../web/view/land/towns.js';
+import { villageHouses } from '../web/view/land/villages.js';
 
 const wanted = process.argv[2] ?? '';
 const route = 'PossumPark';
@@ -324,6 +332,98 @@ example(
     damsAfter(({ farmland: { dams, sheds } }) => {
       sheds.push({ x: dams[0].x, z: dams[0].z });
     }),
+);
+
+// --- the villages and fields of a real place ---
+const tropics = inFull(
+  JSON.parse(readFileSync(join(root, 'template', 'climates', 'wet-tropics.json'), 'utf8')),
+  { 'dry-gum-country': country },
+  'climate',
+);
+const hillside = () => {
+  const land = {
+    seed: 7,
+    far: Array.from({ length: 9 }, (_, i) => [0, 0, i * 160]),
+    level: [],
+    climate: tropics,
+    cover: new Cover({ x: -600, z: -300, step: 60, columns: 30, rows: 40 }, 'f1200'),
+    worked: x => x * 0.03,
+    height: (x, z) => land.terraces?.shape(x, z, land.worked(x)) ?? land.worked(x),
+    isWet: () => false,
+    isClear: () => true,
+    nearest: x => ({ distance: Math.abs(x), height: 0, kind: 0 }),
+  };
+  land.terraces = new Terraces(tropics.rice).lay(
+    { ...land, terraces: null, height: land.worked },
+    [],
+  );
+  return land;
+};
+example(
+  'a rice field on sloping ground',
+  'a rice field',
+  () => checkTerraces(hillside(), [...hillside().terraces.plots.values()]),
+  () => {
+    const land = hillside();
+    const plots = [...land.terraces.plots.values()];
+    land.terraces = null;
+    return checkTerraces(land, plots);
+  },
+);
+const settled = change => {
+  const land = hillside();
+  const houses = [
+    { x: 40, z: 100, heading: 0.3, long: 11, deep: 8 },
+    { x: 60, z: 180, heading: 1, long: 16, deep: 15 },
+    { x: 48, z: 260, heading: 2, long: 6, deep: 4 },
+  ];
+  const roads = [
+    {
+      kind: 'main',
+      points: [
+        [25, 0],
+        [25, 400],
+      ],
+    },
+  ];
+  land.villages = villageHouses(land, { houses, roads }).map(house => ({
+    ...house,
+    floor: land.height(house.x, house.z) + 0.4,
+  }));
+  change?.(land.villages);
+  return land;
+};
+example(
+  'a house on the railway',
+  'a village',
+  () => checkVillages(settled(), settled().villages, FOOT),
+  () => {
+    const land = settled(([house]) => {
+      house.x = 3;
+    });
+    return checkVillages(land, land.villages, FOOT);
+  },
+);
+example(
+  'a house that hangs over a slope',
+  'a village',
+  () => checkVillages(settled(), settled().villages, FOOT),
+  () => {
+    const land = settled(([house]) => {
+      house.floor += 3;
+    });
+    return checkVillages(land, land.villages, FOOT);
+  },
+);
+example(
+  'a village house with a part in the air',
+  'loose part',
+  () => checkHouses(sampleHouses(settled())),
+  () => {
+    const things = sampleHouses(settled());
+    things[0].add(new THREE.Mesh(new THREE.BoxGeometry().translate(0, 12, 0)));
+    return checkHouses(things);
+  },
 );
 
 // --- vehicles ---

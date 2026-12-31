@@ -10,7 +10,7 @@ import { clayTiles } from '../materials/clay-tiles.js';
 import { at, sheet } from './iron.js';
 
 const SQUARE = 250; // metres of land whose houses are drawn together
-const FOOT = 2.2; // metres that walls go into the ground, for houses on a slope
+export const FOOT = 2.2; // metres that walls go into the ground, for houses on a slope
 const EVERY = 2.5; // metres between the places where a road follows the ground
 const ROADS = {
   main: { half: 3.1, lift: 0.1, bare: false },
@@ -256,6 +256,18 @@ function mosque(put, { wide, deep, random }, paints) {
 }
 
 const BUILDERS = { home, hut, shops, mosque };
+
+/** One building alone, for the validator. */
+export function buildAlone(house, paints) {
+  const square = new Square();
+  BUILDERS[house.kind](square.put({ x: 0, z: 0, heading: 0, floor: 0 }), house, paints);
+  const group = new THREE.Group();
+  group.name = `a village ${house.kind}`;
+  for (const shape of Object.values(square.shapes).flat()) {
+    group.add(new THREE.Mesh(shape));
+  }
+  return group;
+}
 
 /** The floor lies a hand above the highest corner of the ground under a house. */
 function floorOf(land, { x, z, heading, wide, deep }) {

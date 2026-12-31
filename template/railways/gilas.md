@@ -11,6 +11,8 @@ part of the line between Prabumulih and Kotabumi, at about 112 m. These are hill
 | --- | --- | --- |
 | Plan of the track, one bridge, five road crossings, 1067 mm gauge, 60 km/h | As mapped | [OpenStreetMap](https://www.openstreetmap.org/copyright) |
 | Height of the ground | As measured, smoothed | [Copernicus GLO-30](https://doi.org/10.5270/ESA-c5d3d65) |
+| 2168 houses and the roads within 320 m of the line | Place, size and direction, as mapped | [OpenStreetMap](https://www.openstreetmap.org/copyright) |
+| Where there are trees, houses and fields | The commonest cover in squares of 60 m | [ESA WorldCover 2021](https://doi.org/10.5281/zenodo.7254221) |
 | Speed limit of 60 km/h on this section, two or three locomotives | 60 km/h, three | [Kereta api batu bara rangkaian panjang](https://id.wikipedia.org/wiki/Kereta_api_batu_bara_rangkaian_panjang) |
 | Wagon KKBW: 14.062 x 3.080 x 3.041 m, 52 t load, 80 km/h | Size, with 50 t of coal | [PT INKA](https://www.inka.co.id/produk/kkbw?locale=en) |
 | Locomotive: 108 t, 17.68 m long, 3.747 m high, 1490 kW for traction, six driven axles | All | [EMD GT38ACe](https://en.wikipedia.org/wiki/EMD_GT38ACe) |
@@ -32,5 +34,7 @@ about 92 m, so that figure is taken to be wrong.
 - A second pipe that feeds the reservoirs of the wagons at 6 bar. No source says whether the real wagons have one. With one pipe the whole train needed 65 s to release, and with two 48 s.
 - A main reservoir between 8 and 10 bar.
 - A grip of 0.44 of the weight at a standstill, so that the wheels hold the 450 kN that the maker states. After about half an hour of hard pulling, 70 % of it.
+- What stands on the mapped ground of each house: its walls, roof and paints, and which are shops and mosques. Houses closer than 6.5 m to the single track are left out.
+- Rice beside the line around the villages, more than the map shows. Of the fields on the map few lie within sight of the track. The size and the stages of the plots are assumed too.
 - Plants, plantations, road surfaces, barriers and stations. The road crossings are where the map has them, but always at a right angle.
 - Colours and shapes of the trains are this project's own. No model, logo or livery was copied.

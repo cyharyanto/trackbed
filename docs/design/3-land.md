@@ -102,11 +102,13 @@ flowchart LR
   R -- homes --> K["random places near the track"]
   R -- shelter --> Q["around each farmhouse, most of them behind it"]
   R -- streets --> U["where the plan of a town has a tree"]
+  R -- yards --> Y["close around the houses of a village"]
   W --> C{"far enough from track, water and buildings?"}
   P --> C
   K --> C
   Q --> C
   U --> C
+  Y --> C
   C -- yes --> T["choose a kind from the mix, then its colour, size and turn"]
 ```
 
@@ -160,6 +162,34 @@ flowchart LR
 It has about 70 buildings. Bowning, a small town on the real line, has 64 within 300 m of its middle. The ground under a town is made even, with a gentle climb, and fades into the hills around.
 
 **Draw it together.** Each separate thing is an order to the graphics card, and the processor has to write every one. Seventy houses with a dozen materials each would be over 800 orders. So all pieces of a town that share a material are joined into one shape: some 80 orders. The price is that the card can no longer leave out a single house that nobody sees.
+
+## A real place: ask the map first
+
+The Gilas line lies in South Sumatra, and there every house can stand where it really stands. `tools/import-place.mjs` brings three things besides the track and the heights:
+
+| What | From | What it said |
+|---|---|---|
+| Houses, as rectangles, and roads | OpenStreetMap | 2168 houses within 320 m, most of them along the first 9 km and the last 3 |
+| What covers the ground, on a grid of 60 m | ESA WorldCover, made from satellite pictures | 88 % trees, 8 % buildings, 1 % fields |
+| Whether the map is complete | Footprints of Microsoft, for comparison only | 2340 buildings within 300 m, where OpenStreetMap has 2091 |
+
+Here the map could be trusted. In New South Wales it could not: see above. **The same source can be good in one country and useless in another.**
+
+The map gives a rectangle. The program decides what stands on it: the side towards the road becomes the front; small ones are kitchens and stalls; some by the main road are shops; the largest square ones, 700 m apart, are mosques. The landscape file holds the paints and the share of tiled roofs.
+
+**Plants ask the cover.** A rule of growth may say `on`, a list of letters: forest grows on `t`, single trees on grass and between houses. The edges of the squares are bent by noise, so nobody sees the grid.
+
+**More rice than the map shows.** Of the fields on the map, a driver would hardly see any: they lie 300 m from the rails. Elsewhere on this line they reach the ballast. `besideLine` turns some land around the villages into fields. That is an addition, and the file says so.
+
+## Terraces
+
+Rice stands in water, so each plot is level. On a slope that takes digging: the high side is dug in, the low side filled up. All plots lie on one turned grid, so the plot under any place is found by division, without a search. The ground asks:
+
+```text
+inside a plot       the level of that plot
+beside a plot       no further from its level than half the way to it
+elsewhere           the ground as it was
+```
 
 ## A dam that holds its water
 
@@ -230,7 +260,7 @@ How to read such a table, and how to make your own, is in [guide 0](0-engineerin
 
 ## Sources
 
-The counts come from the [building footprints of Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints), the [water areas of NSW Spatial Services](https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Water_Theme/FeatureServer) and the railways of [OpenStreetMap](https://www.openstreetmap.org/copyright). Only the numbers are used here. What pasture feeds: [stocking rates, NSW Government](https://www.nsw.gov.au/regional-and-primary-industries/livestock/production/stocking-rates).
+The counts come from the [building footprints of Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints), the [water areas of NSW Spatial Services](https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Water_Theme/FeatureServer) and the railways of [OpenStreetMap](https://www.openstreetmap.org/copyright). Only the numbers are used here. The country around Gilas: OpenStreetMap and [ESA WorldCover](https://doi.org/10.5281/zenodo.7254221). What pasture feeds: [stocking rates, NSW Government](https://www.nsw.gov.au/regional-and-primary-industries/livestock/production/stocking-rates).
 
 ## Try it
 

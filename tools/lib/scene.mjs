@@ -35,6 +35,7 @@ const [
   { Site },
   { church, hall, hotel, shop },
   { car },
+  { FOOT, buildAlone },
   { treeShapes },
   { join: joinShapes },
 ] = await Promise.all(
@@ -53,6 +54,7 @@ const [
     'structures/site',
     'structures/town-buildings',
     'structures/ute',
+    'structures/village',
     'land/tree-shapes',
     'join',
   ].map(name => import(`../../web/view/${name}.js`)),
@@ -120,6 +122,20 @@ const plainMaterials = () =>
         (known[name] ??= new THREE.MeshStandardMaterial({ name: String(name) })),
     },
   );
+
+export { FOOT };
+
+/** Some houses of each kind in the villages of a railway, each on its own, to look for parts in the air. */
+export function sampleHouses({ villages, climate }) {
+  const kinds = new Map();
+  for (const house of villages) {
+    const list = kinds.get(house.kind) ?? kinds.set(house.kind, []).get(house.kind);
+    if (list.length < 12) {
+      list.push(house);
+    }
+  }
+  return [...kinds.values()].flat().map(house => buildAlone(house, climate.village));
+}
 
 /** Each building of a town on its own, on even ground, to look for parts in the air. */
 export function buildTownThings(change) {

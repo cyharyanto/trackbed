@@ -14,7 +14,7 @@ import { picnic, shed, signalbox } from './structures/buildings.js';
 import { crossing, footcrossing } from './structures/crossings.js';
 import { farms } from './structures/farm.js';
 import { fences } from './structures/fences.js';
-import { riceFields, thinRice } from './structures/rice-fields.js';
+import { followRice, riceFields } from './structures/rice-fields.js';
 import { silos } from './structures/silos.js';
 import { Site } from './structures/site.js';
 import { platform } from './structures/station.js';
@@ -154,7 +154,8 @@ export class Structures {
     for (const { mesh, middle, radius } of this.telegraphs) {
       mesh.visible = middle.distanceTo(eye) - radius < TELEGRAPH_SEEN;
     }
-    thinRice(this.rice, eye);
+    followRice(this.rice, eye, !this.shown);
+    this.shown = true;
     this.#lightNear(eye);
   }
 

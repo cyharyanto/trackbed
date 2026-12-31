@@ -33,6 +33,18 @@ const soil = (shape, [dry, bare, light]) => {
   return shape;
 };
 
+/** Grass on a bank is lit by the sky from above, also on its shaded side. */
+function lifted(shape) {
+  const { normal } = shape.attributes;
+  const way = new THREE.Vector3();
+  for (let i = 0; i < normal.count; i++) {
+    way.fromBufferAttribute(normal, i).multiplyScalar(0.45);
+    way.y += 1;
+    normal.setXYZ(i, ...way.normalize());
+  }
+  return shape;
+}
+
 function banks(plot) {
   const { wide, deep } = plot;
   const foot = 1.4;
@@ -97,18 +109,45 @@ function leaf() {
   return material;
 }
 
-/** The plants of a few plots at a time, as { mesh, middle, radius, all }: the further away, the fewer are drawn. */
+/** The plants of a few plots at a time. They are planted when the eye comes near, and drawn ever thinner the further away they are. */
+class Piece {
+  constructor(site, plots, stages, shape, material) {
+    Object.assign(this, { site, plots, stages, shape, material, mesh: null });
+    const middle = axis => plots.reduce((sum, plot) => sum + plot[axis], 0) / plots.length;
+    this.middle = new THREE.Vector3(middle('x'), middle('floor'), middle('z'));
+    this.radius =
+      Math.max(...plots.map(({ x, z }) => Math.hypot(x - this.middle.x, z - this.middle.z))) + 20;
+  }
+
+  plant() {
+    const places = this.plots
+      .flatMap(plot => rowsOf(plot, this.stages[plot.stage].plants))
+      .sort((a, b) => a.order - b.order); // by chance, because the last ones are left out first
+    this.all = places.length;
+    this.mesh = standing(this.site.scene, this.shape, this.material, places);
+  }
+
+  /** Answers whether it had to be planted now, which takes a few milliseconds. */
+  follow(eye, mayPlant) {
+    const away = Math.max(0, this.middle.distanceTo(eye) - this.radius);
+    const isNew = !this.mesh && away < SEEN && mayPlant;
+    if (isNew) {
+      this.plant();
+    }
+    if (this.mesh) {
+      this.mesh.visible = away < SEEN;
+      this.mesh.count = Math.ceil(this.all * Math.min(1, (WHOLE / Math.max(1, away)) ** 1.3));
+    }
+    return isNew;
+  }
+}
+
 function plants(site, plots, stages) {
   const [shape, material] = [clump(), leaf()];
   const pieces = [];
-  for (let from = 0; from < plots.length; from += PIECE) {
-    const places = plots
-      .slice(from, from + PIECE)
-      .flatMap(plot => rowsOf(plot, stages[plot.stage].plants))
-      .sort((a, b) => a.order - b.order); // by chance, because the last ones are left out first
-    if (places.length) {
-      pieces.push(standing(site.scene, shape, material, places));
-    }
+  const planted = plots.filter(plot => stages[plot.stage].plants);
+  for (let from = 0; from < planted.length; from += PIECE) {
+    pieces.push(new Piece(site, planted.slice(from, from + PIECE), stages, shape, material));
   }
   return pieces;
 }
@@ -142,29 +181,28 @@ function standing(scene, shape, material, places) {
   });
   mesh.computeBoundingSphere();
   mesh.receiveShadow = true;
+  mesh.matrixAutoUpdate = false;
   mesh.name = 'rice';
   scene.add(mesh);
-  const { center: middle, radius } = mesh.boundingSphere;
-  return { mesh, middle, radius, all: places.length };
+  return mesh;
 }
 
-/** Draws the rice around the eye: whole up to 90 m, then ever thinner, and none beyond half a kilometre. */
-export function thinRice(pieces, eye) {
-  for (const { mesh, middle, radius, all } of pieces) {
-    const away = Math.max(0, middle.distanceTo(eye) - radius);
-    mesh.visible = away < SEEN;
-    mesh.count = Math.ceil(all * Math.min(1, (WHOLE / Math.max(1, away)) ** 1.3));
+/** Draws the rice around the eye. all: plant everything near at once, as for the first picture, and not one piece at a time. */
+export function followRice(pieces, eye, all) {
+  let planted = false;
+  for (const piece of pieces) {
+    planted = piece.follow(eye, all || !planted) || planted;
   }
 }
 
-/** Returns the pieces of the rice, for thinRice. stages: how each stage looks. ground: [dry, bare, light] as in ground-material.js. water: whether it stands under water. */
+/** Returns the pieces of the rice, for followRice. stages: how each stage looks. ground: [dry, bare, light] as in ground-material.js. water: whether it stands under water. */
 export function riceFields(site, plots, stages) {
   const { m, scene, land } = site;
   const grounds = { soil: [], water: [] };
   for (const plot of plots) {
     const { ground, water } = stages[plot.stage];
     const floor = new THREE.PlaneGeometry(plot.wide, plot.deep, 1, 1).rotateX(-Math.PI / 2);
-    grounds.soil.push(...banks(plot).map(bank => soil(bank, [0.1, 0.12, 1.25])));
+    grounds.soil.push(...banks(plot).map(bank => soil(lifted(bank), [0.1, 0.2, 0.85])));
     grounds[water ? 'water' : 'soil'].push(placed(soil(floor, ground), plot));
     land.keepClear.push([plot.x, plot.z, Math.hypot(plot.wide, plot.deep) / 2 + 0.4]);
   }

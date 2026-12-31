@@ -27,6 +27,9 @@ import {
   checkTrees,
   checkBuildings,
   checkTownPlan,
+  checkHouses,
+  checkTerraces,
+  checkVillages,
   checkDams,
   checkHerds,
   checkHides,
@@ -115,7 +118,8 @@ async function driveRun(content, route, run, consist, train) {
 /** Everything that can be measured without driving. */
 // eslint-disable-next-line max-lines-per-function -- TODO: It opens a railway and calls every check in turn. Make the checks a list, each with a name and a function.
 async function measure({ content, route, name, trains }) {
-  const { plantMesh, THREE, buildScene, describe, finish } = await import('./lib/scene.mjs');
+  const { FOOT, plantMesh, THREE, buildScene, describe, finish, sampleHouses } =
+    await import('./lib/scene.mjs');
   const { checkVehicles } = await import('./lib/vehicles.mjs');
   const sceneryFile = join(content, 'ROUTES', route, 'trackbed-scenery.json');
   const scenery = existsSync(sceneryFile) ? JSON.parse(readFileSync(sceneryFile, 'utf8')) : null;
@@ -221,6 +225,9 @@ async function measure({ content, route, name, trains }) {
     ...checkWatching(structures.watchers),
     ...checkBuildings(scene),
     ...checkTownPlan(land.towns),
+    ...checkVillages(land, land.villages, FOOT),
+    ...checkHouses(sampleHouses(land)),
+    ...checkTerraces(land, [...(land.terraces?.plots.values() ?? [])]),
     ...checkHides(land.climate),
     ...checkTrees(land.planting.trees),
     ...checkHerds(land, structures.animals),
