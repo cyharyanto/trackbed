@@ -2,25 +2,57 @@
 //
 // The cameras that sit in the train: the driver's seat and a passenger's. Both sway with the vehicle.
 
+// @ts-check
+
+/** @import { Eye, State } from '../../../types/engine.ts' */
+/** @import { Cab } from '../../route/cab.js' */
+/** @import { Measures, VehicleSize } from './measures.js' */
+
 import * as THREE from 'three';
 
 const TOP_SWAY = 18; // m/s from which a seat sways no more
 
-/** Turns the camera as the vehicle is turned, and then by angles of its own: down, to the left, and over. */
+/**
+ * What a seat needs to know of a vehicle in the picture. eye: where the driver's head is, in the vehicle.
+ * @typedef {VehicleSize & { group: THREE.Object3D, eye?: THREE.Vector3 }} Seated
+ */
+
+/**
+ * Turns the camera as the vehicle is turned, and then by angles of its own, in radians: down, to the left, and over.
+ * @param {THREE.Camera} camera
+ * @param {THREE.Object3D} group
+ * @param {number} down
+ * @param {number} left
+ * @param {number} over
+ */
 function face(camera, group, down, left, over) {
   camera.quaternion
     .copy(group.quaternion)
     .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(down, left, over, 'YXZ')));
 }
 
-/** Two slow waves that never quite repeat, stronger at speed. */
+/**
+ * Two slow waves that never quite repeat, stronger at speed. a, b: radians a second. by: how far each goes.
+ * @param {State} state
+ * @param {number} pace
+ * @returns {(a: number, b: number, by: number) => number}
+ */
 function swaying(state, pace) {
   const t = state.time;
   const strength = Math.min(1, (Math.abs(state.speed) * pace) / TOP_SWAY);
   return (a, b, by) => (Math.sin(t * a) + Math.sin(t * b + 1)) * by * strength;
 }
 
-/** A seat in the cab or beside a window. look: where the player has turned the head. */
+/**
+ * A seat in the cab or beside a window. look: where the player has turned the head.
+ * @param {THREE.Camera} camera
+ * @param {Seated} vehicle
+ * @param {State} state
+ * @param {object} how
+ * @param {string} how.view
+ * @param {{ x: number, y: number }} how.look radians
+ * @param {Measures} how.sizes
+ */
 export function sit(camera, vehicle, state, { view, look, sizes }) {
   const { group, height, length } = vehicle;
   const sway = swaying(state, sizes.pace);
@@ -40,7 +72,13 @@ export function sit(camera, vehicle, state, { view, look, sizes }) {
   );
 }
 
-/** The driver's seat of a vehicle whose cab is a photograph. The view ahead and that picture are parts of one picture, 4 by 3, and lose the same edges. */
+/**
+ * The driver's seat of a vehicle whose cab is a photograph. The view ahead and that picture are parts of one picture, 4 by 3, and lose the same edges.
+ * @param {THREE.PerspectiveCamera} camera
+ * @param {{ group: THREE.Object3D, eye: THREE.Vector3, cab: Eye }} vehicle
+ * @param {State} state
+ * @param {{ cab: Cab, sizes: Measures }} how
+ */
 export function sitBehindPicture(camera, vehicle, state, { cab, sizes }) {
   const { innerWidth: width, innerHeight: high } = window;
   const { w, h, x, y } = cab.fit(width, high);

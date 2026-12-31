@@ -3,6 +3,7 @@
 !*/
 !*.js
 !*.mjs
+!*.ts
 upstream/
 content/
 dist/

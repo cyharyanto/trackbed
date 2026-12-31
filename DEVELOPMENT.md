@@ -88,7 +88,7 @@ The repository needs one setting: Settings, Actions, General, "Allow GitHub Acti
 
 | To change | Look in |
 |---|---|
-| What the engine offers to a page | `src/Engine/Session.cs`, `src/Hosts/Browser/Program.cs`, `web/engine-worker.js` |
+| What the engine offers to a page | `src/Engine/Session.cs`, `src/Hosts/Browser/Program.cs`, `web/engine-worker.js`, and its description in `types/engine.ts` |
 | The picture | `web/view/` |
 | The first screen: choices, folders, options, keys and saved drives | `web/shell/first-screen.js`, `web/shell/libraries.js`, `web/shell/dialogs.js`, `web/shell/saved-drives.js`, `web/index.html` |
 | Controls and readings of a drive | `web/shell/drive.js` joins them |
@@ -122,7 +122,8 @@ Run what a pull request must pass. The workflows in `.github/` only install the 
 ```
 npm ci
 npm run check           # all of these
-npm run check:code      # readable code, and a program that names no content
+npm run check:code      # readable code, types, and a program that names no content
+npm run check:types     # part of check:code: names and words that fit together, and the proof of that check with deliberate faults
 npm run check:skills    # agents can use the skill and the recipe. Its script says which two official tools it needs
 npm run check:engine    # the engine is that of Open Rails, unchanged
 ```
@@ -133,6 +134,18 @@ Check the JavaScript. Prettier decides the layout, and ESLint finds mistakes:
 npm run lint      # must pass
 npm run format    # corrects what can be corrected without thinking
 ```
+
+Check the types. TypeScript reads the comments in the JavaScript, the descriptions in `types/` and the content, and changes nothing. [Guide 10](docs/design/10-types.md) explains it:
+
+```
+node scripts/check-types.mjs                       # names each fault with its place
+node scripts/check-types.mjs --template <folder>   # looks at railways and landscapes of your own as well
+node tests/types.mjs                               # proves that check with deliberate faults
+```
+
+- **To add a file**, write `// @ts-check` under its first comment, and its path in `tsconfig.json`.
+- **A new word in a landscape or a railway** needs a line in `types/content.ts`, with its unit.
+- An editor that knows TypeScript shows the same faults while you type.
 
 Say whether railways are valid. The command names each fault with its place, and fails if there is any:
 

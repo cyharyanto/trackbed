@@ -59,6 +59,7 @@ It is not there yet. Every known gap to this outcome is named in `TODO.md`, unde
 - Build within [`ARCHITECTURE.md`](ARCHITECTURE.md), and read it before you begin. Use the ways it already has before you add one. If it cannot do what you need, do not work around it: write the limit down as a gap in `TODO.md`, so that it can be solved where it belongs.
 - Follow SOLID and DRY, and use a known design pattern where one fits the problem. Any departure needs a good reason, and a `TODO:` comment at the place that says why it is so and what would fix it. Larger ones also go in `TODO.md`.
 - Keep the mechanism apart from its numbers. Code that draws, plants or makes sound knows no railway, landscape, vehicle or engine by name. Those are content: JSON files in `template/`, or beside a vehicle or route. `npm run check:code` fails if the program names one. A change to content touches `template/` only, credits and expected figures too. A change to the program does not need one there.
+- A new or changed file at a boundary gets types: between page, worker and engine, between program and content, and in helpers that many files call. Types are comments in the JavaScript, and descriptions of data are in `types/`. A cast or an `any` says beside it why it is right, and `@ts-ignore` is not used. `npm run check:types` checks the files that `tsconfig.json` lists. See [guide 10](docs/design/10-types.md).
 - A workflow in `.github/` only installs tools and calls one command. The logic lives in a script that anyone can run without GitHub.
 
 ## Prove it

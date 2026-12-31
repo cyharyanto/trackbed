@@ -20,6 +20,7 @@ You may well have an AI that writes code for you. Use it. These guides are about
 | [7. Checks](7-checks.md) | How does a program know that a railway is good? | Hash grids, separating planes, proving a test |
 | [8. How a train moves](8-motion.md) | Why does a coal train need a minute to start and a third of a kilometre to stop? | Force and mass, grip, slopes, power, energy, small steps in time |
 | [9. What a browser can do](9-browser.md) | How can a web page hold a train simulator? | Workers, frames, promises, modules, security, offline |
+| [10. Data types](10-types.md) | How can a program find a mistake before it runs? | Types, units, `null`, unions, checks before and while a program runs |
 
 [What you can learn here](../README.md) helps you to choose by what you are curious about. Otherwise start with 0 and 1. When you have read a few, try the [cases](../cases.md): real situations in which you decide first. After that, read whichever part you want to change. Each guide has a table, "Why this way", with the decisions behind it, the ways not taken and the price.
 

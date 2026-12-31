@@ -19,7 +19,8 @@
   },
   "scripts": {
     "check": "npm run check:code && npm run check:skills && npm run check:engine",
-    "check:code": "npm run lint && npm run check:title && node scripts/check-separation.mjs",
+    "check:code": "npm run lint && npm run check:title && npm run check:types && node scripts/check-separation.mjs",
+    "check:types": "node scripts/check-types.mjs && node tests/types.mjs",
     "check:skills": "node scripts/check-skills.mjs",
     "check:engine": "node scripts/setup.mjs && node tests/divergence.mjs && node scripts/check-divergence.mjs",
     "check:title": "node scripts/check-title.mjs --prove",
@@ -28,9 +29,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@types/node": "22.20.8",
+    "@types/three": "0.180.0",
     "eslint": "10.17.0",
     "globals": "17.15.1",
     "playwright-core": "1.66.1",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "typescript": "6.0.3"
   }
 }

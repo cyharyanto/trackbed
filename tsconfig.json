@@ -1,0 +1,46 @@
+{
+  // TypeScript checks JavaScript here. It writes nothing: the browser loads the files as they are. See docs/design/10-types.md.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+
+    // Every file may be read for its types, but only one that says "// @ts-check" in its first lines is checked.
+    "allowJs": true,
+    "checkJs": false,
+
+    // Anything can be thrown, so `error` has no type. The code asks error?.message, and is ready for things without one.
+    "useUnknownInCatchVariables": false,
+
+    "target": "es2024",
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+
+    // The page, its workers and the tools share files, so all three worlds are known everywhere. That a page cannot use what only a worker
+    // has is not checked. The descriptions of the two worlds contradict each other in places, so they are not checked themselves.
+    "lib": ["es2024", "dom", "dom.iterable", "webworker"],
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+
+  // The checked files. A file joins with a line here and "// @ts-check" in it. scripts/check-types.mjs refuses one without the other.
+  "files": [
+    "types/content.ts",
+    "types/engine.ts",
+    "types/messages.ts",
+    "scripts/check-types.mjs",
+    "tests/types.mjs",
+    "tools/lib/drive.mjs",
+    "tools/lib/engine.mjs",
+    "tools/lib/template.mjs",
+    "web/beside.js",
+    "web/engine-worker.js",
+    "web/engine.js",
+    "web/likes.js",
+    "web/view/camera/lineside.js",
+    "web/view/camera/measures.js",
+    "web/view/camera/seats.js",
+    "web/view/join.js",
+    "web/view/land/climate.js",
+    "web/view/random.js"
+  ]
+}
