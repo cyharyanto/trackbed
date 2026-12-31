@@ -226,6 +226,7 @@ export function writeRoute(line) {
       creeks: line.spec.creeks ?? [],
       climate: line.spec.climate,
       ...(line.spec.terrain ? { terrain: line.spec.terrain, credits: line.spec.credits } : {}),
+      ...(line.spec.around ? { around: line.spec.around } : {}),
     }),
   );
   return { id, name, folder };

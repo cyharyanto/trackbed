@@ -6,6 +6,32 @@
   "paddock": null,
   "farms": null,
   "animals": null,
+  "village": {
+    "about": "Houses of villages in South Sumatra. The map of a real place says where they stand and how large they are. tiled: which part of them has a roof of clay tiles, and not of iron. The paints and that part are assumed, from the look of photographs.",
+    "tiled": 0.72,
+    "walls": ["#e9e1cd", "#d8e0d2", "#cfdde2", "#ead9b0", "#e3c9b4", "#b9d0b4", "#f0ece2", "#d9b98c"],
+    "trims": ["#f2efe6", "#e4dfd0", "#7a5a3c", "#4f7a68"],
+    "doors": ["#6b4327", "#3f6b5a", "#7b2f25", "#8a6a3c"],
+    "shutters": ["#5f7f94", "#7d8b8c", "#4d7a5c", "#a9834a", "#8c3b30"],
+    "boards": ["#8a7458", "#74624b", "#9b8a70", "#6d6a62"],
+    "plinth": "#8f8a80",
+    "tiles": ["#b0684c", "#9c5640", "#b87a5e", "#8a5241", "#9a6a55", "#7d5a4a"],
+    "irons": ["#9a9d9b", "#8d7a66", "#a5684a", "#b3b5b0", "#7a5a48"],
+    "mosques": { "walls": ["#f3f1e8", "#e6efe4", "#f1e8cf"], "domes": ["#3f8a63", "#c9cdd0", "#4a7fa8", "#c9a24a"] }
+  },
+  "rice": {
+    "about": "Rice stands where the map of a real place has fields. size: metres of one plot. stages: how often each is met. looks: the ground, as dry, bare and light, whether it is under water, and the plants. besideLine: fields beyond those of the map, so that a driver meets them as elsewhere on this line: which part of the land, metres from the track, and from the next house. Sizes and mix are assumed, from the look of photographs.",
+    "size": [34, 21], "heading": 24, "within": 420,
+    "besideLine": { "share": 0.36, "within": 190, "houses": [45, 1100] },
+    "stages": { "flooded": 3, "young": 4, "green": 6, "ripe": 2, "stubble": 2 },
+    "looks": {
+      "flooded": { "ground": [0, 1, 1], "water": true },
+      "young": { "ground": [0, 1, 1], "water": true, "plants": { "high": 0.28, "hue": 0.25, "saturation": 0.62, "light": 0.24 } },
+      "green": { "ground": [0, 0, 1.1], "plants": { "high": 0.62, "hue": 0.265, "saturation": 0.72, "light": 0.2 } },
+      "ripe": { "ground": [0.8, 0, 1.1], "plants": { "high": 0.7, "hue": 0.155, "saturation": 0.6, "light": 0.34 } },
+      "stubble": { "ground": [0.9, 0.45, 1], "plants": { "high": 0.16, "hue": 0.12, "saturation": 0.4, "light": 0.34 } }
+    }
+  },
   "ground": { "grass": [0.62, 0.92, 0.42], "straw": [0.56, 0.84, 0.36], "soil": [1.35, 0.8, 0.54], "drought": 0.15 },
   "hills": { "bush": "#22381a", "open": "#56703a" },
   "grass": {
@@ -14,26 +40,51 @@
     "wilting": 0.5,
     "tall": { "hue": [0.13, 0.26], "saturation": 0.62, "light": 0.16 }
   },
+  "undergrowth": {
+    "shrub": { "count": 130, "margin": 7, "size": [0.8, 2], "wooded": -1, "tint": { "hue": [0.23, 0.3], "saturation": 0.32, "light": [0.5, 0.72] } },
+    "fern": { "count": 260, "margin": 5, "size": [1, 2.6], "wooded": -0.6 }
+  },
   "trees": {
     "forest giant": { "form": "limbs", "seed": 11, "height": 23, "limbs": 8, "reach": 5.2, "spray": 2.7, "sprays": 13, "leaves": "leaves", "trunk": 0.42, "droop": true },
     "broad tree": { "form": "limbs", "seed": 12, "height": 12, "limbs": 9, "reach": 4.6, "spray": 2.4, "sprays": 13, "leaves": "leaves", "trunk": 0.36, "droop": true },
     "slim tree": { "form": "limbs", "seed": 13, "height": 16, "limbs": 6, "reach": 3, "spray": 2, "sprays": 13, "leaves": "leaves", "trunk": 0.22, "droop": true },
+    "young tree": { "form": "limbs", "seed": 31, "height": 4.6, "limbs": 5, "reach": 1.9, "spray": 1.7, "sprays": 7, "leaves": "leaves", "trunk": 0.1, "droop": true },
     "oil palm": { "form": "palm", "seed": 14, "height": 6.5, "fronds": 34, "long": 5.4, "wide": 1.9, "trunk": 0.36, "lean": 0.2, "rise": 1.25, "droop": 1.9, "leaves": "palm" },
     "coconut palm": { "form": "palm", "seed": 15, "height": 15, "fronds": 22, "long": 4.6, "wide": 1.6, "trunk": 0.17, "lean": 2.2, "rise": 1.1, "droop": 2, "leaves": "palm" },
     "banana": { "form": "palm", "seed": 16, "height": 2.2, "fronds": 9, "long": 2.7, "wide": 0.95, "trunk": 0.13, "lean": 0.15, "rise": 1.4, "droop": 1.5, "leaves": "banana" }
   },
   "growth": [
     {
-      "rule": "wood", "count": 170, "margin": 13, "thicket": [-0.25, 0.15], "lean": 0.06,
+      "rule": "wood", "count": 420, "margin": 12, "on": "tsm", "thicket": [-0.6, -0.2], "lean": 0.06,
       "mix": { "forest giant": 0.3, "broad tree": 0.4, "slim tree": 0.3 },
       "size": [0.75, 1.3],
       "tint": { "hue": [0.25, 0.3], "saturation": [0.3, 0.42], "light": [0.4, 0.62] }
     },
     {
-      "rule": "rows", "spacing": 9.2, "margin": 15, "missing": 0.05, "lean": 0.06,
+      "rule": "rows", "on": "tg", "spacing": 9.2, "margin": 15, "missing": 0.05, "lean": 0.06,
       "mix": { "oil palm": 1 },
       "size": [0.85, 1.15],
       "tint": { "hue": 0.24, "saturation": 0.12, "light": [0.72, 0.92] }
+    },
+    {
+      "rule": "wood", "count": 520, "margin": 9, "on": "ts", "thicket": [-0.7, -0.1], "lean": 0.12,
+      "mix": { "banana": 0.34, "young tree": 0.5, "coconut palm": 0.06, "oil palm": 0.1 },
+      "size": [0.6, 1.3],
+      "sizes": { "banana": [0.8, 1.5], "coconut palm": [0.5, 1], "oil palm": [0.4, 0.8] },
+      "tint": { "hue": [0.24, 0.31], "saturation": [0.3, 0.45], "light": [0.42, 0.7] }
+    },
+    {
+      "rule": "wood", "count": 14, "margin": 12, "on": "gob", "thicket": [-1, -1], "lean": 0.06,
+      "mix": { "broad tree": 0.5, "slim tree": 0.5 },
+      "size": [0.6, 1],
+      "tint": { "hue": [0.24, 0.3], "saturation": [0.3, 0.42], "light": [0.45, 0.65] }
+    },
+    {
+      "rule": "yards", "count": [0.6, 2.2], "margin": 9, "within": [2, 9], "lean": 0.06,
+      "mix": { "coconut palm": 0.3, "banana": 0.4, "broad tree": 0.3 },
+      "size": [0.6, 1.05],
+      "sizes": { "coconut palm": [0.6, 1.05], "banana": [0.8, 1.25], "broad tree": [0.4, 0.75] },
+      "tint": { "hue": [0.23, 0.28], "saturation": 0.2, "light": [0.62, 0.9] }
     },
     {
       "rule": "homes", "count": 26, "margin": 11, "within": 90, "lean": 0.06,

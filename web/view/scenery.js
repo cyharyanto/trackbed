@@ -1,11 +1,13 @@
 // This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
 
+import { Cover } from './land/cover.js';
+
 /**
  * What the route's trackbed-scenery.json says, in the picture's own coordinates. The file gives places east and north of
  * its own centre. The engine's origin is where the train starts.
  */
 export function placeScenery({ scenery, origin }) {
-  const empty = { features: [], terrain: null };
+  const empty = { features: [], terrain: null, around: null };
   if (!scenery) {
     return empty;
   }
@@ -16,10 +18,25 @@ export function placeScenery({ scenery, origin }) {
     x: scenery.terrain.x - ox,
     z: -(scenery.terrain.z - oz),
   };
+  const { around } = scenery;
   return {
     ...empty,
     ...scenery,
     terrain,
+    around: around && {
+      cover: around.cover && new Cover(terrain, around.cover),
+      houses: around.houses.map(([x, z, heading, long, deep]) => ({
+        x: x - ox,
+        z: -(z - oz),
+        heading: (heading * Math.PI) / 180,
+        long,
+        deep,
+      })),
+      roads: around.roads.map(({ kind, points }) => ({
+        kind,
+        points: points.map(([x, z]) => [x - ox, -(z - oz)]),
+      })),
+    },
     features: scenery.features.map(f => ({
       ...f,
       points: f.points.map(([x, y, z, heading]) => [x - ox, y, -(z - oz), heading]),

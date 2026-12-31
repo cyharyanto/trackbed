@@ -32,6 +32,9 @@ export class Earth {
     this.lattice = new Map();
     this.candidates = new Map();
     this.features = scenery.features;
+    this.cover = scenery.around?.cover ?? null; // what grows in a real place, where a map says so
+    this.villages = [];
+    this.terraces = null; // fields of rice: see rice-fields.js
     this.towns = [];
     this.dams = []; // settle() in farms.js fills these three
     this.homes = [];
@@ -367,6 +370,12 @@ export class Earth {
 
   /** The height of the ground. At a tunnel mouth the ground is cut: side says which part is meant, 1 in front or -1 behind. */
   height(x, z, near = this.nearest(x, z), side = 0) {
+    const ground = this.worked(x, z, near, side);
+    return this.terraces ? this.terraces.shape(x, z, ground) : ground;
+  }
+
+  /** The ground with the earthworks of the railway and level places for buildings, but without terraces. */
+  worked(x, z, near, side) {
     let natural = this.natural(x, z);
     // The land is level where buildings stand, and slopes away from there.
     for (const p of this.level) {

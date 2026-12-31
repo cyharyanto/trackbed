@@ -257,7 +257,7 @@ export class Railway {
   }
 
   // Lays a stretch of real railway that tools/import-place.mjs has measured, with its stops and bridges.
-  survey({ parts, terrain, sources }) {
+  survey({ parts, terrain, sources, around }) {
     const lay = pieces => {
       for (const [length, radius, grade] of pieces) {
         this.at.grade = grade;
@@ -290,6 +290,7 @@ export class Railway {
       }
     }
     this.spec.terrain = terrain;
+    this.spec.around = around;
     this.spec.credits = sources.map(({ name, licence }) => ({ name, licence }));
     return this;
   }
