@@ -30,6 +30,7 @@ const [
   { Trains },
   { moveRods },
   { sizes },
+  { bedSection },
   { frameOf },
   { hideOf },
   { Site },
@@ -49,6 +50,7 @@ const [
     'trains',
     'vehicle/steam',
     'track/sizes',
+    'track/track-bed',
     'animals',
     'animals/hide',
     'structures/site',
@@ -64,6 +66,7 @@ const [
 export {
   LEVELS,
   Land,
+  bedSection,
   frameOf,
   hideOf,
   joinShapes,

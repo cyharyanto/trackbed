@@ -7,6 +7,7 @@ import { overlaps } from '../../../web/view/land/villages.js';
 import { looseParts } from '../vehicles.mjs';
 
 const CLEAR = 4.5; // metres from the middle of a track to a wall at least
+const BESIDE = 5; // metres from the middle of a track to a rice field at least, with its bank
 const LEVEL = 0.12; // metres that the ground under a plot may differ from it
 
 const cornersOf = ({ x, z, heading, wide, deep }) => {
@@ -39,6 +40,23 @@ export function checkVillages(land, houses, foot) {
     ];
   });
 }
+
+/** Plots that a track runs over or close beside. tracks: from measureTrack. Their plants grow when the eye comes near, so nothing else can find them here. */
+export const checkPlotsBesideTrack = (tracks, plots) =>
+  plots.flatMap(({ x, z, wide, deep, heading }) => {
+    const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
+    const isClose = p => {
+      const [dx, dz] = [p.x - x, p.z - z];
+      return (
+        Math.abs(dx * cos + dz * sin) < wide / 2 + BESIDE &&
+        Math.abs(dz * cos - dx * sin) < deep / 2 + BESIDE
+      );
+    };
+    const hit = tracks.flatMap(({ points }) => points).find(isClose);
+    return hit
+      ? [{ check: 'a rice field', text: 'a plot lies on the railway', x: hit.x, z: hit.z }]
+      : [];
+  });
 
 /** Plots whose ground stands out of the water, or lies far below it. */
 export const checkTerraces = (land, plots) =>

@@ -6,6 +6,17 @@ import * as THREE from 'three';
 import { seeded } from '../random.js';
 import { frameAt, pointAt, sweep } from './path.js';
 
+/** The cross-section of the ballast, in metres above the line of the track: the flat bed out to its crest, and the slope down to its toe. */
+export function bedSection({ top, railHeight, sleeper, k }) {
+  const crest = sleeper.length / 2 + 0.26 * k;
+  return {
+    crest,
+    bed: top - railHeight - sleeper.height * 0.22,
+    toe: crest + 0.85 * k,
+    floor: top - 0.7 * k,
+  };
+}
+
 export class TrackBed {
   constructor(size, materials) {
     this.size = size;
@@ -16,18 +27,16 @@ export class TrackBed {
   lay(group, path, seed) {
     const { half, railHeight: h, top, sleeper, k, small } = this.size;
     const base = top - h;
-    const crest = sleeper.length / 2 + 0.26 * k;
-    const bed = base - sleeper.height * 0.22;
-    const floor = top - 0.7 * k;
+    const { crest, bed, toe, floor } = bedSection(this.size);
     const profile = [
-      [-crest - 0.85 * k, floor],
+      [-toe, floor],
       [-crest - 0.1 * k, bed - 0.05 * k],
       [-crest, bed],
       [-half * 0.55, bed - 0.018 * k],
       [half * 0.55, bed - 0.018 * k],
       [crest, bed],
       [crest + 0.1 * k, bed - 0.05 * k],
-      [crest + 0.85 * k, floor],
+      [toe, floor],
     ];
     const ballast = new THREE.Mesh(
       sweep(path, profile, small ? 0.55 : 1.7),

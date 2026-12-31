@@ -11,8 +11,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   SpaceCheck,
+  bedSpace,
+  checkBed,
   checkBuildings,
   checkHouses,
+  checkPlotsBesideTrack,
   checkTerraces,
   checkTownBuildings,
   checkVillages,
@@ -36,6 +39,7 @@ import {
 import { EngineSession, root, together } from '../tools/lib/engine.mjs';
 import {
   THREE,
+  bedSection,
   buildFarms,
   FOOT,
   buildTownThings,
@@ -372,7 +376,7 @@ const tropics = inFull(
   { 'dry-gum-country': country },
   'climate',
 );
-const hillside = () => {
+const hillside = (Kind = Terraces) => {
   const land = {
     seed: 7,
     far: Array.from({ length: 9 }, (_, i) => [0, 0, i * 160]),
@@ -385,10 +389,7 @@ const hillside = () => {
     isClear: () => true,
     nearest: x => ({ distance: Math.abs(x), height: 0, kind: 0 }),
   };
-  land.terraces = new Terraces(tropics.rice).lay(
-    { ...land, terraces: null, height: land.worked },
-    [],
-  );
+  land.terraces = new Kind(tropics.rice).lay({ ...land, terraces: null, height: land.worked }, []);
   return land;
 };
 example(
@@ -402,6 +403,23 @@ example(
     return checkTerraces(land, plots);
   },
 );
+// The line of this hillside runs along x = 0.
+{
+  const alongLine = [{ points: Array.from({ length: 1400 }, (_, i) => ({ x: 0, z: i })) }];
+  class OnlyCorners extends Terraces {
+    nearsOf(land, i, j) {
+      return [0, 1].flatMap(a => [0, 1].map(b => land.nearest(...this.place(i + a, j + b))));
+    }
+  }
+  const laidBy = Kind =>
+    checkPlotsBesideTrack(alongLine, [...hillside(Kind).terraces.plots.values()]);
+  example(
+    'a track that passes between the corners of a rice field',
+    'a rice field',
+    () => laidBy(Terraces),
+    () => laidBy(OnlyCorners),
+  );
+}
 const settled = change => {
   const land = hillside();
   const houses = [
@@ -643,6 +661,24 @@ example(
 );
 const swap = change =>
   squares.map(s => (s === ground ? { ...s, shape: { ...s.shape, ...change(s.shape) } } : s));
+const section = bedSection(built.size);
+const raised = up =>
+  swap(({ position }) => ({ position: position.map((v, k) => (k % 3 === 1 ? v + up : v)) }));
+const checkedBed = list => () => checkBed(land, tracks, list, section);
+example('ground over the ballast', 'the ballast', checkedBed(squares), checkedBed(raised(0.12)));
+example('ballast in the air', 'the ballast', checkedBed(squares), checkedBed(raised(-0.3)));
+const lying = d => () => {
+  const check = bedSpace(tracks, section, railway.railTop, 0.25);
+  const [x, z] = side(d);
+  check.mesh(
+    'a bank of earth',
+    box(0.3, 0.05, 0.3, x, p.y + section.bed + 0.02, z),
+    THREE,
+    nearest,
+  );
+  return check.faults();
+};
+example('a low bank on the ballast', 'the ballast', lying(1.2), lying(0.1), [p.x, p.z]);
 const middleOf = (shape, n) =>
   [0, 2].map(c =>
     [0, 1, 2].reduce((sum, k) => sum + shape.position[shape.index[n + k] * 3 + c] / 3, 0),

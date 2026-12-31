@@ -235,6 +235,8 @@ beside a plot       no further from its level than half the way to it
 elsewhere           the ground as it was
 ```
 
+A plot stays 9 m away from every track, over its whole area and not only at its corners: see [guide 7](7-checks.md#does-the-track-lie-on-the-ground).
+
 Between two plots stands one bank, and the higher plot owns it. Its slopes are as steep as wet earth and grass can hold. The first try was a box around each plot. From the train it looked like a stack of crates.
 
 Neighbours share their water, so they are planted together. Blocks of 4 by 5 plots draw one stage, and one plot in five goes its own way. A draw for each plot alone made a chessboard.

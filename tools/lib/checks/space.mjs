@@ -37,10 +37,16 @@ function touches(t, hx, hy, hz) {
   return !parted(e[1] * e[5] - e[2] * e[4], e[2] * e[3] - e[0] * e[5], e[0] * e[4] - e[1] * e[3]);
 }
 
-/** Collects everything that stands in the space of a passing train, along every track. */
+const TRAIN = { check: 'inside the train space', text: 'stands in the space of a passing train' };
+
+/**
+ * Collects everything that stands in a space along every track, by default that of a passing train. railTop: how high above
+ * the line of the track the space begins. says: what a fault is called.
+ */
 export class SpaceCheck {
-  constructor(tracks, space, railTop, every) {
-    Object.assign(this, { space, railTop, every, cell: 6, grid: new Map(), found: new Map() });
+  constructor(tracks, space, railTop, every, says = TRAIN) {
+    Object.assign(this, { space, railTop, every, says, cell: 6 });
+    Object.assign(this, { grid: new Map(), found: new Map() });
     for (const { points } of tracks) {
       for (const p of points) {
         const key = this.key(Math.floor(p.x / this.cell), Math.floor(p.z / this.cell));
@@ -136,8 +142,8 @@ export class SpaceCheck {
         const name = `${what} ${p.part} ${Math.round(p.s / 12)}`;
         if (!this.found.has(name)) {
           this.found.set(name, {
-            check: 'inside the train space',
-            text: `${what} stands in the space of a passing train, on track part ${p.part}, ${p.s.toFixed(1)} m along it`,
+            check: this.says.check,
+            text: `${what} ${this.says.text}, on track part ${p.part}, ${p.s.toFixed(1)} m along it`,
             x: p.x,
             z: p.z,
           });

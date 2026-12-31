@@ -50,6 +50,7 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] The forest of Gilas is thinner than the real one, and its plantations are all of oil palm. Find out what is grown there
 - [ ] The line at Gilas has signals with lights. Older photographs show semaphores. Which stand there today is not known
 - [ ] A dam or a farm road more than 320 m from the line has rough edges, because the ground is coarse there
+- [ ] On Low and Medium the ground is drawn in triangles of 2 m. In three steep places, at the mouths of the tunnel on Wattle Creek and at a small bridge on Gilas, they cut across the foot of the slope and cover up to 0.2 m of the ballast's edge. `tools/validate.mjs` measures the ground of High
 - [ ] In low sun, grass on shaded ground is as bright as grass in the sun
 - [ ] The sides of the coaches shimmer in a pattern of squares in low light
 - [ ] Smoke passes through buildings and casts no shadow

@@ -15,10 +15,12 @@ flowchart LR
   A["Built railway"] --> B["Track: gaps, curves, slopes, switches"]
   A --> C["Ground: no holes, nothing buried or floating, nobody with their back to the train"]
   A --> D["Space: nothing where a train passes"]
+  A --> I["Ballast: on the ground, with nothing on top"]
   A --> E["Drives: every train on every run, to the end"]
   B --> F{"Any fault?"}
   C --> F
   D --> F
+  I --> F
   E --> F
   F -->|yes| G["Name the fault and its place, and fail"]
   F -->|no| H["Valid"]
@@ -66,6 +68,22 @@ Most triangles are far away and drop out at the first or second direction.
 ## Is the ground closed?
 
 In a closed surface each edge belongs to two triangles, which run along it in opposite directions. Count them. An edge that was seen once is the rim of a hole. Two triangles that run the same way mean that one of them faces down and cannot be seen.
+
+## Does the track lie on the ground?
+
+The space of a train begins at the top of the rail. Whatever is lower needs a check of its own: a rice field once ran straight across the line, over the ballast and between the sleepers, and every check said "valid".
+
+At each metre the check compares two surfaces, both as they are drawn:
+
+```text
+ground above the ballast, on its flat top or halfway down its slope    the ground covers it
+ground below the foot of the ballast                                   the ballast hangs in the air
+anything else on the ballast, up to the top of the rail                it lies on the track
+```
+
+Buffer stops, switch levers and crossings belong there, and are named in the check. The rice itself is planted only when the eye comes near, so no check of shapes can see it. For rice, the check compares the plots with the track.
+
+**What went wrong** is worth knowing. A plot was refused when one of its *corners* was within 9 m of the track. A plot is 31 m wide, so a track through its middle is up to 15 m from every corner. Now places all over the plot are tried, 4 m apart. It is the same mistake as testing only the corners of a triangle against a box.
 
 ## Who checks the checks?
 
