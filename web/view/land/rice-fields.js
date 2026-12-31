@@ -5,7 +5,8 @@
 
 import { hash, noise, seeded } from '../random.js';
 
-const TRACK = 9; // metres between the corner of a plot and any track
+const TRACK = 9; // metres between a plot and any track
+const APART = 4; // metres between the places of a plot that are tried, so that no track slips through between them
 const BANKED = 2.5; // metres that a plot beside the track may lie above or below it
 const STEEPEST = 0.035;
 const COMPANY = 7; // plots among the 25 around a place, itself included, that make a field
@@ -112,8 +113,8 @@ export class Terraces {
     if (land.cover.at(x, z) !== 'f' || !hasRoom(land, houses, x, z, reach)) {
       return null;
     }
-    const corners = [0, 1].flatMap(a => [0, 1].map(b => land.nearest(...this.place(i + a, j + b))));
-    if (corners.some(({ distance }) => distance < TRACK)) {
+    const nears = this.nearsOf(land, i, j);
+    if (nears.some(({ distance }) => distance < TRACK)) {
       return null;
     }
     const heights = [0.02, 0.5, 0.98].flatMap(a =>
@@ -123,7 +124,7 @@ export class Terraces {
       return null;
     }
     const floor = heights.reduce((sum, height) => sum + height, 0) / heights.length;
-    if (corners.some(near => near.distance < 25 && Math.abs(near.height - floor) > BANKED)) {
+    if (nears.some(near => near.distance < 25 && Math.abs(near.height - floor) > BANKED)) {
       return null;
     }
     const random = seeded(hash(i, j, land.seed + 907));
@@ -132,6 +133,17 @@ export class Terraces {
     const block = hash(Math.floor((i + (row % 2) * 2) / across), row, land.seed + 911) / 4294967296;
     const stage = this.stageOf(random() < FOLLOWS ? block : random());
     return { i, j, x, z, heading: this.angle, wide, deep, floor, stage, random };
+  }
+
+  /** The nearest track to places all over a plot. Its corners alone say too little: a track can pass between them. */
+  nearsOf(land, i, j) {
+    const parts = side => {
+      const count = Math.ceil(side / APART);
+      return Array.from({ length: count + 1 }, (_, n) => n / count);
+    };
+    return parts(this.wide).flatMap(a =>
+      parts(this.deep).map(b => land.nearest(...this.place(i + a, j + b))),
+    );
   }
 
   /** chance: from 0 to 1. */

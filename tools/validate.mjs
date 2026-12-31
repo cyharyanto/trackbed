@@ -17,6 +17,9 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import {
   SpaceCheck,
+  bedSpace,
+  belongsOnBed,
+  checkBed,
   checkCredit,
   checkCrossings,
   checkFooting,
@@ -28,6 +31,7 @@ import {
   checkBuildings,
   checkTownPlan,
   checkHouses,
+  checkPlotsBesideTrack,
   checkTerraces,
   checkVillages,
   checkDams,
@@ -118,7 +122,7 @@ async function driveRun(content, route, run, consist, train) {
 /** Everything that can be measured without driving. */
 // eslint-disable-next-line max-lines-per-function -- TODO: It opens a railway and calls every check in turn. Make the checks a list, each with a name and a function.
 async function measure({ content, route, name, trains }) {
-  const { FOOT, plantMesh, THREE, buildScene, describe, finish, sampleHouses } =
+  const { FOOT, plantMesh, THREE, bedSection, buildScene, describe, finish, sampleHouses } =
     await import('./lib/scene.mjs');
   const { checkVehicles } = await import('./lib/vehicles.mjs');
   const sceneryFile = join(content, 'ROUTES', route, 'trackbed-scenery.json');
@@ -159,10 +163,12 @@ async function measure({ content, route, name, trains }) {
     ...checkCrossings(railway, tracks, space),
   );
 
-  const { scene, land, structures } = buildScene(railway);
+  const { scene, land, structures, size } = buildScene(railway);
   const wanted = new Map();
   const squares = [];
   const obstacles = new SpaceCheck(tracks, space, railway.railTop, every);
+  const section = bedSection(size);
+  const bed = bedSpace(tracks, section, railway.railTop, every);
   const distance = (x, z) => land.nearest(x, z).distance;
   for (const { points } of tracks) {
     for (const p of points) {
@@ -186,6 +192,9 @@ async function measure({ content, route, name, trains }) {
     thing.traverse(mesh => {
       if (mesh.isMesh) {
         obstacles.mesh(`a ${what}`, mesh, THREE, distance, closed);
+        if (!belongsOnBed(what)) {
+          bed.mesh(`a ${what}`, mesh, THREE, distance);
+        }
       }
     });
   }
@@ -215,11 +224,14 @@ async function measure({ content, route, name, trains }) {
       obstacles.triangle('the ground', t);
     }
     for (const plants of land.dress(finish(land.grower.plants(cx, cz)))) {
-      obstacles.mesh(plants.name, plantMesh(plants), THREE, distance);
+      const mesh = plantMesh(plants);
+      obstacles.mesh(plants.name, mesh, THREE, distance);
+      bed.mesh(plants.name, mesh, THREE, distance);
     }
   }
   faults.push(
     ...checkGround(land, squares),
+    ...checkBed(land, tracks, squares, section),
     ...checkFooting(land, levelPlaces(railway, placeScenery(railway)), squares),
     ...checkStanding(land, structures.stands),
     ...checkWatching(structures.watchers),
@@ -227,12 +239,14 @@ async function measure({ content, route, name, trains }) {
     ...checkTownPlan(land.towns),
     ...checkVillages(land, land.villages, FOOT),
     ...checkHouses(sampleHouses(land)),
+    ...checkPlotsBesideTrack(tracks, [...(land.terraces?.plots.values() ?? [])]),
     ...checkTerraces(land, [...(land.terraces?.plots.values() ?? [])]),
     ...checkHides(land.climate),
     ...checkTrees(land.trees),
     ...checkHerds(land, structures.animals),
     ...(structures.farmland ? checkDams(land, structures.farmland) : []),
     ...obstacles.faults(),
+    ...bed.faults(),
   );
   // A part number says little, so say how long the part is and whether it ends there.
   const tips = tracks.flatMap(t => [

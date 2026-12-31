@@ -254,6 +254,7 @@ If you add a field to the builder, write it so that Open Rails reads it. A wrong
 | `inside the train space` | Something stands too close. The part may be a siding and not the main line, so read its length. Move the thing, or give it more metres in `beside` |
 | `uneven footing` | A platform or building on ground that cannot be levelled, often beside a cutting or valley |
 | `gap in the ground` | A valley, hill or tunnel mouth too close to another. Move them apart |
+| `the ballast` | The ground covers the ballast or falls away under it, or something lies on it. Often a building, a field or another track at a different height is too close |
 | `credit` | The railway, or its data, is missing from the `CREDITS.md` of its template folder |
 | `loading` | Open Rails looked for a file, or could not read one |
 | a drive that stops | The text says where, how fast and what the signal showed |
