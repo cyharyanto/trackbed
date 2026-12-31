@@ -32,7 +32,7 @@ The [`Makefile`](Makefile) only decides what must run and in which order. Each s
 - **Opening `index.html` directly from disk does not work**, because browsers do not load modules that way.
 - **For a strong graphics card**, `make ultra` fetches larger pictures. Run `make` again and choose Ultra on the first screen.
 - **Some hosts refuse file types they do not know**, such as `.trk`. `node scripts/build-site.mjs --pack` puts the default railways in one JSON file.
-- **Faster steps:** `node scripts/build-engine.mjs --aot` compiles ahead of time. The download is larger and the build slow. Run `make` afterwards.
+- **The engine is compiled ahead of time**, which takes some minutes. While you change `src/`, `node scripts/build-engine.mjs --quick` leaves it to the interpreter of .NET: a faster build, and steps four to five times slower. The simulation gives the same numbers. Run `make` afterwards.
 
 `scripts/setup.mjs` fetches the pinned Open Rails source into `upstream/openrails`, which Git ignores. It is not a submodule: this repository uses SHA-256 and Open Rails uses SHA-1, and Git cannot join the two.
 

@@ -76,8 +76,9 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] A drive on the Wattle Creek Line takes about 11 seconds to open, most of it for the engine, the pictures and the programs of the graphics card
 - [ ] Frames of 30 to 37 ms now and then with the long coal train, when drawing keeps the processor busy
 - [ ] At 1440p and High, the Gilas Coal Line fell to about 50 frames a second in one of the measured rounds, with other programs at work. Measure it on a quiet machine
+- [ ] The compiled engine is four to five times faster on a computer. How much a phone gains is not measured
 - [ ] Speed on phones and tablets: frames a second on Low, Medium and High, heat and battery. On an iPad Air, Low and Medium can be played and High stutters. High must run there, or a level between must
-- [ ] A phone fetches about 40 MB for its first drive on Low, a quarter of it the engine. Smaller pictures would help most
+- [ ] A phone fetches about 40 MB for its first drive on Low. That was measured before the engine was compiled ahead of time, which adds about 4 MB. Smaller pictures would help most
 
 ## First screen
 

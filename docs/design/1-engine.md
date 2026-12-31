@@ -136,6 +136,27 @@ The lever of the page runs from 0 to 100 for service, and 110 is the emergency p
 
 The pressures and times come from the European rules, [Decision 2006/861/EC, annex I](https://www.legislation.gov.uk/eudn/2006/861/annex/annex/I/2006-07-28). `tests/behaviour.mjs` checks them on a whole train.
 
+## Compiled, or read aloud
+
+C# is first turned into a compact language that no processor speaks. There are two ways to run it in a browser:
+
+- **Interpret it.** A program that is real WebAssembly reads each instruction and does what it says. It is like following a recipe in a foreign language, with a dictionary, every time again.
+- **Compile it ahead of time.** All of it is translated once, when the site is built. The result is faster and larger.
+
+We measured the same drives, with the same commands, in five ways of building:
+
+| Built | One step, long coal train | Download | Largest file |
+|---|---|---|---|
+| All interpreted | 1.79 ms | 4.3 MB | 2.5 MiB |
+| All compiled | 0.37 ms | 10.8 MB | 29.2 MiB |
+| **Compiled, without the libraries that a drive hardly uses** | 0.37 ms | 8.0 MB | 17.1 MiB |
+| Only the simulation and the core of .NET compiled | 0.42 ms | 7.6 MB | 15.5 MiB |
+| Only the simulation compiled | cannot be built | | |
+
+Compiling everything fails for a dull reason: free hosting takes files of 25 MiB at most. Leaving out parts one by one, to see what each is worth, is called **ablation**. It showed that reading XML and JSON and speaking to networks cost 12 MiB and made no step faster. So the third row it is.
+
+Every way gave the same numbers, to the last digit. That was checked first, because a faster simulation that drives differently is a different simulation.
+
 ## Why this way
 
 | Decision | Another way | Why this one | Its price |
@@ -143,6 +164,7 @@ The pressures and times come from the European rules, [Decision 2006/861/EC, ann
 | Compile Open Rails as it is, with stand-ins for what is missing | Rewrite it in JavaScript | A rewrite would be a second simulation, with faults of its own, and would fall behind | Stand-ins must behave like Windows in every detail that the source counts on |
 | Run it in a worker | Run it in the page | A slow step then costs a little time, not a frozen picture | The page can only send messages, and never look inside |
 | A new worker for each drive | Clean up and start again | Open Rails keeps things in shared places. Throwing all of it away is the only cleaning that surely works | Each drive starts the runtime anew |
+| Compile ahead of time, but for some libraries | Let .NET interpret it | Steps take a fifth to a quarter of the time, which leaves room for long trains and slow devices | 4 MB more to download, and some minutes more to build |
 | Commands are a name and a number | A function for each lever | They can be noted down, sent and repeated without knowing what they mean | A misspelt name is only found when it runs |
 | Send plain numbers, 60 times a second | Send only what has changed | Simple, and always complete: a page that misses one is right again with the next | Many numbers that did not change |
 

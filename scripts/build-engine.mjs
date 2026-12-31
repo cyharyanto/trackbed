@@ -4,7 +4,7 @@
 // Compiles the simulation to WebAssembly, into artifacts/browser/. `make engine` runs it when it is needed.
 //
 //   node scripts/build-engine.mjs
-//   node scripts/build-engine.mjs --aot   compile ahead of time: faster steps, larger download, slow build
+//   node scripts/build-engine.mjs --quick   leave the program to the interpreter: a faster build, and steps four to five times slower
 
 import { createHash } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -40,7 +40,9 @@ checkSource(root);
 checkReplacements();
 rmSync(out, { recursive: true, force: true });
 const { command, env } = dotnet(root);
-const ahead = process.argv.includes('--aot') ? ['-p:Aot=true'] : [];
+// What an earlier build left behind may belong to the other way of building, and then stops the engine at the start of a drive.
+rmSync(join(root, 'src', 'Hosts', 'Browser', 'obj'), { recursive: true, force: true });
+const ahead = process.argv.includes('--quick') ? [] : ['-p:Aot=true'];
 run(command, ['publish', 'src/Hosts/Browser', '-c', 'Release', '-o', out, ...ahead], {
   cwd: root,
   env,
