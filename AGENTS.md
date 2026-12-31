@@ -89,8 +89,8 @@ It is not there yet. Every known gap to this outcome is named in `TODO.md`, unde
 ## Work with care
 
 - Ask a person before anything public, anything that costs money, and any question of licence: pushing, pull requests, posts, releases. Choices that can be undone, make yourself, and write down why.
-- Every merge to `main` goes to the players at once. So each pull request must be complete by itself, and a new railway is moved into `template/` last. Until then build it from a folder of its own, with `make TEMPLATE=folder`.
-- Everything reaches `main` through a pull request and is squashed. The message states the outcome. Commit with the address that the contributor chose for this repository.
+- What is on `main` goes to the players with the next release. So each pull request must be complete by itself, and a new railway is moved into `template/` last. Until then build it from a folder of its own, with `make TEMPLATE=folder`.
+- Everything reaches `main` through a pull request and is squashed. Its title names the kind and the outcome, such as `feat: rice fields beside the Gilas line`: see "Releases" in `DEVELOPMENT.md`. Making a release is for a maintainer. Commit with the address that the contributor chose for this repository.
 - Credit people. No commit, pull request or page carries an AI as co-author, a "generated with" line or a link to an AI session. The person who sends a change answers for it.
 - The computer is shared. Run one browser and one heavy build at a time, leave room for other programs, and stop only what you started.
 - Report plainly: what works, what does not, what you did not check. If something you said was wrong, correct it.

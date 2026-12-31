@@ -19,9 +19,10 @@
   },
   "scripts": {
     "check": "npm run check:code && npm run check:skills && npm run check:engine",
-    "check:code": "npm run lint && node scripts/check-separation.mjs",
+    "check:code": "npm run lint && npm run check:title && node scripts/check-separation.mjs",
     "check:skills": "node scripts/check-skills.mjs",
     "check:engine": "node scripts/setup.mjs && node tests/divergence.mjs && node scripts/check-divergence.mjs",
+    "check:title": "node scripts/check-title.mjs --prove",
     "lint": "eslint . && prettier --check .",
     "format": "eslint --fix . && prettier --write ."
   },
