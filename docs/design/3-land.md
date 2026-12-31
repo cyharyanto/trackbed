@@ -93,7 +93,9 @@ Squares wait in a queue, nearest first. Trees and grass are only drawn near the 
 That holds only while the grass is made as fast as the train comes. It was made for 3 ms in each picture, nearest first. On a busy computer there are fewer pictures a second, so there was less time for grass just when it was scarce, and a player saw bare banks ahead of the cab. Now:
 
 - **Time:** grass gets a share of the time that *passes*, and not a fixed time for each picture.
-- **Order:** a list by urgency. A place ahead of the train comes before one just as near behind it, and the list reaches further ahead at higher speed.
+- **Both grasses:** single tufts near the eye and broad clumps further out had the same fault, and share the cure in `pace.js`.
+- **Order:** a list by urgency. A place ahead of the train comes before one just as near behind it, and the one behind can wait.
+- **A reserve:** grass is grown for the next 2.5 seconds of travel, and drawn only near the eye. A moment without time uses up the reserve, and the picture stays whole. The speed for this is averaged. At first it was not, so the edge of the reserve trembled, and grass was thrown away and grown again: twice the work. A reserve costs memory instead: about as much as a photograph.
 - **Showing:** what is ready is shown after 120 ms at most.
 
 `tests/grass.mjs` rides on slow computers that exist only as numbers: the test sets the clock. A quick computer had hidden the fault from every test before.
