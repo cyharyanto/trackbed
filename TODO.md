@@ -42,6 +42,9 @@ These come after the first commits. Each is a line of work and not one task, so 
 - [ ] The sky repeats round clouds. High thin cloud and grey days are missing
 - [ ] **The town at Wattle Creek.** Cars stand still, shops have no names, houses have no garden fences, and the station itself is small and of timber where real ones are of brick with tall chimneys
 - [ ] **Villages of Gilas.** Nobody is in the streets, and no motorbike, fence, well or washing. Houses have one floor, but for some shops. The minaret and dome are the same shape everywhere
+- [ ] **Crowns of tropical trees** hang in sheets, like cloth. Real ones are airy, with clusters of leaves and sky between them, and each kind has its own shape and green
+- [ ] **Rice plots** are all of one size on one straight grid. Real banks bend, and plots differ in size, with ditches and single trees between them
+- [ ] Beyond the drawn trees the land of Gilas is a smooth green sheet, though its forest goes on
 - [ ] The forest of Gilas is thinner than the real one, and its plantations are all of oil palm. Find out what is grown there
 - [ ] The line at Gilas has signals with lights. Older photographs show semaphores. Which stand there today is not known
 - [ ] A dam or a farm road more than 320 m from the line has rough edges, because the ground is coarse there

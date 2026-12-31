@@ -48,11 +48,11 @@
     "forest giant": { "form": "limbs", "seed": 11, "height": 23, "limbs": 8, "reach": 5.2, "spray": 2.7, "sprays": 13, "leaves": "leaves", "trunk": 0.42, "droop": true },
     "broad tree": { "form": "limbs", "seed": 12, "height": 12, "limbs": 9, "reach": 4.6, "spray": 2.4, "sprays": 13, "leaves": "leaves", "trunk": 0.36, "droop": true },
     "slim tree": { "form": "limbs", "seed": 13, "height": 16, "limbs": 6, "reach": 3, "spray": 2, "sprays": 13, "leaves": "leaves", "trunk": 0.22, "droop": true },
-    "bush": { "form": "limbs", "seed": 41, "height": 3.1, "limbs": 6, "reach": 1.5, "spray": 1.9, "sprays": 7, "leaves": "leaves", "trunk": 0.06, "droop": true },
+    "bush": { "form": "limbs", "seed": 41, "height": 2.5, "limbs": 7, "reach": 1.5, "spray": 1.9, "sprays": 7, "leaves": "leaves", "trunk": 0.06, "droop": true },
     "young tree": { "form": "limbs", "seed": 31, "height": 4.6, "limbs": 5, "reach": 1.9, "spray": 1.7, "sprays": 7, "leaves": "leaves", "trunk": 0.1, "droop": true },
     "oil palm": { "form": "palm", "seed": 14, "height": 6.5, "fronds": 34, "long": 5.4, "wide": 1.9, "trunk": 0.36, "lean": 0.2, "rise": 1.25, "droop": 1.9, "leaves": "palm" },
-    "coconut palm": { "form": "palm", "seed": 15, "height": 15, "fronds": 22, "long": 4.6, "wide": 1.6, "trunk": 0.17, "lean": 2.2, "rise": 1.1, "droop": 2, "leaves": "palm" },
-    "banana": { "form": "palm", "seed": 16, "height": 2.2, "fronds": 9, "long": 2.7, "wide": 0.95, "trunk": 0.13, "lean": 0.15, "rise": 1.4, "droop": 1.5, "leaves": "banana" }
+    "coconut palm": { "form": "palm", "seed": 15, "height": 15, "fronds": 28, "long": 4.8, "wide": 1.6, "trunk": 0.19, "lean": 2.2, "rise": 1.4, "droop": 2, "leaves": "palm" },
+    "banana": { "form": "palm", "seed": 16, "height": 1.9, "fronds": 16, "long": 2.7, "wide": 0.95, "trunk": 0.16, "lean": 0.15, "rise": 1.62, "droop": 1.5, "leaves": "banana" }
   },
   "growth": [
     {

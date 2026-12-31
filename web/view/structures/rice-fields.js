@@ -256,7 +256,7 @@ export function riceFields(site, plots, stages) {
     land.keepClear.push([plot.x, plot.z, Math.hypot(plot.wide, plot.deep) / 2 + 0.4]);
   }
   const muddy = m.water.clone();
-  muddy.color?.set('#8a6a42');
+  muddy.color?.set('#75602f');
   muddy.opacity = 1;
   for (const [kind, shapes] of Object.entries(grounds)) {
     for (let from = 0; from < shapes.length; from += GROUND) {

@@ -3,7 +3,10 @@
 // Distant hills: one coarse sheet that follows the camera, sunk under the detailed ground.
 
 import * as THREE from 'three';
-import { layered, step } from '../random.js';
+import { layered, noise, step } from '../random.js';
+
+const CANOPY = 11; // metres from the ground to the tops of a distant forest, where a map says that there is one
+const HOUSES = 400; // metres from the line within which the map gives houses
 
 export class Hills {
   constructor(scene, earth) {
@@ -50,6 +53,23 @@ export class Hills {
     }
   }
 
+  /** Below 0 where there is forest: from the map of a real place, or else by chance. */
+  woods(x, z) {
+    const { cover, seed } = this.earth;
+    const chance = layered(x / 420, z / 420, seed + 31, 4);
+    return cover ? ('tsm'.includes(cover.at(x, z)) ? -0.02 : 0.3) + chance * 0.2 - 0.15 : chance;
+  }
+
+  treetops(x, z) {
+    const { cover, seed, scale } = this.earth;
+    if (!cover) {
+      return 5 * scale;
+    }
+    // Houses stand beside the line, and this sheet is too coarse to go around them.
+    const beyond = step(HOUSES, HOUSES * 2, this.earth.nearest(x, z).distance);
+    return beyond * (CANOPY + noise(x / 90, z / 90, seed + 53) * 5);
+  }
+
   *shape(ox, oz) {
     const { geometry } = this.mesh;
     const { position, color } = geometry.attributes;
@@ -64,14 +84,14 @@ export class Hills {
       const pz = position.getZ(i);
       const wx = px + ox;
       const wz = pz + oz;
-      const woods = layered(wx / 420, wz / 420, this.earth.seed + 31, 4);
+      const woods = this.woods(wx, wz);
       heights[i] =
         this.earth.natural(wx, wz) +
         step(far * 0.3, far, Math.hypot(px, pz)) *
           far *
           0.016 *
           (1 + layered(wx / 1500, wz / 1500, this.earth.seed + 3, 3)) +
-        (woods < 0 ? 5 * this.earth.scale : 0);
+        (woods < 0 ? this.treetops(wx, wz) : 0);
       mix
         .copy(bush)
         .lerp(open, step(-0.1, 0.35, woods))
