@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.1](https://github.com/cyharyanto/trackbed/compare/v0.1.0...v0.1.1) (2026-12-31)
+
+
+### Repaired
+
+* the track on Gilas lies on its ballast, clear of the rice fields ([#13](https://github.com/cyharyanto/trackbed/issues/13)) ([87d2f4c](https://github.com/cyharyanto/trackbed/commit/87d2f4c131e8a2dbacd07d16e09e2285341bdb525aa389b3a4851088d795678f))
+
+
+### Smoother
+
+* grass, trees and ground are made on other cores of the processor ([#11](https://github.com/cyharyanto/trackbed/issues/11)) ([16fbff8](https://github.com/cyharyanto/trackbed/commit/16fbff86cd739bd2077478c1f832b5de6ebb86c6d17e3ed2e0ce1d2ca9d0958f))
+* the simulation takes a fifth to a quarter of the time ([#14](https://github.com/cyharyanto/trackbed/issues/14)) ([62f91fe](https://github.com/cyharyanto/trackbed/commit/62f91fed3a165b1f22dcad8eac2dd1829ff451e267464f9c664971f4ea2d7656))
+
 ## 0.1.0 (2026-12-31)
 
 
