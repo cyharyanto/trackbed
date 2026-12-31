@@ -433,7 +433,7 @@ example(
   () => checkHouses(sampleHouses(settled())),
   () => {
     const things = sampleHouses(settled());
-    things[0].add(new THREE.Mesh(new THREE.BoxGeometry().translate(0, 12, 0)));
+    things[0].add(new THREE.Mesh(new THREE.BoxGeometry().translate(0, 40, 0)));
     return checkHouses(things);
   },
 );
