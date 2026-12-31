@@ -4,7 +4,7 @@
 
 // @ts-check
 
-/** @import { Animal, Climate, Farms, GrowthRule, Herd, Paddock, Tree, UndergrowthName, Verge } from '../../../types/content.ts' */
+/** @import { Animal, Climate, Farms, GrowthRule, Herd, Paddock, TownRole, Tree, UndergrowthName, Verge } from '../../../types/content.ts' */
 
 // The lists below are what a file must have. The types of types/content.ts say the same, so the checker refuses a word here that is not there, and a kind
 // that is missing here.
@@ -25,6 +25,8 @@ const RULES = {
   shelter: ['count', 'margin', 'within'],
   streets: ['margin', 'roles'],
 };
+/** @type {TownRole[]} */
+const ROLES = ['palm', 'street', 'garden'];
 /** @type {{ [Kind in Tree as Kind['form']]: WordsOf<Kind> }} */
 const FORMS = {
   limbs: ['seed', 'height', 'limbs', 'reach', 'spray', 'sprays', 'leaves', 'trunk'],
@@ -96,12 +98,18 @@ function treeFaults(name, tree) {
  */
 function ruleFaults(rule, trees) {
   if (rule.rule === 'streets') {
-    return Object.entries(rule.roles ?? {}).flatMap(([role, spec]) => [
+    const roles = rule.roles ?? {};
+    const planted = Object.entries(roles).flatMap(([role, spec]) => [
       ...missing(`the ${role} trees of a town`, spec, ['mix', 'size', 'tint']),
       ...Object.keys(spec.mix ?? {})
         .filter(name => !trees[name])
         .map(name => `the ${role} trees of a town name a tree ${name}, which is not described`),
     ]);
+    return [
+      ...missing('the rule streets', rule, RULES.streets),
+      ...missing('the roles of the rule streets', roles, ROLES),
+      ...planted,
+    ];
   }
   if (!RULES[rule.rule]) {
     return [`there is no rule of growth ${rule.rule}. The rules are ${Object.keys(RULES)}`];
@@ -130,14 +138,14 @@ const townFaults = ({ town }) => (town ? missing('town', town, ['at', 'along']) 
 
 /** @param {Climate} climate */
 function farmFaults(climate) {
-  // TODO: a file with farms and "animals": null stops here with an error of JavaScript, not with words that help. `= {}` stands in for a word left out,
-  // and not for null. Use `?? {}`. The cast hides that from the checker until then.
-  const { farms, animals = {} } =
-    /** @type {{ farms: Climate['farms'], animals?: Record<string, Animal> }} */ (climate);
+  const { farms } = climate;
+  const animals = climate.animals ?? {}; // `= {}` in the line above would stand in for a word left out, and not for null
   if (!farms) {
     return [];
   }
-  const absent = missing('farms', farms, FARMS);
+  const absent = FARMS.filter(word => farms[word] === undefined || farms[word] === null).map(
+    word => `farms has no ${word}`,
+  );
   if (absent.length) {
     return absent;
   }

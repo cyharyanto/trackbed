@@ -182,11 +182,8 @@ What there is: `tests/` covers drives, brakes, signals, sound, the first screen 
 - [ ] The messages between the page and `web/route/content-worker.js`, and what `src/Engine/Scenery.cs` writes
 - [ ] Of the JSON that the engine writes, such as `Railway()`, `Roster()` and `Details()`, the names were read in the C# source by a person. A check compares only the state, the vehicles, the commands and the functions
 
-**Found by the types**, in `web/view/land/climate.js` and `web/view/land/planting.js` where no other place is named
+**Found by the types**, in `web/view/land/planting.js`
 
-- [ ] A landscape with `farms` and `"animals": null`, or with `"herds": null` in its farms, is refused with an error of JavaScript, and not with words that say what to change
-- [ ] The rule `streets` may lack its `margin`, its `roles` or one of the roles, and no fault is named. Without a margin the town has no trees
-- [ ] A railway with neither `track` nor `survey` stops with an error of JavaScript in `layTrack` of `tools/lib/template.mjs`
 - [ ] The `lean` of the rule `streets` has no effect: trees of a town are planted with the words of their role, which has none
 
 ## Not tried

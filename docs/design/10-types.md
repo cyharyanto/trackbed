@@ -81,7 +81,7 @@ One can go further and make "metres" a type of its own, so that metres and secon
 
 The checker makes you deal with the first two before you use the value. `Range` or `null`? Then ask `if (range)` first. That is what the word `strict` in `tsconfig.json` asks for.
 
-The difference between left out and `null` is a trap. `const { animals = {} } = climate` puts `{}` in the place of a word that is *left out*, and leaves `null` as it is. The checker found that line in `climate.js`.
+The difference between left out and `null` is a trap. `const { animals = {} } = climate` puts `{}` in the place of a word that is *left out*, and leaves `null` as it is. The checker found that line in `climate.js`, and now it reads `climate.animals ?? {}`.
 
 ## One of several, told apart by a word
 

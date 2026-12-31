@@ -45,7 +45,7 @@ import { buildVehicles, checkVehicle } from '../tools/lib/vehicles.mjs';
 import { levelPlaces, placeScenery } from '../web/view/scenery.js';
 import { validate } from '../tools/validate.mjs';
 import { inFull } from '../web/likes.js';
-import { borrowedPeople } from '../web/view/land/climate.js';
+import { borrowedPeople, faults as climateFaults } from '../web/view/land/climate.js';
 import { townSites } from '../web/view/land/towns.js';
 
 const wanted = process.argv[2] ?? '';
@@ -276,6 +276,38 @@ example(
   'farms',
   () => people(like({ farms: null, animals: null })),
   () => people(like({})),
+);
+const words = change => {
+  const landscape = structuredClone(country);
+  change?.(landscape);
+  return climateFaults(landscape).map(text => ({ check: 'landscape', text }));
+};
+example(
+  'farms without any animals described',
+  'landscape',
+  () => words(),
+  () =>
+    words(landscape => {
+      landscape.animals = null;
+    }),
+);
+example(
+  'farms whose herds are null',
+  'landscape',
+  () => words(),
+  () =>
+    words(landscape => {
+      landscape.farms.herds = null;
+    }),
+);
+example(
+  'streets without a margin',
+  'landscape',
+  () => words(),
+  () =>
+    words(landscape => {
+      delete landscape.growth.find(({ rule }) => rule === 'streets').margin;
+    }),
 );
 example(
   'a building of a town with a part in the air',

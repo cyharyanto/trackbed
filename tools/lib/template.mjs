@@ -231,6 +231,9 @@ export function railwayFrom(name, library) {
   try {
     const all = { ...without(['note'], sizes), ...(survey ? measuredSizes(survey, library) : {}) };
     checkSizes({ ...all, climate });
+    if (!survey && !track) {
+      throw new Error('it needs a track, or the name of a survey');
+    }
     // A claim, and the function that proves it, as in checkLibrary.
     const whole = /** @type {Climate} */ (inFull(climate, library.climates, 'climate'));
     stop('Its climate', climateFaults(whole));
