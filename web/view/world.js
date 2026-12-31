@@ -30,6 +30,7 @@ import { Ground } from '../route/ground.js';
 import { RouteScenery } from '../route/scenery.js';
 import { RouteTrains } from '../route/vehicles.js';
 
+const LONGEST_WAIT = 20000; // milliseconds that the first picture waits for the helpers
 const MINIATURE = 0.3; // how low the mist is on a miniature railway, and how few drops of rain are around the eye
 
 export class World {
@@ -109,6 +110,11 @@ export class World {
       night,
     );
     this.structures.light(quality.ao ? 6 : 3);
+    // The train starts at the middle of the picture's coordinates. The helpers begin there while the page goes on with the rest.
+    this.land.callHelpers(error =>
+      this.faults.add(`The land is made without helpers: ${error.message}`),
+    );
+    this.land.follow(0, 0);
     this.trains = new Trains(scene, materials, railway.gauge, night, this.quality.ground > 4);
     this.smoke = new Smoke(scene, this.sky, quality.smoke, this.small);
     this.camera.near = this.small ? 0.04 : 0.12;
@@ -327,6 +333,19 @@ export class World {
     const { view, driven } = this;
     const seat = this.watching.vehicle(view);
     return this.ears.measure(this.trains.vehicles, { driven, view, seat, count, more, reach });
+  }
+
+  /** Brings the land around the place where the drive opens. Returns whether the first picture can be drawn: ask again until it can. */
+  prepare(state) {
+    if (!this.land.helpers) {
+      return true; // the first picture makes it then, however long that takes
+    }
+    this.trains.place(state.vehicles, state.vehicleSize, state);
+    this.moveCamera(this.watching.vehicle(this.view), state, 0);
+    const { x, z } = this.camera.position;
+    this.land.follow(x, z);
+    this.preparedFrom ??= performance.now();
+    return this.land.isReady || performance.now() - this.preparedFrom > LONGEST_WAIT;
   }
 
   render(state, elapsed) {

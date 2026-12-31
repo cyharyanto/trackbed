@@ -35,12 +35,14 @@
     "web/beside.js",
     "web/engine-worker.js",
     "web/engine.js",
+    "web/land-worker.js",
     "web/likes.js",
     "web/view/camera/lineside.js",
     "web/view/camera/measures.js",
     "web/view/camera/seats.js",
     "web/view/join.js",
     "web/view/land/climate.js",
+    "web/view/land/helpers.js",
     "web/view/random.js"
   ]
 }

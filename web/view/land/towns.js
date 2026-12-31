@@ -21,7 +21,7 @@ export const WIDTHS = { main: 14, street: 8, path: 2.6 };
 
 const headingOf = ([dx, dz]) => Math.atan2(dx, -dz);
 
-class Plan {
+export class Plan {
   /** along: metres from the middle of the platform to the main street. */
   constructor({ from, to, side }, along, seed) {
     const long = Math.hypot(to[0] - from[0], to[2] - from[2]);

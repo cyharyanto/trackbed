@@ -3,7 +3,7 @@
 // The shape of the land: how high it is at each place, where the track, valleys, tunnel mouths and buildings lie, and where nothing may grow.
 // Nothing is drawn here.
 
-import * as THREE from 'three';
+import { Euler, Matrix4, Quaternion, Vector3 } from '../maths.js';
 import { layered, noise, step } from '../random.js';
 import { levelPlaces } from '../scenery.js';
 import { dammed, isInDam } from './dams.js';
@@ -512,14 +512,14 @@ export class Earth {
 
   /** Where a plant stands: upright or a little askew, on the ground, and turned at random. */
   standing(x, z, near, scale, random, tint, lean = 0) {
-    const turn = new THREE.Quaternion().setFromEuler(
-      new THREE.Euler((random() - 0.5) * lean, random() * 6.283, (random() - 0.5) * lean),
+    const turn = new Quaternion().setFromEuler(
+      new Euler((random() - 0.5) * lean, random() * 6.283, (random() - 0.5) * lean),
     );
     return {
-      matrix: new THREE.Matrix4().compose(
-        new THREE.Vector3(x, this.height(x, z, near), z),
+      matrix: new Matrix4().compose(
+        new Vector3(x, this.height(x, z, near), z),
         turn,
-        new THREE.Vector3(scale, scale * (0.88 + random() * 0.26), scale),
+        new Vector3(scale, scale * (0.88 + random() * 0.26), scale),
       ),
       tint,
     };

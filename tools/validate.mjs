@@ -190,11 +190,11 @@ async function measure({ content, route, name, trains }) {
     });
   }
   for (const [cx, cz] of wanted.values()) {
-    const shape = finish(land.ground.shape(cx, cz));
+    const shape = finish(land.grower.ground.shape(cx, cz));
     const { position: p, index } = shape;
     squares.push({ cx, cz, shape });
     triangles += index.length / 3;
-    if (!land.ground.busy(cx, cz)) {
+    if (!land.grower.ground.busy(cx, cz)) {
       continue;
     }
     const t = new Float64Array(9);
@@ -214,7 +214,7 @@ async function measure({ content, route, name, trains }) {
       }
       obstacles.triangle('the ground', t);
     }
-    for (const plants of finish(land.planting.grow(cx, cz))) {
+    for (const plants of land.dress(finish(land.grower.plants(cx, cz)))) {
       obstacles.mesh(plants.name, plantMesh(plants), THREE, distance);
     }
   }
@@ -229,7 +229,7 @@ async function measure({ content, route, name, trains }) {
     ...checkHouses(sampleHouses(land)),
     ...checkTerraces(land, [...(land.terraces?.plots.values() ?? [])]),
     ...checkHides(land.climate),
-    ...checkTrees(land.planting.trees),
+    ...checkTrees(land.trees),
     ...checkHerds(land, structures.animals),
     ...(structures.farmland ? checkDams(land, structures.farmland) : []),
     ...obstacles.faults(),

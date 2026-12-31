@@ -7,27 +7,31 @@
 import * as THREE from 'three';
 import { keepStill } from '../still-scene.js';
 import { farOf } from '../quality.js';
-import { bladeTint } from './blade-tint.js';
-import { hash, layered, seeded } from '../random.js';
 import { Pace } from './pace.js';
 
 const TIME = { share: 0.18, least: 1.5, most: 24 }; // see pace.js
 const LEAD = 5; // seconds of travel for which patches are sown in advance
 const LEAP = 60; // metres
 
-const TINT = new THREE.Color();
+/** A patch is made in one of four thicknesses. */
+const shareFor = need => [0.06, 0.15, 0.4, 1].find(share => share >= need);
 
 export class FarGrass {
   /** clock: the time in milliseconds, which a test may set. */
-  constructor(scene, earth, plants, quality, clock) {
-    Object.assign(this, { scene, earth, plants, quality });
+  constructor(scene, earth, plants, quality, grower, clock) {
+    Object.assign(this, { scene, earth, plants, quality, grower });
+    this.helpers = null;
+    this.asked = new Map(); // the share of each patch that the helpers are at
+    this.wanted = new Set();
     this.pace = new Pace({ ...TIME, clock });
     this.patches = new Map();
     this.due = [];
   }
 
-  setQuality(quality) {
+  setQuality(quality, grower) {
     this.quality = quality;
+    this.grower = grower;
+    this.asked = new Map();
     this.at = null;
     this.sowing = null;
     for (const { mesh } of this.patches.values()) {
@@ -51,7 +55,7 @@ export class FarGrass {
     const [soonX, soonZ] = this.pace.velocity.map((part, n) => [x, z][n] + part * LEAD);
     if (!this.at || all || Math.hypot(x - this.at[0], z - this.at[1]) > size / 12) {
       this.at = [x, z];
-      const wanted = new Set();
+      const wanted = (this.wanted = new Set());
       const cells = Math.ceil(far.meadow / size);
       const cx = Math.floor(x / size);
       const cz = Math.floor(z / size);
@@ -80,7 +84,8 @@ export class FarGrass {
             const urgency = this.pace.urgency((i + 0.5) * size - x, (j + 0.5) * size - z);
             // What is missing now comes before what will be missing soon.
             const isLate = !patch || patch.share < need;
-            this.due.push([urgency + (isLate ? 0 : far.meadow * 3), i, j, name, soon]);
+            const order = urgency + (isLate ? 0 : far.meadow * 3);
+            this.due.push({ order, i, j, name, need: soon, size, k });
           }
         }
       }
@@ -93,83 +98,63 @@ export class FarGrass {
           this.patches.delete(name);
         }
       }
-      this.due.sort((a, b) => b[0] - a[0]);
+      this.due.sort((a, b) => b.order - a.order);
+    }
+    while (!all && this.helpers?.hasRoom('patch') && this.due.length) {
+      this.#ask(this.due.pop());
+    }
+    if (!all && this.helpers) {
+      return;
     }
     for (
       const until = this.pace.clock() + this.pace.time;
       (this.sowing || this.due.length) && (all || this.pace.clock() < until);
     ) {
-      this.sowing ??= this.sow(...this.due.pop().slice(1), size, k);
+      this.sowing ??= this.sow(this.due.pop());
       if (this.sowing.next().done) {
         this.sowing = null;
       }
     }
   }
 
-  *sow(i, j, name, need, size, k) {
-    const { meadow } = this.plants;
-    const share = [0.06, 0.15, 0.4, 1].find(s => s >= need);
-    const random = seeded(hash(i, j, this.earth.seed + 700));
-    const places = [];
-    const tints = [];
-    const { wilting } = this.earth.climate.grass;
-    for (let n = 0; n < meadow.count * share; n++) {
-      if (n % 100 === 99) {
-        yield;
-      }
-      const px = (i + random()) * size;
-      const pz = (j + random()) * size;
-      const turn = random() * 6.283;
-      const scale = k * (0.75 + random() * 0.6);
-      const dice = random();
-      const shade = random();
-      const near = this.earth.nearest(px, pz);
-      const arid = this.earth.dryness(px, pz, near);
-      const { thick, height, wilts } = this.earth.growth(near);
-      const patch = layered(px / 9 / k, pz / 9 / k, this.earth.seed + 57, 3) * 0.5 + 0.5;
-      if (
-        dice > 1.15 + thick - arid * 0.45 - (1 - patch) * 0.75 ||
-        near.distance < this.earth.flat * 1.3 + k ||
-        !this.earth.isClear(px, pz, k) ||
-        this.earth.isWet(px, pz)
-      ) {
-        continue;
-      }
-      const dry = Math.min(1, arid * 0.8 + shade * 0.35 * wilting * wilts);
-      const c = Math.cos(turn) * scale;
-      const s = Math.sin(turn) * scale;
-      places.push(
-        c,
-        0,
-        -s,
-        0,
-        0,
-        scale * (0.8 + patch * 0.5) * height,
-        0,
-        0,
-        s,
-        0,
-        c,
-        0,
-        px,
-        this.earth.height(px, pz, near) - 0.04 * k,
-        pz,
-        1,
-      );
-      TINT.setHSL(...bladeTint(this.earth.climate.grass, dry, shade));
-      tints.push(TINT.r, TINT.g, TINT.b);
+  /** Makes one patch here, a little in each picture. */
+  *sow({ i, j, name, need, size, k }) {
+    const share = shareFor(need);
+    this.#show({ name, need, share }, yield* this.grower.patch(i, j, share, size, k));
+  }
+
+  /** Has a patch made by the helpers. */
+  #ask({ i, j, name, need, size, k }) {
+    const { asked } = this;
+    const share = shareFor(need);
+    if (asked.get(name) >= share) {
+      return;
     }
+    asked.set(name, share);
+    this.helpers.ask('patch', i, j, share, size, k).then(
+      grown => {
+        asked.delete(name);
+        if (asked === this.asked && this.wanted.has(name)) {
+          this.#show({ name, need, share }, grown);
+        }
+      },
+      () => asked.delete(name), // the page is told by the helpers, and makes it itself
+    );
+  }
+
+  #show({ name, need, share }, { matrices, tints }) {
+    const { meadow } = this.plants;
     const patch = { share, mesh: null };
     const old = this.patches.get(name);
     if (old?.mesh) {
       this.scene.remove(old.mesh);
       old.mesh.dispose();
     }
-    if (places.length) {
+    if (matrices.length) {
       const mesh = (patch.mesh = new THREE.InstancedMesh(meadow.shape, meadow.material, 0));
-      mesh.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(places), 16);
-      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(tints), 3);
-      patch.made = mesh.count = places.length / 16;
+      mesh.instanceMatrix = new THREE.InstancedBufferAttribute(matrices, 16);
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(tints, 3);
+      patch.made = mesh.count = matrices.length / 16;
       mesh.computeBoundingSphere();
       mesh.receiveShadow = true;
       mesh.name = 'far grass';

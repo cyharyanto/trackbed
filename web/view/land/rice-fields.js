@@ -85,17 +85,17 @@ export class Terraces {
       }
     }
     for (const [key, [i, j]] of cells) {
-      const plot = this.#plotAt(land, houses, i, j);
+      const plot = this.plotAt(land, houses, i, j);
       if (plot) {
         this.plots.set(key, plot);
       }
     }
-    this.#leaveOutTheLonely();
+    this.leaveOutTheLonely();
     return this;
   }
 
   /** Nobody leads water to a single plot in the forest: a field needs company. */
-  #leaveOutTheLonely() {
+  leaveOutTheLonely() {
     const around = [-2, -1, 0, 1, 2].flatMap(a => [-2, -1, 0, 1, 2].map(b => [a, b]));
     const lonely = [...this.plots].filter(
       ([, plot]) => around.filter(side => this.beside(plot, side)).length < COMPANY,
@@ -105,7 +105,7 @@ export class Terraces {
     }
   }
 
-  #plotAt(land, houses, i, j) {
+  plotAt(land, houses, i, j) {
     const { wide, deep } = this;
     const [x, z] = this.place(i + 0.5, j + 0.5);
     const reach = Math.hypot(wide, deep) / 2;
@@ -130,12 +130,12 @@ export class Terraces {
     const [across, along] = this.together;
     const row = Math.floor(j / along);
     const block = hash(Math.floor((i + (row % 2) * 2) / across), row, land.seed + 911) / 4294967296;
-    const stage = this.#stageOf(random() < FOLLOWS ? block : random());
+    const stage = this.stageOf(random() < FOLLOWS ? block : random());
     return { i, j, x, z, heading: this.angle, wide, deep, floor, stage, random };
   }
 
   /** chance: from 0 to 1. */
-  #stageOf(chance) {
+  stageOf(chance) {
     const names = Object.entries(this.stages);
     let left = chance * names.reduce((total, [, often]) => total + often, 0);
     return (names.find(([, often]) => (left -= often) < 0) ?? names[0])[0];
@@ -147,7 +147,7 @@ export class Terraces {
   }
 
   /** The ground inside a plot. By its edge it is as low as the next plot, because its bank stands there and the soil hides the rest. */
-  #under(own, i, j, u, v) {
+  under(own, i, j, u, v) {
     const [a, b] = [EDGE / this.wide, EDGE / this.deep];
     const sides = [u - i < a ? -1 : i + 1 - u < a ? 1 : 0, v - j < b ? -1 : j + 1 - v < b ? 1 : 0];
     const next = [[sides[0], 0], [0, sides[1]], sides].map(
@@ -162,7 +162,7 @@ export class Terraces {
     const [i, j] = [Math.floor(u), Math.floor(v)];
     const own = this.plots.get(this.key(i, j));
     if (own) {
-      return this.#under(own, i, j, u, v) - 0.04;
+      return this.under(own, i, j, u, v) - 0.04;
     }
     let shaped = height;
     for (let m = -1; m <= 1; m++) {
