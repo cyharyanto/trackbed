@@ -7,7 +7,6 @@ import * as THREE from 'three';
 
 const DARK = 0.5;
 const LONGEST = 3.2; // times the height of a crown; low sun would stretch it without end
-const LIFTED = 0.35; // metres above the ground, which is drawn coarsely out there
 
 export class FarShade {
   /** sun: the direction to it. from: metres from the eye where true shadows end. to: where the patches end. */
@@ -53,32 +52,11 @@ export class FarShade {
     return material;
   }
 
-  /** The patches of one square of land as one mesh, or null where no tree stands. plants: from Planting. */
-  under(land, plants) {
-    const trees = plants.flatMap(({ crown, places }) =>
-      crown ? places.map(({ matrix }) => ({ crown, e: matrix.elements })) : [],
-    );
-    if (!trees.length) {
-      return null;
-    }
-    const mesh = new THREE.InstancedMesh(this.shape, this.material, trees.length);
-    const [ax, az] = this.away;
-    const [along, side, up] = [0, 0, 0].map(() => new THREE.Vector3());
-    const place = new THREE.Matrix4();
-    trees.forEach(({ crown, e }, i) => {
-      const size = Math.hypot(e[4], e[5], e[6]);
-      const reach = crown.reach * size;
-      const far = crown.high * size * this.stretch;
-      const [x, z] = [e[12] + ax * far, e[14] + az * far];
-      const ground = land.height(x, z);
-      // It lies on the slope: one side runs away from the sun, the other across.
-      along.set(ax * reach, land.height(x + ax * reach, z + az * reach) - ground, az * reach);
-      side.set(-az * reach, land.height(x - az * reach, z + ax * reach) - ground, ax * reach);
-      along.multiplyScalar(Math.max(1, this.stretch * 0.6));
-      up.crossVectors(side, along).normalize();
-      place.makeBasis(along, up, side).setPosition(x, ground + LIFTED, z);
-      mesh.setMatrixAt(i, place);
-    });
+  /** The patches of one square of land as one mesh. shades: from shadesUnder(). */
+  meshOf(shades) {
+    const mesh = new THREE.InstancedMesh(this.shape, this.material, 0);
+    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(shades, 16);
+    mesh.count = shades.length / 16;
     mesh.renderOrder = 1;
     mesh.computeBoundingSphere();
     return mesh;

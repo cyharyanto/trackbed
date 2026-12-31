@@ -3,7 +3,7 @@
 // Decides what grows where in one square of land. The climate says which plants there are and how many. Here are the ways in
 // which they spread: woods in clumps, planted rows, trees where people live, and undergrowth.
 
-import * as THREE from 'three';
+import { Color } from '../maths.js';
 import { hash, layered, seeded } from '../random.js';
 
 const FIELD = 0.14; // above this the land is planted, on a pattern from -1 to 1
@@ -14,11 +14,7 @@ const between = (range, random) =>
   Array.isArray(range) ? range[0] + random() * (range[1] - range[0]) : range;
 
 const shade = ({ hue, saturation, light }, random) =>
-  new THREE.Color().setHSL(
-    between(hue, random),
-    between(saturation, random),
-    between(light, random),
-  );
+  new Color().setHSL(between(hue, random), between(saturation, random), between(light, random));
 
 /** One name out of a mix such as { "gum": 2, "palm": 1 }, where a gum is twice as likely. */
 function choose(mix, random) {
@@ -32,13 +28,13 @@ function choose(mix, random) {
 }
 
 export class Planting {
-  /** trees: their shapes by name, from treeShapes. */
-  constructor(land, climate, trees) {
-    Object.assign(this, { land, climate, trees });
+  /** trees: the parts of each kind by name. models: how many shapes each small plant has. density: the share of them that this device can draw. */
+  constructor(land, climate, { trees, models, density }) {
+    Object.assign(this, { land, climate, trees, models, density });
     this.farmed = climate.growth.some(({ rule }) => rule === 'rows');
   }
 
-  /** The plants of one square: a list of { shape, material, places, ... }. */
+  /** The plants of one square, as { tree, k, places } for part k of a tree, or { model, k, places } for shape k of a small plant. */
   *grow(cx, cz) {
     const { land } = this;
     const square = {
@@ -51,12 +47,12 @@ export class Planting {
       yield* this[rule.rule](rule, square);
     }
     const chosen = Object.entries(this.trees).flatMap(([name, parts]) =>
-      parts.map(part => ({ ...part, name: 'a tree', places: square.trees[name] })),
+      parts.map((_, k) => ({ tree: name, k, places: square.trees[name] })),
     );
     yield;
     for (const [name, plants] of Object.entries(this.climate.undergrowth)) {
       if (plants.chance === undefined || square.random() < plants.chance) {
-        yield* this.scatter(land.plants[name], plants, square, chosen);
+        yield* this.scatter(name, plants, square, chosen);
       }
     }
     return chosen.filter(({ places }) => places.length);
@@ -217,11 +213,12 @@ export class Planting {
 
   /** Undergrowth from photographed plants. Each has several shapes, which share the count. */
   *scatter(model, plants, square, chosen) {
+    const shapes = this.models[model];
     const { land } = this;
     const { random } = square;
     const { count, margin, size, tint, wooded = -Infinity, damp = false } = plants;
-    const each = (count / model.shapes.length) * land.quality.plants;
-    for (const [k, shape] of model.shapes.entries()) {
+    const each = (count / shapes) * this.density;
+    for (let k = 0; k < shapes; k++) {
       const places = [];
       for (let i = 0; i < each; i++) {
         const place = this.spot(square, margin);
@@ -234,8 +231,7 @@ export class Planting {
           places.push(land.standing(place.x, place.z, place.near, scale, random, colour, 0.15));
         }
       }
-      const thin = model.far && { shape: model.far.shapes[k], material: model.far.material };
-      chosen.push({ shape, material: model.material, name: 'a plant', places, thin });
+      chosen.push({ model, k, places });
       yield;
     }
   }

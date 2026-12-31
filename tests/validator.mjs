@@ -547,7 +547,11 @@ const cx = Math.floor(at[0] / land.square);
 const cz = Math.floor(at[2] / land.square);
 for (let i = -1; i <= 1; i++) {
   for (let j = -1; j <= 1; j++) {
-    squares.push({ cx: cx + i, cz: cz + j, shape: finish(land.ground.shape(cx + i, cz + j)) });
+    squares.push({
+      cx: cx + i,
+      cz: cz + j,
+      shape: finish(land.grower.ground.shape(cx + i, cz + j)),
+    });
   }
 }
 const nearest = (x, z) => land.nearest(x, z).distance;
@@ -697,7 +701,7 @@ const around = ({ x, z }) => {
     for (let j = -1; j <= 1; j++) {
       const cx = Math.floor(x / land.square) + i;
       const cz = Math.floor(z / land.square) + j;
-      list.push({ cx, cz, shape: finish(land.ground.shape(cx, cz)) });
+      list.push({ cx, cz, shape: finish(land.grower.ground.shape(cx, cz)) });
     }
   }
   return list;

@@ -12,10 +12,11 @@ import { FarShade } from './land/far-shade.js';
 import { LandBlocks, TRUNKS } from './land/land-blocks.js';
 import { farOf } from './quality.js';
 import { Hills } from './land/hills.js';
-import { GroundSquares } from './land/ground-squares.js';
+import { Grower } from './land/grower.js';
+import { Helpers } from './land/helpers.js';
 import { NearPlants } from './land/near-plants.js';
-import { Planting } from './land/planting.js';
 import { plantMesh } from './land/plant-mesh.js';
+import { snapshotOf } from './land/snapshot.js';
 import { treeShapes } from './land/tree-shapes.js';
 
 const FIRST = 6; // the first picture waits for this many squares in each direction
@@ -39,13 +40,16 @@ export class Land extends Earth {
     this.squares = new Map();
     this.queue = [];
     this.middle = [0, 0];
-    this.ground = new GroundSquares(this);
-    this.planting = new Planting(this, this.climate, treeShapes(materials, this.climate.trees));
+    this.trees = treeShapes(materials, this.climate.trees);
+    this.helpers = null; // workers that make the land: see callHelpers()
+    this.asked = new Set(); // names of squares that they are at
+    this.arrived = []; // squares that they have sent
     this.nearPlants = new NearPlants(this);
     this.blocks = new LandBlocks(scene);
     this.hills = new Hills(scene, this);
     this.closeGrass = new CloseGrass(scene, this, plants, quality);
     this.farGrass = new FarGrass(scene, this, plants, quality);
+    this.closeGrass.grower = this.farGrass.grower = this.grower;
   }
 
   /** sun: the direction to it, or null when it casts no shadow. Say this before any land is made. */
@@ -53,6 +57,7 @@ export class Land extends Earth {
     this.sun = sun;
     const seen = this.square * this.quality.reach * 0.6;
     this.shade = sun && new FarShade(sun, farOf(this.quality, this.small).shadow, seen);
+    this.startAnew();
   }
 
   setQuality(quality) {
@@ -64,8 +69,8 @@ export class Land extends Earth {
     this.squares.clear();
     this.centre = null;
     this.nearPlants.filledAt = null;
-    this.closeGrass.setQuality(quality);
-    this.farGrass.setQuality(quality);
+    this.closeGrass.setQuality(quality, this.grower);
+    this.farGrass.setQuality(quality, this.grower);
   }
 
   /** Whether nothing solid stands at the eye or between it and a thing: trees, buildings and hills. */
@@ -112,9 +117,9 @@ export class Land extends Earth {
       }
       for (const { crown, places } of group.userData.plants) {
         if (crown) {
-          for (const {
-            matrix: { elements: e },
-          } of places) {
+          const { matrices } = places;
+          for (let i = 0; i < matrices.length; i += 16) {
+            const e = matrices.subarray(i, i + 16);
             const size = Math.hypot(e[0], e[1], e[2]);
             const x = e[12] - eye.x;
             const y = e[13] + crown.high * size - eye.y;
@@ -177,20 +182,85 @@ export class Land extends Earth {
     return list;
   }
 
-  *makeSquare(cx, cz) {
+  /** What the makers of land need to know, here and in the workers: see LandSettings in types/messages.ts. */
+  settings() {
+    const { quality, plants, trees, shade } = this;
+    const crowns = parts => parts.map(({ crown }) => ({ crown }));
+    const shapesOf = model => model?.shapes?.length ?? 0;
+    return {
+      land: { square: this.square, detail: this.detail, finest: this.finest },
+      trees: Object.fromEntries(
+        Object.entries(trees).map(([name, parts]) => [name, crowns(parts)]),
+      ),
+      models: Object.fromEntries(
+        Object.keys(this.climate.undergrowth).map(name => [name, shapesOf(plants[name])]),
+      ),
+      density: quality.plants,
+      grass: quality.grass,
+      size: this.closeGrass.size,
+      stalks: shapesOf(plants.tallgrass),
+      flowers: shapesOf(plants.dandelion),
+      blades: shapesOf(plants.tufts),
+      clumps: plants.meadow?.count ?? 0,
+      shade: shade && { away: shade.away, stretch: shade.stretch },
+    };
+  }
+
+  /** Works out the land in this thread. */
+  get grower() {
+    return (this.ownGrower ??= new Grower(this, this.settings()));
+  }
+
+  /** After a change of quality or light everything is made anew. */
+  startAnew() {
+    this.ownGrower = null;
+    this.arrived = [];
+    this.asked = new Set();
+    if (this.helpers) {
+      this.helpers.stop();
+      this.callHelpers(this.onFault);
+    }
+  }
+
+  /** Lets workers make the land, where the device has cores for them. Say it when all is built. onFault: told if they fail. The page then goes on alone. */
+  callHelpers(onFault) {
+    this.onFault = onFault;
+    const dismiss = error => {
+      this.useHelpers(null);
+      onFault(error);
+    };
+    this.useHelpers(Helpers.for(snapshotOf(this), this.settings(), dismiss));
+  }
+
+  useHelpers(helpers) {
+    this.helpers = this.closeGrass.helpers = this.farGrass.helpers = helpers;
+  }
+
+  /** Turns the numbers of the plants of a square into things that can be drawn. */
+  dress(plants) {
+    return plants.map(({ tree, model, k, places }) => {
+      if (tree) {
+        return { ...this.trees[tree][k], name: 'a tree', places };
+      }
+      const { shapes, material, far } = this.plants[model];
+      const thin = far && { shape: far.shapes[k], material: far.material };
+      return { shape: shapes[k], material, name: 'a plant', places, thin };
+    });
+  }
+
+  /** The things to draw for a square that grower.square() has worked out. */
+  build({ cx, cz, ground: made, plants: grown, shade }) {
     const group = new THREE.Group();
-    const shape = yield* this.ground.shape(cx, cz);
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(shape.position, 3));
-    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(shape.normal, 3));
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(shape.colour, 3));
-    geometry.setIndex(shape.index);
+    geometry.setAttribute('position', new THREE.BufferAttribute(made.position, 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(made.normal, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(made.colour, 3));
+    geometry.setIndex(new THREE.BufferAttribute(made.index, 1));
     const ground = new THREE.Mesh(geometry, this.materials.ground);
     ground.receiveShadow = true;
     ground.userData.own = true;
     group.add(ground);
-    yield;
-    group.userData = { at: [cx, cz], plants: yield* this.planting.grow(cx, cz) };
+    group.userData = { at: [cx, cz], plants: this.dress(grown) };
     for (const plants of group.userData.plants) {
       if (plants.far) {
         const mesh = plantMesh(plants, plants.far, plants.farMaterial);
@@ -198,12 +268,95 @@ export class Land extends Earth {
         group.add(mesh);
       }
     }
-    const shade = this.shade?.under(this, group.userData.plants);
-    if (shade) {
-      group.add(shade);
+    if (shade && this.shade) {
+      group.add(this.shade.meshOf(shade));
     }
     this.hideTrunks(group);
     return group;
+  }
+
+  /** Puts a finished square into the scene. */
+  add(made) {
+    const name = `${made.cx},${made.cz}`;
+    this.queue = this.queue.filter(([waiting]) => waiting !== name);
+    const group = this.build(made);
+    this.squares.set(name, group);
+    this.scene.add(keepStill(group));
+    this.unjoined = !this.small;
+  }
+
+  /** Has the nearest squares made by the helpers, a few at a time. */
+  askSquares() {
+    const { helpers, asked } = this;
+    for (const [name, [cx, cz]] of this.queue) {
+      if (!helpers?.hasRoom('square')) {
+        return;
+      }
+      if (asked.has(name)) {
+        continue;
+      }
+      asked.add(name);
+      helpers.ask('square', cx, cz).then(
+        made => {
+          asked.delete(name);
+          if (asked === this.asked) {
+            this.arrived.push(made);
+            this.askSquares();
+          }
+        },
+        () => asked.delete(name), // the page is told by the helpers, and makes it itself
+      );
+    }
+  }
+
+  /** Takes one square that has arrived. The others wait for the next pictures. Returns whether there was one. */
+  takeSquare() {
+    const made = this.arrived.shift();
+    const isWanted = made && this.queue.some(([name]) => name === `${made.cx},${made.cz}`);
+    if (isWanted) {
+      this.add(made);
+    }
+    return isWanted;
+  }
+
+  /** Makes squares in this thread: for a few milliseconds, or all that the first picture needs. Returns whether one was finished. */
+  makeSquares(all) {
+    const far = !all && this.queue.length && this.queue[0][1][2] > 9 && this.idle++ % 2;
+    const until = performance.now() + (far ? 0 : 3);
+    const isDue = () =>
+      all ? this.making || this.queue[0]?.[1][2] <= FIRST ** 2 : performance.now() < until;
+    let grown = false;
+    while (isDue() && (this.making || this.queue.length)) {
+      const [name, at] = this.queue[0] ?? [];
+      this.making ??= { name, steps: this.grower.square(at[0], at[1]) };
+      if (this.making.name !== name) {
+        this.making = null;
+        continue;
+      }
+      const { value, done } = this.making.steps.next();
+      if (done) {
+        this.making = null;
+        this.add(value);
+        grown = true;
+        if (!all) {
+          break;
+        }
+      }
+    }
+    return grown;
+  }
+
+  /** Whether all is there that the first picture needs. */
+  get isReady() {
+    const { queue, arrived, closeGrass, farGrass } = this;
+    const isNear = queue[0]?.[1][2] <= FIRST ** 2;
+    return (
+      !isNear &&
+      !arrived.length &&
+      !closeGrass.asked.size &&
+      !farGrass.asked.size &&
+      !farGrass.due.length
+    );
   }
 
   // From almost a kilometre away only the crowns of a wood are seen.
@@ -276,35 +429,14 @@ export class Land extends Earth {
       z,
       ((this.queue.length ? Math.sqrt(this.queue[0][1][2]) : reach + 0.5) - 1.3) * square,
     );
-    let grown = false;
     const busy = this.making || this.queue.length;
-    const far = !all && this.queue.length && this.queue[0][1][2] > 9 && this.idle++ % 2;
-    // A few milliseconds of work for each picture keeps the drive smooth. The first picture waits for the nearer squares, and the others come on the way.
-    for (
-      const until = performance.now() + (far ? 0 : 3);
-      (all ? this.making || this.queue[0]?.[1][2] <= FIRST ** 2 : performance.now() < until) &&
-      (this.making || this.queue.length);
-    ) {
-      this.making ??= {
-        name: this.queue[0][0],
-        steps: this.makeSquare(this.queue[0][1][0], this.queue[0][1][1]),
-      };
-      if (this.making.name !== this.queue[0]?.[0]) {
-        this.making = null;
-        continue;
-      }
-      const { value, done } = this.making.steps.next();
-      if (done) {
-        this.queue.shift();
-        this.squares.set(this.making.name, value);
-        this.scene.add(keepStill(value));
-        this.making = null;
-        this.unjoined = !this.small;
-        grown = true;
-        if (!all) {
-          break;
-        }
-      }
+    let grown;
+    if (this.helpers && !all) {
+      this.askSquares();
+      grown = this.takeSquare();
+    } else {
+      // A few milliseconds of work for each picture keeps the drive smooth. The first picture waits for the nearer squares, and the others come on the way.
+      grown = this.makeSquares(all);
     }
     this.joinFar(all);
     // Then the plants around the eye, one job for each picture.

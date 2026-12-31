@@ -6,13 +6,8 @@
 import * as THREE from 'three';
 import { keepStill } from '../still-scene.js';
 import { farOf } from '../quality.js';
-import { bladeTint } from './blade-tint.js';
-import { hash, layered, seeded } from '../random.js';
+import { TALL, TUFTS } from './grower.js';
 import { Pace } from './pace.js';
-
-// How many plants a square of 5 m gets, or one of 1.25 m on a miniature railway: tall grass and flowers, and tufts of short grass.
-const TALL = { full: 46, miniature: 58 };
-const TUFTS = { full: 90, miniature: 84 };
 
 const TIME = { share: 0.18, least: 3, most: 24 }; // see pace.js
 const SHOWN_AFTER = 120; // milliseconds that finished grass waits at most until it is shown
@@ -20,9 +15,12 @@ const LEAD = 2.5; // seconds of travel for which grass is grown in advance. It i
 const LONGEST = 160; // metres of it at most
 
 export class CloseGrass {
-  /** clock: the time in milliseconds, which a test may set. */
-  constructor(scene, earth, plants, quality, clock) {
-    Object.assign(this, { scene, earth, plants, quality });
+  /** grower: makes the grass. clock: the time in milliseconds, which a test may set. */
+  constructor(scene, earth, plants, quality, grower, clock) {
+    Object.assign(this, { scene, earth, plants, quality, grower });
+    this.helpers = null; // workers that make it, if there are any
+    this.asked = new Set(); // names of cells that they are at
+    this.arrived = 0;
     this.pace = new Pace({ ...TIME, clock });
     this.cells = new Map();
   }
@@ -39,8 +37,10 @@ export class CloseGrass {
     return farOf(this.quality, this.earth.small).grass;
   }
 
-  setQuality(quality) {
+  setQuality(quality, grower) {
     this.quality = quality;
+    this.grower = grower;
+    this.asked = new Set();
     this.cells.clear();
     this.key = null;
     for (const mesh of this.meshes ?? []) {
@@ -65,15 +65,21 @@ export class CloseGrass {
     const { wanted, missing } = this.cellsAround(cx, cz);
     // After the camera has jumped there is nothing around it yet, so that one picture may take longer.
     const { jumped, time, clock } = this.pace;
-    const made = this.growSome(missing, kinds.length, all ? Infinity : jumped ? 90 : time);
+    const made =
+      all || !this.helpers
+        ? this.growSome(missing, all ? Infinity : jumped ? 90 : time)
+        : this.askSome(missing);
     // Filling the meshes takes time too, so what is ready waits a moment for more.
     if (made < missing.length) {
       this.key = null;
-      if (this.filledAt !== undefined && !jumped && clock() - this.filledAt < SHOWN_AFTER) {
+      const isSoon =
+        this.filledAt !== undefined && !jumped && clock() - this.filledAt < SHOWN_AFTER;
+      if (isSoon || (this.helpers && !this.arrived)) {
         return true;
       }
     }
     this.filledAt = clock();
+    this.arrived = 0;
     // What was wanted a moment ago is often wanted again, as in a curve. So only cells well out of the way are given up.
     const kept = (this.reach / this.size + 3) ** 2;
     for (const [name, cell] of this.cells) {
@@ -142,124 +148,41 @@ export class CloseGrass {
   }
 
   /** Grows cells for so many milliseconds. The outer ones come last, and are faded out anyway. Returns how many were made. */
-  growSome(missing, kinds, milliseconds) {
+  growSome(missing, milliseconds) {
     const { clock } = this.pace;
     const until = clock() + milliseconds;
     let made = 0;
     for (; made < missing.length && clock() < until; made++) {
       const { name, cx, cz } = missing[made];
-      const random = seeded(hash(cx, cz, this.earth.seed + 400));
-      const cell = [...this.tallPlants(cx, cz, random), ...this.tufts(cx, cz, random)];
-      this.cells.set(name, { cx, cz, kinds: pack(cell, kinds) });
+      this.cells.set(name, { cx, cz, kinds: this.grower.cell(cx, cz) });
     }
     return made;
   }
 
-  /** How likely a plant is a tall stalk or a flower. Stock eats the stalks, and flowers come up in short grass. */
-  chances(near) {
-    const { paddock, verge } = this.earth.climate;
-    if (!paddock) {
-      return { stalk: 0.06, flower: 0.012 };
-    }
-    return this.earth.isGrazed(near)
-      ? { stalk: 0, flower: paddock.flowers }
-      : { stalk: verge.stalks, flower: 0.012 };
-  }
-
-  /** Tall grass and flowers of one cell, as [kind, place]. */
-  tallPlants(cx, cz, random) {
-    const { size } = this;
-    const stalks = this.plants.tallgrass.shapes.length;
-    const flowers = this.plants.dandelion.shapes.length;
-    const { tall } = this.earth.climate.grass;
-    const count = Math.ceil(this.perCell(TALL));
-    const cell = [];
-    for (let n = 0; n < count; n++) {
-      const px = (cx + random()) * size;
-      const pz = (cz + random()) * size;
-      const near = this.earth.nearest(px, pz);
-      const pick = random();
-      if (
-        near.distance < this.earth.flat * (0.72 + random() * 0.6) ||
-        (near.kind === 1 && near.distance < this.earth.wall + 0.3) ||
-        !this.earth.isClear(px, pz, 0) ||
-        (this.earth.isWet(px, pz) && random() < 0.8)
-      ) {
+  /** Has the most urgent cells made by the helpers. They come later, so none is ready now. */
+  askSome(missing) {
+    const { helpers, asked } = this;
+    for (const { name, cx, cz } of missing) {
+      if (!helpers.hasRoom('cell')) {
+        break;
+      }
+      if (asked.has(name)) {
         continue;
       }
-      const lush = 1 - this.earth.dryness(px, pz, near, [-0.2, 0.45]);
-      const { stalk, flower } = this.chances(near);
-      const clump = layered(px / 2.4, pz / 2.4, this.earth.seed + 55, 2);
-      const kind =
-        pick < flower && lush > 0.4
-          ? stalks + Math.floor(random() * flowers)
-          : pick < stalk + Math.max(0, clump) * stalk * 4
-            ? Math.floor(random() * stalks)
-            : -1;
-      if (kind < 0) {
-        continue;
-      }
-      const big = kind >= stalks ? 1 : (this.earth.small ? 0.7 : 1.5) + random() * 0.9;
-      cell.push([
-        kind,
-        this.earth.standing(
-          px,
-          pz,
-          near,
-          big,
-          random,
-          new THREE.Color().setHSL(
-            tall.hue[0] + lush * (tall.hue[1] - tall.hue[0]) + random() * 0.03,
-            tall.saturation,
-            tall.light + random() * 0.24,
-          ),
-          0.2,
-        ),
-      ]);
+      asked.add(name);
+      helpers.ask('cell', cx, cz).then(
+        kinds => {
+          asked.delete(name);
+          // After a change of quality nobody waits for it any more.
+          if (asked === this.asked) {
+            this.cells.set(name, { cx, cz, kinds });
+            this.arrived++;
+          }
+        },
+        () => asked.delete(name), // the page is told by the helpers, and makes it itself
+      );
     }
-    return cell;
-  }
-
-  /** Short grass of one cell. It grows in patches: close where the ground is lush, thin and straw-coloured where it is dry. */
-  tufts(cx, cz, random) {
-    const { size } = this;
-    const first = this.plants.tallgrass.shapes.length + this.plants.dandelion.shapes.length;
-    const blades = this.plants.tufts?.shapes.length ?? 0;
-    const { wilting } = this.earth.climate.grass;
-    const count = Math.ceil(this.perCell(TUFTS));
-    const cell = [];
-    for (let n = 0; blades && n < count; n++) {
-      const px = (cx + random()) * size;
-      const pz = (cz + random()) * size;
-      const near = this.earth.nearest(px, pz);
-      const arid = this.earth.dryness(px, pz, near);
-      const { thick, height, wilts } = this.earth.growth(near);
-      const patch = layered(px / 3.1, pz / 3.1, this.earth.seed + 57, 3) * 0.5 + 0.5;
-      if (
-        random() > 1.15 + thick - arid * 0.45 - (1 - patch) * 0.75 ||
-        near.distance < this.earth.flat * (0.8 + random() * 0.5) ||
-        !this.earth.isClear(px, pz, 0) ||
-        this.earth.isWet(px, pz)
-      ) {
-        continue;
-      }
-      const dry = Math.min(1, arid * 0.8 + random() * 0.35 * wilting * wilts);
-      cell.push([
-        first + Math.floor(random() * blades),
-        this.earth.standing(
-          px,
-          pz,
-          near,
-          this.earth.small
-            ? 0.3 + patch * 0.3 + random() * 0.2
-            : (1.35 + patch * 0.6 + random() * 0.4) * height,
-          random,
-          new THREE.Color().setHSL(...bladeTint(this.earth.climate.grass, dry, random())),
-          0.12,
-        ),
-      ]);
-    }
-    return cell;
+    return missing.length ? -1 : 0;
   }
 
   /** Hands the grass around the eye to the graphics card. What has grown further ahead waits. */
@@ -280,8 +203,8 @@ export class CloseGrass {
         if (!part || at === room) {
           continue;
         }
-        const n = Math.min(part.places.length / 16, room - at);
-        mesh.instanceMatrix.array.set(part.places.subarray(0, n * 16), at * 16);
+        const n = Math.min(part.matrices.length / 16, room - at);
+        mesh.instanceMatrix.array.set(part.matrices.subarray(0, n * 16), at * 16);
         mesh.instanceColor.array.set(part.tints.subarray(0, n * 3), at * 3);
         at += n;
       }
@@ -293,18 +216,4 @@ export class CloseGrass {
       }
     });
   }
-}
-
-/** The plants of a cell for each kind, as plain numbers, so that filling the meshes is only copying. */
-function pack(cell, kinds) {
-  return Array.from({ length: kinds }, (_, kind) => {
-    const mine = cell.filter(([k]) => k === kind);
-    const places = new Float32Array(mine.length * 16);
-    const tints = new Float32Array(mine.length * 3);
-    mine.forEach(([, { matrix, tint }], n) => {
-      places.set(matrix.elements, n * 16);
-      tint.toArray(tints, n * 3);
-    });
-    return mine.length ? { places, tints } : null;
-  });
 }

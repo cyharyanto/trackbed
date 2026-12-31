@@ -202,6 +202,13 @@ export class Drive {
     if (!state) {
       return setTimeout(() => this.#open(), 50);
     }
+    let isReady = true;
+    this.faults.during('land', () => {
+      isReady = this.world.prepare(state);
+    });
+    if (!isReady) {
+      return setTimeout(() => this.#open(), 10);
+    }
     this.open = true;
     this.began = state.time;
     if (this.saved) {
