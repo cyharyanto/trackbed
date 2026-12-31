@@ -1,6 +1,6 @@
 {
   "name": "trackbed",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Build and run any railway in a web browser, with the simulation of Open Rails.",
   "private": true,
   "license": "AGPL-3.0-or-later AND GPL-3.0-or-later",
