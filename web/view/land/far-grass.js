@@ -8,12 +8,19 @@ import * as THREE from 'three';
 import { farOf } from '../quality.js';
 import { bladeTint } from './blade-tint.js';
 import { hash, layered, seeded } from '../random.js';
+import { Pace } from './pace.js';
+
+const TIME = { share: 0.18, least: 1.5, most: 24 }; // see pace.js
+const LEAD = 5; // seconds of travel for which patches are sown in advance
+const LEAP = 60; // metres
 
 const TINT = new THREE.Color();
 
 export class FarGrass {
-  constructor(scene, earth, plants, quality) {
+  /** clock: the time in milliseconds, which a test may set. */
+  constructor(scene, earth, plants, quality, clock) {
     Object.assign(this, { scene, earth, plants, quality });
+    this.pace = new Pace({ ...TIME, clock });
     this.patches = new Map();
     this.due = [];
   }
@@ -39,6 +46,8 @@ export class FarGrass {
     if (!meadow) {
       return;
     }
+    this.pace.move(x, z, LEAP);
+    const [soonX, soonZ] = this.pace.velocity.map((part, n) => [x, z][n] + part * LEAD);
     if (!this.at || all || Math.hypot(x - this.at[0], z - this.at[1]) > size / 12) {
       this.at = [x, z];
       const wanted = new Set();
@@ -48,22 +57,29 @@ export class FarGrass {
       this.due = [];
       for (let i = cx - cells; i <= cx + cells; i++) {
         for (let j = cz - cells; j <= cz + cells; j++) {
-          const away = Math.hypot(
-            Math.max(i * size - x, 0, x - (i + 1) * size),
-            Math.max(j * size - z, 0, z - (j + 1) * size),
-          );
+          const awayFrom = (px, pz) =>
+            Math.hypot(
+              Math.max(i * size - px, 0, px - (i + 1) * size),
+              Math.max(j * size - pz, 0, pz - (j + 1) * size),
+            );
+          const away = awayFrom(x, z);
           if (away > far.meadow) {
             continue;
           }
           const name = `${i},${j}`;
-          const need = Math.min(1, (far.dense / Math.max(away, 0.01)) ** 1.4);
+          const needAt = metres => Math.min(1, (far.dense / Math.max(metres, 0.01)) ** 1.4);
+          const need = needAt(away);
+          const soon = Math.max(need, needAt(awayFrom(soonX, soonZ)));
           const patch = this.patches.get(name);
           wanted.add(name);
           if (patch) {
             this.thin(patch, need);
           }
-          if (!patch || patch.share < need) {
-            this.due.push([away, i, j, name, need]);
+          if (!patch || patch.share < soon) {
+            const urgency = this.pace.urgency((i + 0.5) * size - x, (j + 0.5) * size - z);
+            // What is missing now comes before what will be missing soon.
+            const isLate = !patch || patch.share < need;
+            this.due.push([urgency + (isLate ? 0 : far.meadow * 3), i, j, name, soon]);
           }
         }
       }
@@ -79,8 +95,8 @@ export class FarGrass {
       this.due.sort((a, b) => b[0] - a[0]);
     }
     for (
-      const until = performance.now() + 1.5;
-      (this.sowing || this.due.length) && (all || performance.now() < until);
+      const until = this.pace.clock() + this.pace.time;
+      (this.sowing || this.due.length) && (all || this.pace.clock() < until);
     ) {
       this.sowing ??= this.sow(...this.due.pop().slice(1), size, k);
       if (this.sowing.next().done) {

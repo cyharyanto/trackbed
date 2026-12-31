@@ -11,5 +11,5 @@
     { "name": "Gilas", "near": [-4.2642, 104.2850], "length": 120, "loop": 700, "height": 107 },
     { "name": "Sungai Tuha", "near": [-4.2817, 104.3199], "length": 120, "height": 52 }
   ],
-  "margin": 1800, "cell": 60
+  "margin": 1800, "cell": 60, "around": 320
 }

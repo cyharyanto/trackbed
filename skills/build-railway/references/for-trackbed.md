@@ -175,8 +175,11 @@ The validator checks that buildings and animals hold together, that no house sta
    their published `height`, if known, to compare. Published heights can be wrong too: trust the ground when its neighbours agree.
 4. Copy `template/railways/gilas.json`. It has `"survey": "<id>"` in place of a `track`. Bridges, tunnels and road crossings come from
    the map. Choose the `climate` that fits, or describe a new one: see "The land".
-5. Credit both sources in the `CREDITS.md` of the template folder, as for the Gilas Coal Line. The data derived from OpenStreetMap stays under the ODbL.
-6. Research the trains and the line. Cite the sources in a file beside the railway, as `template/railways/gilas.md` does, and name every number that you assumed.
+5. For the real villages, add `"around": 320` to the place: houses and roads within so many metres, and what covers the ground, from ESA WorldCover. Check first that the map is
+   complete there: compare it with satellite pictures. The landscape needs `village`, and `rice` where the map has rice fields. Rules of growth may say `on` which cover they grow: `t` trees,
+   `s` shrubs, `g` grass, `f` fields, `b` buildings, `o` bare ground, `w` water, `m` wetland. `wet-tropics` has all of it.
+6. Credit all sources in the `CREDITS.md` of the template folder, as for the Gilas Coal Line. The data derived from OpenStreetMap stays under the ODbL.
+7. Research the trains and the line. Cite the sources in a file beside the railway, as `template/railways/gilas.md` does, and name every number that you assumed.
 
 ## Rules that avoid most faults
 

@@ -99,7 +99,7 @@ The repository needs one setting: Settings, Actions, General, "Allow GitHub Acti
 | The picture of the first screen | `node tools/make-cover.mjs` takes `template/cover.webp` from a real drive, as `template/cover.json` says. It needs a graphics card |
 | The first screen itself | `node tools/make-menu-picture.mjs` takes the picture of it that `README.md` shows |
 | Surfaces, plants and skies | `tools/fetch-assets.mjs`, then `web/view/materials.js` |
-| A real place: track from OpenStreetMap, ground from Copernicus GLO-30 | `template/places/`, then `node tools/import-place.mjs template/places/<id>.json` |
+| A real place: track from OpenStreetMap, ground from Copernicus GLO-30, houses and roads from OpenStreetMap, land cover from ESA WorldCover | `template/places/`, then `node tools/import-place.mjs template/places/<id>.json` |
 | The default railways, landscapes, trains, looks and sounds | `template/`. `make content` generates `content/` from it, which must not be edited by hand. [`template/README.md`](template/README.md) says how to work on it, here or in a repository of your own |
 
 ## Check a change
@@ -144,6 +144,7 @@ node scripts/check-divergence.mjs       # fails if the engine is not that of Ope
 node tests/divergence.mjs               # proves that check with deliberate changes to a made-up engine
 node tests/looks.mjs                    # looks of vehicles: wrong files are refused, ours are right
 node tests/validator.mjs                # proves each check with a deliberately broken railway
+node tests/grass.mjs                  # the grass ahead of a train is ready in time, also on a slow computer
 ```
 
 Look at each vehicle of a train from close by:

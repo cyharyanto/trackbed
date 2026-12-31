@@ -115,7 +115,7 @@ The drawing can be changed: open the file at [excalidraw.com](https://excalidraw
 | [`template/`](template/README.md) | The default content, apart from the program: lines, landscapes, vehicles, looks, sounds, their credits and the figures they must reach. A folder like it can live in any repository |
 | `drafts/` | Railways in the making, as a folder like `template/`. `make TEMPLATE=drafts` adds them. The public site leaves them out |
 | `content/` | Default content, in the folder structure of Open Rails. It is generated from `template/`, and Git ignores it |
-| `tools/` | Generators for default content, the library they build railways with, the import of real places from open map and height data, and `validate.mjs`, which checks a railway with the built engine and the page's own scenery code |
+| `tools/` | Generators for default content, the library they build railways with, the import of real places from open map, height and land cover data, and `validate.mjs`, which checks a railway with the built engine and the page's own scenery code |
 | `docs/design/` | Guides to how the parts built here work |
 | `Makefile`, `scripts/` | Building the site: fetching Open Rails, compiling the engine and putting `dist/` together. The Makefile holds only the order |
 | `wrangler.jsonc` | How Cloudflare Workers serves `dist/` |

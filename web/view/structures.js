@@ -6,15 +6,19 @@
 import * as THREE from 'three';
 import { Animals } from './animals.js';
 import { farmSites, settle } from './land/farms.js';
+import { Terraces, sowBesideLine } from './land/rice-fields.js';
 import { townSites } from './land/towns.js';
+import { villageHouses } from './land/villages.js';
 import { bridge, stream, tunnel, viaduct } from './structures/bridges.js';
 import { picnic, shed, signalbox } from './structures/buildings.js';
 import { crossing, footcrossing } from './structures/crossings.js';
 import { farms } from './structures/farm.js';
 import { fences } from './structures/fences.js';
+import { followRice, riceFields } from './structures/rice-fields.js';
 import { silos } from './structures/silos.js';
 import { Site } from './structures/site.js';
 import { platform } from './structures/station.js';
+import { village, villageRoads } from './structures/village.js';
 
 const SEEN = 700; // metres from which a herd is drawn
 const POSTS_SEEN = 600; // metres from which the posts of a fence are drawn, and its wire
@@ -50,6 +54,7 @@ export class Structures {
     if (this.site.small) {
       fences(this.site, railway.track, scenery.features);
     }
+    this.country(scenery.around, land);
     this.farm(railway, land);
     this.#settle(scene.children.filter(thing => !others.has(thing)));
   }
@@ -63,6 +68,28 @@ export class Structures {
         part.matrixAutoUpdate = turning.has(part);
       });
     }
+  }
+
+  /** The villages and fields of a real place. The map says where they are, and the landscape file how they look. */
+  country(around, land) {
+    this.rice = [];
+    const { village: paints, rice } = land.climate;
+    if (!around || !paints) {
+      return;
+    }
+    villageRoads(this.site, around.roads);
+    land.villages = village(this.site, villageHouses(land, around), paints);
+    if (rice?.besideLine && land.cover) {
+      sowBesideLine(land, land.villages, rice.besideLine);
+    }
+    let plots = [];
+    if (rice && land.cover) {
+      const terraces = new Terraces(rice).lay(land, land.villages);
+      plots = [...terraces.plots.values()];
+      land.terraces = plots.length ? terraces : null;
+    }
+    this.rice = riceFields(this.site, plots, rice?.looks ?? {});
+    land.fine.push(...land.villages, ...plots);
   }
 
   /** The farms that the landscape file asks for, with their herds. */
@@ -127,6 +154,8 @@ export class Structures {
     for (const { mesh, middle, radius } of this.telegraphs) {
       mesh.visible = middle.distanceTo(eye) - radius < TELEGRAPH_SEEN;
     }
+    followRice(this.rice, eye, !this.shown);
+    this.shown = true;
     this.#lightNear(eye);
   }
 

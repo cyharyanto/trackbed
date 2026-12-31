@@ -72,13 +72,19 @@ export class Planting {
   }
 
   /** A place in the square, or null where nothing may grow. */
-  spot({ cx, cz, random }, margin) {
+  spot({ cx, cz, random }, margin, on) {
     const { land } = this;
     const x = (cx + random()) * land.square;
     const z = (cz + random()) * land.square;
     const near = land.nearest(x, z);
     const free = near.distance > margin && land.isClear(x, z, margin * 0.35) && !land.isWet(x, z);
-    return free ? { x, z, near } : null;
+    return free && this.isOn(on, x, z) ? { x, z, near } : null;
+  }
+
+  /** Whether the map of a real place has one of these letters here: see cover.js. Without a map everything may grow. */
+  isOn(on, x, z) {
+    const { cover } = this.land;
+    return !on || !cover || on.includes(cover.at(x, z));
   }
 
   stand(rule, { trees, random }, { x, z, near }) {
@@ -92,7 +98,7 @@ export class Planting {
   // --- the rules ---
   *wood(rule, square) {
     for (let i = 0; i < rule.count; i++) {
-      const place = this.spot(square, rule.margin);
+      const place = this.spot(square, rule.margin, rule.on);
       if (i % 20 === 19) {
         yield;
       }
@@ -126,7 +132,8 @@ export class Planting {
           yield;
         }
         const near = land.nearest(x, z);
-        if (near.distance >= rule.margin && land.isClear(x, z, 4) && !land.isWet(x, z)) {
+        const free = near.distance >= rule.margin && land.isClear(x, z, 4) && !land.isWet(x, z);
+        if (free && this.isOn(rule.on, x, z)) {
           this.stand(rule, square, { x, z, near });
         }
       }
@@ -135,12 +142,35 @@ export class Planting {
 
   *homes(rule, square) {
     for (let i = 0; i < rule.count; i++) {
-      const place = this.spot(square, rule.margin);
+      const place = this.spot(square, rule.margin, rule.on);
       if (place && place.near.distance <= rule.within && this.planted(place.x, place.z) <= WILD) {
         this.stand(rule, square, place);
       }
     }
     yield;
+  }
+
+  // Trees of a village stand close around its houses: fruit trees, palms and bananas.
+  *yards(rule, square) {
+    const { land } = this;
+    const { cx, cz } = square;
+    const home = land.villages.filter(
+      ({ x, z }) => Math.floor(x / land.square) === cx && Math.floor(z / land.square) === cz,
+    );
+    for (const { x, z, wide, deep } of home) {
+      const random = seeded(hash(Math.round(x * 8), Math.round(z * 8), land.seed + 37));
+      const count = Math.floor(between(rule.count, random) + random());
+      for (let i = 0; i < count; i++) {
+        const angle = random() * 6.283;
+        const away = Math.max(wide, deep) / 2 + between(rule.within, random);
+        const [px, pz] = [x + Math.sin(angle) * away, z - Math.cos(angle) * away];
+        const near = land.nearest(px, pz);
+        if (near.distance > rule.margin && land.isClear(px, pz, 0.7) && !land.isWet(px, pz)) {
+          this.stand(rule, { trees: square.trees, random }, { x: px, z: pz, near });
+        }
+      }
+      yield;
+    }
   }
 
   // Trees of a town, where towns.js plans them. rule.roles: a mix, a size and a tint for each role.
