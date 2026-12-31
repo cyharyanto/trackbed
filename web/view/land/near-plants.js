@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { farOf } from '../quality.js';
+import { barkOf } from './plant-mesh.js';
 
 const WHITE = new THREE.Color(1, 1, 1);
 
@@ -28,7 +29,7 @@ export class NearPlants {
       if (dx * dx + dz * dz > most ** 2) {
         continue;
       }
-      for (const { shape, material, far, thin, places } of group.userData.plants) {
+      for (const { shape, material, far, thin, places, isBark } of group.userData.plants) {
         for (const [form, look, from, to] of [
           [shape, material, 0, far ? reach.tree : reach.low],
           ...(thin ? [[thin.shape, thin.material, reach.low * 0.65, reach.bush]] : []),
@@ -37,7 +38,7 @@ export class NearPlants {
           const range = (to + reach.step) ** 2;
           let list = lists.get(form);
           if (!list) {
-            lists.set(form, (list = { material: look, thin: !!from, places: [] }));
+            lists.set(form, (list = { material: look, thin: !!from, places: [], isBark }));
           }
           for (const place of places) {
             const e = place.matrix.elements;
@@ -49,7 +50,7 @@ export class NearPlants {
         }
       }
     }
-    for (const [shape, { material, places, thin }] of lists) {
+    for (const [shape, { material, places, thin, isBark }] of lists) {
       let mesh = this.pools.get(shape);
       if (!mesh || mesh.instanceMatrix.count < places.length) {
         if (mesh) {
@@ -67,7 +68,7 @@ export class NearPlants {
       mesh.count = places.length;
       places.forEach(({ matrix, tint }, i) => {
         mesh.setMatrixAt(i, matrix);
-        mesh.setColorAt(i, tint ?? WHITE);
+        mesh.setColorAt(i, isBark ? barkOf(matrix) : (tint ?? WHITE));
       });
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
     }

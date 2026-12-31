@@ -7,7 +7,22 @@
   "place": 2,
   "gauge": 1.435,
   "speedKmh": 80,
-  "climate": "dry-gum-country",
+  "climate": {
+    "like": "dry-gum-country",
+    "town": {
+      "about": "A small country town behind the first station, about as large as Bowning in New South Wales, which has some 64 buildings within 300 m of its middle. Its streets are invented.",
+      "at": ["Wattle Creek"],
+      "along": -55
+    },
+    "farms": {
+      "about": "Half as many again as beside the real lines that the landscape is measured from, and closer around the stations, because this line shows the country to those who come for the first time. gather: how many times likelier a farm is at a station, and how many metres away that has mostly worn off.",
+      "homes": 1.9,
+      "sheds": 0.8,
+      "dams": { "count": 3.2 },
+      "herds": { "count": 3.4 },
+      "gather": { "times": 20, "metres": 520 }
+    }
+  },
   "firstName": "Wattle Creek",
   "lastName": "Lyrebird Falls",
   "trainStart": 40,
@@ -47,6 +62,7 @@
     ["straight", 420],
     ["curve", 460, 28, 0.004],
     ["straight", 100, 0],
+    ["beside", "silos", 34],
     ["passingLoop", "Gum Flat", 110],
     ["straight", 200],
     ["curve", 340, 63, 0.013],

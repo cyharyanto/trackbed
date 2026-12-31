@@ -63,6 +63,17 @@ export function plantShader(
         )
         .replace('#include <normal_fragment_maps>', '');
     }
+    if (part) {
+      // Against the light one sees the side of a crown that lies in its own shade.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      #if NUM_DIR_LIGHTS > 0
+        outgoingLight *= mix(1.0, ${part === 'far' ? '0.42' : '0.62'}, smoothstep(0.1, 0.95, dot(normalize(-vViewPosition), directionalLights[0].direction)));
+      #endif
+      #include <opaque_fragment>`,
+      );
+    }
     if (material.alphaMap) {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <alphatest_fragment>',

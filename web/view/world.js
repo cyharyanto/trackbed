@@ -94,6 +94,7 @@ export class World {
     this.mist = new Mist(mood.mist, this.sky.sun, this.small ? MINIATURE : 1);
     this.setWeather(weather);
     this.land = new Land(scene, materials, plants, railway, scenery, seedOf(railway.name), quality);
+    this.land.shadeFrom(night ? null : this.sky.sun);
     this.cameras.setRailway(this.land, this.small);
     this.line = new Line(scene, materials, railway, this.land, quality);
     this.structures = new Structures(
@@ -355,7 +356,10 @@ export class World {
     }
     this.land.follow(x, z, !this.shown);
     this.line.follow(x, z, elapsed);
-    this.structures.follow(camera.position);
+    this.structures.follow(camera.position, {
+      elapsed: Math.min(elapsed, 0.1),
+      train: state.speed > 1 ? engine.group.position : null,
+    });
     const names = state.vehicleFields;
     const size = state.vehicleSize;
     const value = i => {

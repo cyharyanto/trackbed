@@ -1,6 +1,14 @@
 {
   "about": "The same country round a ride-on railway. Its squares of ground are 48 m wide and not 256 m, so each holds fewer plants. Flowering trees stand between the gums, as in a park.",
   "like": "dry-gum-country",
+  "relief": null,
+  "verge": null,
+  "paddock": null,
+  "farms": null,
+  "animals": null,
+  "ground": { "grass": [0.86, 1, 0.7], "straw": [1.12, 1.04, 0.78], "soil": [0.95, 0.95, 0.95], "drought": 1 },
+  "hills": { "bush": "#3c4a2c", "open": "#83815a" },
+  "grass": { "fresh": [0.235, 0.42, 0.2], "dried": [0.13, 0.48, 0.4] },
   "trees": {
     "garden tree": { "form": "limbs", "seed": 4, "height": 9, "limbs": 7, "reach": 4.4, "spray": 1.9, "sprays": 13, "leaves": "fronds", "trunk": 0.3, "droop": false }
   },

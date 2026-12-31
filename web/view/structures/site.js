@@ -6,6 +6,15 @@ import * as THREE from 'three';
 import { join } from '../join.js';
 import { peopleMaterial } from '../people.js';
 
+/** A copy of a thing that is drawn together with others, for the validator, which looks at each on its own. */
+function apart(group, pieces) {
+  const copy = group.clone();
+  for (const [material, shapes] of pieces) {
+    copy.add(new THREE.Mesh(join(shapes), material));
+  }
+  return copy;
+}
+
 /** What a builder of structures works with: the scene, the land, the materials and sizes, and a kit for each thing. */
 export class Site {
   constructor(scene, materials, plants, land, size, night) {
@@ -28,6 +37,22 @@ export class Site {
     this.stands = []; // stands: the floor of each building, for the validator
     this.watchers = []; // everybody beside the track, for the validator
     this.making = '';
+  }
+
+  /** The same workshop for things that are drawn together: call pour() when all are made. It joins them by material. */
+  together() {
+    const shared = Object.create(this);
+    shared.pool = new Map();
+    return shared;
+  }
+
+  pour(name) {
+    for (const [material, shapes] of this.pool) {
+      const mesh = new THREE.Mesh(join(shapes), material);
+      mesh.name = name;
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.scene.add(mesh);
+    }
   }
 
   // Joins the pieces of one thing by material. Boxes get pictures at true size.
@@ -74,6 +99,15 @@ export class Site {
       add(material, shape, px, py, pz);
     };
     const done = ({ shadow = true } = {}) => {
+      if (this.pool) {
+        group.updateMatrix();
+        this.scene.userData.things?.push(apart(group, pieces));
+        for (const [material, shapes] of pieces) {
+          const all = this.pool.get(material) ?? this.pool.set(material, []).get(material);
+          all.push(...shapes.map(shape => shape.applyMatrix4(group.matrix)));
+        }
+        return group;
+      }
       for (const [material, shapes] of pieces) {
         const mesh = new THREE.Mesh(join(shapes), material);
         mesh.castShadow = shadow;

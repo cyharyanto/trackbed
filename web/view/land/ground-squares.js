@@ -10,14 +10,20 @@ export class GroundSquares {
     this.busyKnown = new Map();
   }
 
-  /** Whether the track runs through or beside a square. */
+  /** Whether a square needs small triangles: the track runs through or beside it, or a farm is in it. */
   busy(cx, cz) {
     const key = this.land.cellKey(cx, cz);
     let busy = this.busyKnown.get(key);
     if (busy === undefined) {
       const { square } = this.land;
       const span = square / 4;
-      busy = false;
+      // On a small device the memory goes to the ground beside the track.
+      const isRoomy = this.land.finest > this.land.detail * 4;
+      busy =
+        isRoomy &&
+        this.land.fine.some(
+          ({ x, z }) => Math.floor(x / square) === cx && Math.floor(z / square) === cz,
+        );
       for (let i = 0; i <= 4 && !busy; i++) {
         for (let j = 0; j <= 4 && !busy; j++) {
           busy =
@@ -80,7 +86,7 @@ export class GroundSquares {
         const wet = this.land.isWet(x, z) ? 0.75 : 0;
         const patch = step(0.2, 0.55, layered(x / 14, z / 14, this.land.seed + 91, 3)) * 0.35;
         colour.push(
-          step(-0.3, 0.42, layered(x / 120, z / 120, this.land.seed + 31, 4)),
+          this.land.dryness(x, z, near) / this.land.climate.ground.drought,
           Math.min(
             1,
             Math.max(

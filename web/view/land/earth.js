@@ -6,9 +6,12 @@
 import * as THREE from 'three';
 import { layered, noise, step } from '../random.js';
 import { levelPlaces } from '../scenery.js';
+import { dammed, isInDam } from './dams.js';
+import { townGround } from './towns.js';
 
 const LEAN = 0.52; // how far cuttings and banks rise for each metre outwards
 const CELL = 64;
+const RELIEF = { hills: 34, above: 3 }; // metres that hills rise and fall, and that the land lies above the line on average
 
 // What grows, and the colour of the earth and grass. dry: how far grass turns to straw. trees are kinds in makeTrees().
 export class Earth {
@@ -29,6 +32,10 @@ export class Earth {
     this.lattice = new Map();
     this.candidates = new Map();
     this.features = scenery.features;
+    this.towns = [];
+    this.dams = []; // settle() in farms.js fills these three
+    this.homes = [];
+    this.fine = []; // places where the ground is drawn finely, as it is beside the track
     this.tunnels = this.features.filter(f => f.type === 'tunnel');
     this.crossings = this.features
       .filter(f => f.type === 'bridge' || f.type === 'viaduct')
@@ -226,6 +233,7 @@ export class Earth {
   // The broad shape of the land changes slowly, so it is worked out on a wide lattice and blended smoothly between.
   broad(x, z) {
     const wide = this.small ? 10 : 24;
+    const { hills, above } = this.climate.relief ?? RELIEF;
     const u = x / wide;
     const v = z / wide;
     const i = Math.floor(u);
@@ -247,7 +255,7 @@ export class Earth {
         }
         height =
           sum / weight +
-          (layered(px / 620, pz / 620, this.seed, 4) * 34 + 3) * (this.small ? 0.25 : 1);
+          (layered(px / 620, pz / 620, this.seed, 4) * hills + above) * (this.small ? 0.25 : 1);
         this.lattice.set(key, height);
       }
       return height;
@@ -318,7 +326,8 @@ export class Earth {
         step(0, valley.half * 1.4, best) * 0.3 * this.scale;
       height += Math.min(0, carved - height) * fade;
     }
-    return height;
+    height = this.towns.reduce((ground, town) => townGround(town, x, z, ground), height);
+    return this.dams.reduce((ground, dam) => dammed(dam, x, z, ground), height);
   }
 
   // Heights measured in the real place, as a grid the route supplies: the height, and how much it counts. At the edge of the
@@ -455,12 +464,41 @@ export class Earth {
     );
   }
   isWet(x, z) {
-    return this.crossings.some(
-      v =>
-        v.water &&
-        Math.hypot(v.points[35][0] - x, v.points[35][1] - z) < v.reach * 1.2 &&
-        v.points.some(([ax, az]) => Math.hypot(ax - x, az - z) < v.half * 2.4),
+    return (
+      this.crossings.some(
+        v =>
+          v.water &&
+          Math.hypot(v.points[35][0] - x, v.points[35][1] - z) < v.reach * 1.2 &&
+          v.points.some(([ax, az]) => Math.hypot(ax - x, az - z) < v.half * 2.4),
+      ) || this.dams.some(dam => isInDam(dam, x, z))
     );
+  }
+
+  /** Whether a place lies beyond the railway's fence, where stock keeps the grass short. */
+  isGrazed(near) {
+    const { paddock, verge } = this.climate;
+    return !!paddock && near.distance > verge.fence;
+  }
+
+  /** How dry the grass is, from 0 to 1, by the pattern of the land. Between the track and its fence nothing grazes, so it stands dry there. */
+  dryness(x, z, near, [from, to] = [-0.3, 0.42]) {
+    const { paddock, ground } = this.climate;
+    const arid = step(from, to, layered(x / 120, z / 120, this.seed + 31, 4));
+    if (!paddock) {
+      return arid * ground.drought;
+    }
+    return this.isGrazed(near) ? arid * paddock.drought : Math.max(0.6, arid) * ground.drought;
+  }
+
+  /** How thick grass grows, how high it is and how much of it wilts, beside grass that nobody grazes: 1 for each. */
+  growth(near) {
+    const { paddock, verge } = this.climate;
+    if (!paddock) {
+      return { thick: 0, height: 1, wilts: 1 };
+    }
+    return this.isGrazed(near)
+      ? { thick: 0.1, height: paddock.height, wilts: 0.25 }
+      : { thick: verge.thick, height: verge.height, wilts: 1 };
   }
 
   /** Where a plant stands: upright or a little askew, on the ground, and turned at random. */

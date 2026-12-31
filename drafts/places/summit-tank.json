@@ -1,0 +1,13 @@
+{
+  "id": "summit-tank",
+  "from": [-34.5290, 150.7010],
+  "to": [-34.4530, 150.8478],
+  "filter": { "gauge": "1435" },
+  "pieceLength": 40, "gradeStep": 0.003, "minRadius": 190, "steepest": 0.0333,
+  "turnout": { "spacing": 5, "radius": 220, "angle": 5.7 },
+  "stops": [
+    { "name": "Summit Tank", "near": [-34.5143, 150.7063], "length": 60 },
+    { "name": "Unanderra", "near": [-34.4555, 150.8450], "length": 160 }
+  ],
+  "margin": 1800, "cell": 60
+}

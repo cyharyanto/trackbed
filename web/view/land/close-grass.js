@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { farOf } from '../quality.js';
 import { bladeTint } from './blade-tint.js';
-import { hash, layered, seeded, step } from '../random.js';
+import { hash, layered, seeded } from '../random.js';
 
 // How many plants a square of 5 m gets, or one of 1.25 m on a miniature railway: tall grass and flowers, and tufts of short grass.
 const TALL = { full: 46, miniature: 58 };
@@ -136,6 +136,17 @@ export class CloseGrass {
     return made;
   }
 
+  /** How likely a plant is a tall stalk or a flower. Stock eats the stalks, and flowers come up in short grass. */
+  chances(near) {
+    const { paddock, verge } = this.earth.climate;
+    if (!paddock) {
+      return { stalk: 0.06, flower: 0.012 };
+    }
+    return this.earth.isGrazed(near)
+      ? { stalk: 0, flower: paddock.flowers }
+      : { stalk: verge.stalks, flower: 0.012 };
+  }
+
   /** Tall grass and flowers of one cell, as [kind, place]. */
   tallPlants(cx, cz, random) {
     const { size } = this;
@@ -157,15 +168,13 @@ export class CloseGrass {
       ) {
         continue;
       }
-      const lush =
-        1 -
-        this.earth.climate.ground.drought *
-          step(-0.2, 0.45, layered(px / 120, pz / 120, this.earth.seed + 31, 4));
+      const lush = 1 - this.earth.dryness(px, pz, near, [-0.2, 0.45]);
+      const { stalk, flower } = this.chances(near);
       const clump = layered(px / 2.4, pz / 2.4, this.earth.seed + 55, 2);
       const kind =
-        pick < 0.012 && lush > 0.4
+        pick < flower && lush > 0.4
           ? stalks + Math.floor(random() * flowers)
-          : pick < 0.06 + Math.max(0, clump) * 0.25
+          : pick < stalk + Math.max(0, clump) * stalk * 4
             ? Math.floor(random() * stalks)
             : -1;
       if (kind < 0) {
@@ -204,19 +213,18 @@ export class CloseGrass {
       const px = (cx + random()) * size;
       const pz = (cz + random()) * size;
       const near = this.earth.nearest(px, pz);
-      const arid =
-        this.earth.climate.ground.drought *
-        step(-0.3, 0.42, layered(px / 120, pz / 120, this.earth.seed + 31, 4));
+      const arid = this.earth.dryness(px, pz, near);
+      const { thick, height, wilts } = this.earth.growth(near);
       const patch = layered(px / 3.1, pz / 3.1, this.earth.seed + 57, 3) * 0.5 + 0.5;
       if (
-        random() > 1.15 - arid * 0.45 - (1 - patch) * 0.75 ||
+        random() > 1.15 + thick - arid * 0.45 - (1 - patch) * 0.75 ||
         near.distance < this.earth.flat * (0.8 + random() * 0.5) ||
         !this.earth.isClear(px, pz, 0) ||
         this.earth.isWet(px, pz)
       ) {
         continue;
       }
-      const dry = Math.min(1, arid * 0.8 + random() * 0.35 * wilting);
+      const dry = Math.min(1, arid * 0.8 + random() * 0.35 * wilting * wilts);
       cell.push([
         first + Math.floor(random() * blades),
         this.earth.standing(
@@ -225,7 +233,7 @@ export class CloseGrass {
           near,
           this.earth.small
             ? 0.3 + patch * 0.3 + random() * 0.2
-            : 1.35 + patch * 0.6 + random() * 0.4,
+            : (1.35 + patch * 0.6 + random() * 0.4) * height,
           random,
           new THREE.Color().setHSL(...bladeTint(this.earth.climate.grass, dry, random())),
           0.12,

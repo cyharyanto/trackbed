@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { farOf } from '../quality.js';
 import { bladeTint } from './blade-tint.js';
-import { hash, layered, seeded, step } from '../random.js';
+import { hash, layered, seeded } from '../random.js';
 
 const TINT = new THREE.Color();
 
@@ -107,19 +107,18 @@ export class FarGrass {
       const dice = random();
       const shade = random();
       const near = this.earth.nearest(px, pz);
-      const arid =
-        this.earth.climate.ground.drought *
-        step(-0.3, 0.42, layered(px / 120, pz / 120, this.earth.seed + 31, 4));
+      const arid = this.earth.dryness(px, pz, near);
+      const { thick, height, wilts } = this.earth.growth(near);
       const patch = layered(px / 9 / k, pz / 9 / k, this.earth.seed + 57, 3) * 0.5 + 0.5;
       if (
-        dice > 1.15 - arid * 0.45 - (1 - patch) * 0.75 ||
+        dice > 1.15 + thick - arid * 0.45 - (1 - patch) * 0.75 ||
         near.distance < this.earth.flat * 1.3 + k ||
         !this.earth.isClear(px, pz, k) ||
         this.earth.isWet(px, pz)
       ) {
         continue;
       }
-      const dry = Math.min(1, arid * 0.8 + shade * 0.35 * wilting);
+      const dry = Math.min(1, arid * 0.8 + shade * 0.35 * wilting * wilts);
       const c = Math.cos(turn) * scale;
       const s = Math.sin(turn) * scale;
       places.push(
@@ -128,7 +127,7 @@ export class FarGrass {
         -s,
         0,
         0,
-        scale * (0.8 + patch * 0.5),
+        scale * (0.8 + patch * 0.5) * height,
         0,
         0,
         s,

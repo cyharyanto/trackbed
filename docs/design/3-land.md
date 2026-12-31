@@ -6,7 +6,7 @@
 
 **Numbers:** `template/climates/`
 
-**Code:** `web/view/land/earth.js` (the shape of the land), `web/view/land.js` (follows the eye), `web/view/land/` (ground, trees, plants, grass and hills), `web/view/random.js`
+**Code:** `web/view/land/earth.js` (the shape of the land), `web/view/land.js` (follows the eye), `web/view/land/` (ground, trees, plants, grass, hills, and the places of farms, dams and towns), `web/view/structures/` (`town.js`, `town-buildings.js`, `farm.js`, `farm-sheds.js`, `paddocks.js`, `verge.js`), `web/view/materials/rusty-iron.js`, `web/view/animals.js` and `web/view/animals/`, `web/view/random.js`
 
 ## The idea
 
@@ -100,13 +100,111 @@ flowchart LR
   R -- wood --> W["try random places. Keep those where a smooth pattern says 'thicket'"]
   R -- rows --> P["planted land: a grid with each second row shifted by half a gap"]
   R -- homes --> K["random places near the track"]
+  R -- shelter --> Q["around each farmhouse, most of them behind it"]
+  R -- streets --> U["where the plan of a town has a tree"]
   W --> C{"far enough from track, water and buildings?"}
   P --> C
   K --> C
+  Q --> C
+  U --> C
   C -- yes --> T["choose a kind from the mix, then its colour, size and turn"]
 ```
 
 `mix` is a lottery: in `{ "gum": 2, "palm": 1 }` a gum has two tickets and a palm has one. A tree is grown in one of two forms: `limbs`, a trunk that divides again and again, or `palm`, a stem with a crown of long leaves.
+
+## Farms: count the real ones first
+
+How many farms belong beside a line? Guessing gave one every 1.1 km, always 80 to 170 m away, always a house with a shed. Counting gave another picture. Three real stretches in New South Wales were measured: Goulburn to Yass, Orange to Wellington, and Moss Vale to Robertson, some 210 km of line outside the towns.
+
+| Within 500 m of the line | Goulburn | Orange | Moss Vale | Here, with the numbers of the landscape |
+|---|---|---|---|---|
+| Farms and lone buildings on each km | 1.7 | 1.9 | 2.4 | 1.9 |
+| Line with none in sight | 35 % | 35 % | 45 % | 36 % |
+| Places with a single building | 48 % | 44 % | 40 % | drawn from the same mix |
+| Dams on each km | 2.7 | 2.8 | 2.9 | 2.6 |
+
+**Check whether a map is complete before you count on it.** OpenStreetMap knows 28 buildings beside the country line at Orange. Footprints found in satellite pictures show 598. A count from the first source alone would have been twenty times too low, and nothing in it would have looked wrong.
+
+The landscape file holds these numbers for each square kilometre. The program then asks what a farmer would ask:
+
+```mermaid
+flowchart TB
+  A["one place in every 80 m of land, up to 500 m from the line"] --> B{"gentle ground?"}
+  B -- no --> N["no farm here: this is how a mountain stays wild"]
+  B -- yes --> L["a lottery: good land has more tickets, so farms bunch together"]
+  L --> H["home: house, sheds, road, wires, shelter trees"]
+  L --> S["a shed that stands alone"]
+  L --> D["dam: hollows have more tickets, because water gathers there"]
+  L --> G["herd: places near a dam have more tickets. One without a dam gets a windmill"]
+```
+
+The land close to the line and the land further out are drawn separately. With so few farms, one lottery for all of it left the near strip empty by chance.
+
+**A lottery with weights, in one line.** Give each place the number `-ln(random) / weight` and take the smallest. A place with twice the weight wins twice as often, and none is taken twice.
+
+A railway may write numbers of its own over those of its landscape. The Wattle Creek Line has about half as many farms again, and they `gather` around the stations, because it shows the country to those who come for the first time. The measured numbers stay in the landscape, for every other line.
+
+## A town behind the station
+
+`town` in a railway's description asks for a small country town at a station. `web/view/land/towns.js` plans it on a sheet of its own, in metres along the line and out from it, so the same plan fits a station that looks any way:
+
+```mermaid
+flowchart LR
+  S["station"] --> F["street past the station, with palms and parked cars"]
+  F --> M["main street, straight out from the station"]
+  M --> C["hotel on the corner, shops wall to wall, town hall with a clock, church"]
+  M --> X["streets across"]
+  X --> H["houses that face their street, with gardens and trees"]
+```
+
+It has about 70 buildings. Bowning, a small town on the real line, has 64 within 300 m of its middle. The ground under a town is made even, with a gentle climb, and fades into the hills around.
+
+**Draw it together.** Each separate thing is an order to the graphics card, and the processor has to write every one. Seventy houses with a dozen materials each would be over 800 orders. So all pieces of a town that share a material are joined into one shape: some 80 orders. The price is that the card can no longer leave out a single house that nobody sees.
+
+## A dam that holds its water
+
+A dam is a hollow with the earth thrown up on the low side. The ground is the old ground, changed by three rules:
+
+```text
+in the water     level - depth
+the wall         never lower than  level + wall, which leans down on both sides
+the cut          never higher than  level + 0.45 × the way from the shore
+```
+
+The wall is highest where the land falls away. The validator walks around each shore and asks whether the bank stands above the water. It found five of the first nineteen leaking, at their sides, where nobody had looked.
+
+## Two grasses
+
+From a train the strongest line in this country is the railway's fence. Inside it nothing grazes, so the grass stands high and dry. Beyond it, stock keeps it short and green. `verge` and `paddock` in the landscape file describe the two. The verge also carries the telegraph and the road on which the line is looked after.
+
+## Rust comes in sheets
+
+Corrugated iron is laid in sheets, and each rusts at its own pace, because some were replaced. So a dot of rust is decided by three things: the age of the roof, a chance of its own for each sheet, and streaks and spots from smooth noise. Water stays where one sheet lies over the next, so rust begins there.
+
+## Shade where shadows end
+
+True shadows are worked out only around the train: 130 m on High. Trees beyond seemed to float. So each distant tree gets a soft dark patch on the ground, stretched away from the sun, that fades in where the true shadows fade out. And when one looks towards the sun, crowns are drawn darker, because one sees their shaded side.
+
+## Animals: one skin over muscles and bones
+
+An animal put together from separate shapes shows its seams as soon as it moves. So it is made the other way round: first a **volume**, then one skin over all of it.
+
+1. **Muscles and bones.** Each is a round cone, which is a ball that changes its size on the way from one point to another. The distance from any place to its surface is short arithmetic.
+2. **Melting.** Where two are close, their distances are blended, and the shapes flow into each other:
+
+```text
+h     = max(0, soft - |d1 - d2|) / soft
+depth = min(d1, d2) - h * h * soft / 4
+```
+
+3. **Skin.** Space is cut into small cubes. A cube with corners inside and outside gets one point, where the surface crosses its edges on average, and neighbours are joined. This is called *surface nets*. Fine cubes make the skin for close by, coarse ones for far away.
+4. **Joints.** Each point knows how much it follows the neck, the head, a hip and a knee. The graphics card turns it by that much, so skin bends and stays whole.
+
+A cow comes out at 0.59 cubic metres. Living bodies are about as dense as water, so it would weigh some 590 kg, which is right for a cow. One number, worked out from the shape, says that the shape is sound.
+
+**A planted hoof stands still.** While a leg of length *l* swings back by the angle *a* to each side, the body moves on by 2·*l*·sin *a*. That is half of a stride, so a stride is 4·*l*·sin *a* long. The legs take their rhythm from the way walked, and the hooves stay where they stand.
+
+**Each in its own time.** An animal grazes, walks on, looks up or rests, each for a while that chance decides. Half of them look up when a train comes near.
 
 ## Why this way
 
@@ -115,6 +213,8 @@ flowchart LR
 | Work the land out while driving | Store it | A few kilobytes for a landscape without end | Time on the player's device, so it must be done in slices |
 | Chance that repeats | Real chance | The same place looks the same tomorrow, for everybody, and a test can look at it | One must take care that nothing depends on the order of the work |
 | The land follows the track | The track follows the land | The railway is what people come for, and it must be drivable | A real valley may come out a little wrong |
+| Count real farms, then draw places by lottery | Copy the map of a real place | It gives any line the right density, also an invented one | It is right on average, and no farm is a real one |
+| Animals as volumes with one skin | Models from a library | Every part is joined, a few numbers make another animal, and nothing is downloaded | Building the skins takes about a second when a drive opens |
 | What grows is in a file | A program for each landscape | One can add a landscape without programming | The file can only say what the rules know |
 
 How to read such a table, and how to make your own, is in [guide 0](0-engineering.md#decide-and-write-down-why).
@@ -122,14 +222,23 @@ How to read such a table, and how to make your own, is in [guide 0](0-engineerin
 ## Limits
 
 - The land takes no part in the simulation. The train follows the track, whatever the ground looks like.
+- Animals walk through each other and through trees. They keep away from the track, water and buildings.
+- Nobody hears them yet.
+- Herds are smaller than real ones: about 3 dry sheep equivalents on a hectare, where good pasture feeds 10.
+- A dam or a road far from the line is drawn with coarse ground, so its edges are rough.
 - Streams are carved where a bridge needs one. There are no rivers that flow through the whole land.
+
+## Sources
+
+The counts come from the [building footprints of Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints), the [water areas of NSW Spatial Services](https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Water_Theme/FeatureServer) and the railways of [OpenStreetMap](https://www.openstreetmap.org/copyright). Only the numbers are used here. What pasture feeds: [stocking rates, NSW Government](https://www.nsw.gov.au/regional-and-primary-industries/livestock/production/stocking-rates).
 
 ## Try it
 
 1. *Easy.* Change the numbers in a file of `template/climates/`, build, and look at it with `tests/look.mjs`.
 2. *Medium.* Change `LEAN` from 0.52 to 0.3 and to 1.2. Which soils would stand like that?
 3. *Medium.* Remove the bend from `noise` and find the creases.
-4. *Hard.* Let water run downhill from many random points and lower the ground a little where it passes. This is *hydraulic erosion*. How would you keep it repeatable when squares are made one at a time?
+4. *Medium.* Write a goat: copy the sheep in a climate file and change its numbers. The validator tells whether it holds together and reaches the grass.
+5. *Hard.* Let water run downhill from many random points and lower the ground a little where it passes. This is *hydraulic erosion*. How would you keep it repeatable when squares are made one at a time?
 
 ---
 

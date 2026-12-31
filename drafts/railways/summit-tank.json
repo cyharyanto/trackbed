@@ -1,0 +1,29 @@
+{
+  "note": "The steep part of the line from Moss Vale to Unanderra in New South Wales, from Summit Tank down to the coast. Measured by tools/import-place.mjs. Not offered to players yet. Sources and assumptions: summit-tank.md.",
+  "id": "SummitTank",
+  "name": "Summit Tank Line",
+  "about": "Down the mountain to the coast of New South Wales: 22 km of 1435 mm gauge from real map and height data",
+  "description": "The descent from Summit Tank to Unanderra in New South Wales, at about 1 in 30 nearly all the way, from map and elevation data.",
+  "place": 4,
+  "gauge": 1.435,
+  "speedKmh": 40,
+  "climate": "dry-gum-country",
+  "firstName": "Summit Tank side",
+  "lastName": "Unanderra side",
+  "trainStart": 40,
+  "signalOffset": 2.5,
+  "trainWidth": 3.5,
+  "yardGap": 80,
+  "tile": { "x": 9340, "z": 6500 },
+  "survey": "summit-tank",
+  "trains": [
+    {
+      "id": "mountain-coaches",
+      "label": "Trial train",
+      "name": "Trial train of the mountain line",
+      "set": "TB_MOUNTAIN",
+      "speedKmh": 40,
+      "vehicles": ["nr-class", { "vehicle": "branch-coach", "times": 3 }]
+    }
+  ]
+}

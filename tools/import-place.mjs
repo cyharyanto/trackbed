@@ -2,9 +2,9 @@
 // This file is part of Trackbed, licensed under AGPLv3 or later. See LICENSE.
 //
 // Brings a real stretch of railway into Trackbed: the plan of the track from OpenStreetMap and the ground from Copernicus
-// GLO-30. It writes template/surveys/<id>.json, which a railway lays that has "survey": "<id>".
+// GLO-30. It writes surveys/<id>.json beside the folder places/ of the description, which a railway lays that has "survey": "<id>".
 //
-//   node tools/import-place.mjs template/places/<id>.json
+//   node tools/import-place.mjs template/places/<id>.json      or the same in a folder of your own
 //
 // The description names two places on the line, the sizes, and what stands where along it:
 //   from, to       [latitude, longitude] of the ends, near a mapped track
@@ -16,7 +16,7 @@
 // What was fetched is kept in artifacts/places/, so that a second run needs no network and gives the same result.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COPERNICUS, Elevation } from './lib/elevation.mjs';
 import { loopRun } from './lib/railway/turnouts.mjs';
@@ -417,7 +417,7 @@ const data = {
   parts,
   terrain: { x: west, z: north, step: cell, columns, rows, heights },
 };
-const out = join(root, 'template', 'surveys', `${place.id}.json`);
+const out = join(dirname(resolve(process.argv[2])), '..', 'surveys', `${place.id}.json`);
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(data) + '\n');
 const cut = along.map((g, i) => track[i] - g);
@@ -438,4 +438,4 @@ Stops: ${stops.map(s => `${s.name} at ${(s.from / 1000).toFixed(1)} km`).join(',
         .join(', ')}`
     : ''
 }
-${columns} x ${rows} heights, ${(readFileSync(out).length / 1024).toFixed(0)} KB, in template/surveys/${place.id}.json`);
+${columns} x ${rows} heights, ${(readFileSync(out).length / 1024).toFixed(0)} KB, in ${relative(process.cwd(), out)}`);

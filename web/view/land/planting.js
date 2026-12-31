@@ -143,6 +143,48 @@ export class Planting {
     yield;
   }
 
+  // Trees of a town, where towns.js plans them. rule.roles: a mix, a size and a tint for each role.
+  *streets(rule, square) {
+    const { land } = this;
+    const { cx, cz } = square;
+    for (const { x, z, role } of land.towns.flatMap(({ trees }) => trees)) {
+      if (Math.floor(x / land.square) === cx && Math.floor(z / land.square) === cz) {
+        const random = seeded(hash(Math.round(x * 4), Math.round(z * 4), land.seed + 31));
+        const near = land.nearest(x, z);
+        if (near.distance > rule.margin && (role !== 'garden' || land.isClear(x, z, 0.6))) {
+          this.stand(rule.roles[role], { trees: square.trees, random }, { x, z, near });
+        }
+      }
+    }
+    yield;
+  }
+
+  // Trees that a family planted around its house, for shade and against the wind. Most stand behind it and to the sides.
+  *shelter(rule, square) {
+    const { land } = this;
+    const { cx, cz } = square;
+    for (const home of land.homes) {
+      const random = seeded(hash(Math.round(home.x), Math.round(home.z), land.seed + 29));
+      const count = Math.round(between(rule.count, random));
+      for (let i = 0; i < count; i++) {
+        const angle = home.heading + Math.PI + (random() - 0.5) * 5;
+        const away = between(rule.within, random);
+        const [x, z] = [home.x + Math.sin(angle) * away, home.z - Math.cos(angle) * away];
+        const near = land.nearest(x, z);
+        if (
+          Math.floor(x / land.square) === cx &&
+          Math.floor(z / land.square) === cz &&
+          near.distance > rule.margin &&
+          land.isClear(x, z, 3) &&
+          !land.isWet(x, z)
+        ) {
+          this.stand(rule, { trees: square.trees, random }, { x, z, near });
+        }
+      }
+    }
+    yield;
+  }
+
   /** Undergrowth from photographed plants. Each has several shapes, which share the count. */
   *scatter(model, plants, square, chosen) {
     const { land } = this;

@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { CloseGrass } from './land/close-grass.js';
 import { Earth } from './land/earth.js';
 import { FarGrass } from './land/far-grass.js';
+import { FarShade } from './land/far-shade.js';
+import { farOf } from './quality.js';
 import { Hills } from './land/hills.js';
 import { GroundSquares } from './land/ground-squares.js';
 import { NearPlants } from './land/near-plants.js';
@@ -43,8 +45,16 @@ export class Land extends Earth {
     this.farGrass = new FarGrass(scene, this, plants, quality);
   }
 
+  /** sun: the direction to it, or null when it casts no shadow. Say this before any land is made. */
+  shadeFrom(sun) {
+    this.sun = sun;
+    const seen = this.square * this.quality.reach * 0.6;
+    this.shade = sun && new FarShade(sun, farOf(this.quality, this.small).shadow, seen);
+  }
+
   setQuality(quality) {
     this.quality = quality;
+    this.shadeFrom(this.sun);
     for (const group of this.squares.values()) {
       this.drops(group);
     }
@@ -145,6 +155,10 @@ export class Land extends Earth {
         mesh.userData.trunk = plants.farMaterial === this.materials.barkFar;
         group.add(mesh);
       }
+    }
+    const shade = this.shade?.under(this, group.userData.plants);
+    if (shade) {
+      group.add(shade);
     }
     this.hideTrunks(group);
     return group;

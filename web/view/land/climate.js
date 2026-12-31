@@ -8,6 +8,8 @@ const RULES = {
   wood: ['count', 'margin', 'thicket'],
   rows: ['spacing', 'margin', 'missing'],
   homes: ['count', 'margin', 'within'],
+  shelter: ['count', 'margin', 'within'],
+  streets: ['margin', 'roles'],
 };
 const FORMS = {
   limbs: ['seed', 'height', 'limbs', 'reach', 'spray', 'sprays', 'leaves', 'trunk'],
@@ -20,6 +22,23 @@ const PLACES = {
 };
 const LEAVES = ['leaves', 'fronds', 'palm', 'banana'];
 const UNDERGROWTH = ['shrub', 'fern', 'rocks', 'stump', 'log'];
+
+const FARMS = [
+  'homes',
+  'sheds',
+  'buildings',
+  'within',
+  'rise',
+  'dams',
+  'walls',
+  'renders',
+  'trims',
+  'roofs',
+  'rust',
+  'herds',
+];
+const HERD = ['animal', 'count', 'spread'];
+const ANIMAL = ['height', 'long', 'wide', 'leg', 'neck', 'head', 'lift', 'coat', 'face', 'legs'];
 
 const WEATHER = ['clear', 'rain', 'snow']; // kinds that a player may choose. Without the word it is always clear
 
@@ -37,6 +56,14 @@ function treeFaults(name, tree) {
 }
 
 function ruleFaults(rule, trees) {
+  if (rule.rule === 'streets') {
+    return Object.entries(rule.roles ?? {}).flatMap(([role, spec]) => [
+      ...missing(`the ${role} trees of a town`, spec, ['mix', 'size', 'tint']),
+      ...Object.keys(spec.mix ?? {})
+        .filter(name => !trees[name])
+        .map(name => `the ${role} trees of a town name a tree ${name}, which is not described`),
+    ]);
+  }
   if (!RULES[rule.rule]) {
     return [`there is no rule of growth ${rule.rule}. The rules are ${Object.keys(RULES)}`];
   }
@@ -45,6 +72,58 @@ function ruleFaults(rule, trees) {
     ...missing(`the rule ${rule.rule}`, rule, [...RULES[rule.rule], 'mix', 'size', 'tint']),
     ...unknown.map(name => `the rule ${rule.rule} names a tree ${name}, which is not described`),
   ];
+}
+
+/** The things in a list by name, apart from the words about them. */
+const without = things =>
+  Object.fromEntries(Object.entries(things).filter(([name]) => name !== 'about'));
+
+/** Where a railway has a town: at names its stations, and along says how far from the middle of the platform the main street begins. */
+const townFaults = ({ town }) => (town ? missing('town', town, ['at', 'along']) : []);
+
+function farmFaults(climate) {
+  const { farms, animals = {} } = climate;
+  if (!farms) {
+    return [];
+  }
+  const absent = missing('farms', farms, FARMS);
+  if (absent.length) {
+    return absent;
+  }
+  return [
+    ...missing('the climate', climate, ['verge', 'paddock']),
+    ...missing('verge', climate.verge ?? {}, [
+      'fence',
+      'thick',
+      'height',
+      'stalks',
+      'telegraph',
+      'road',
+    ]),
+    ...missing('paddock', climate.paddock ?? {}, ['drought', 'height', 'flowers']),
+    ...missing('dams', farms.dams, ['count', 'size']),
+    ...missing('herds', farms.herds, ['count', 'kinds']),
+    ...(farms.herds.kinds ?? []).flatMap(herd => missing('a herd', herd, HERD)),
+    ...(farms.herds.kinds ?? [])
+      .filter(({ animal }) => !animals[animal])
+      .map(({ animal }) => `a herd names the animal ${animal}, which is not described`),
+    ...Object.entries(without(animals)).flatMap(([name, kind]) =>
+      missing(`the animal ${name}`, kind, ANIMAL),
+    ),
+  ];
+}
+
+/**
+ * Trees and colours may come from another landscape by `like`. How people farm belongs to a country, so a landscape says that itself.
+ * own: what its file holds. whole: with all that it is like.
+ */
+export function borrowedPeople(own, whole) {
+  return ['farms', 'animals']
+    .filter(word => whole[word] && own[word] === undefined)
+    .map(
+      word =>
+        `it takes its ${word} from the landscape that it is like. Describe its own, or write "${word}": null`,
+    );
 }
 
 /** What is wrong with a climate, in words that say what to change. */
@@ -64,6 +143,8 @@ export function faults(climate) {
       .map(kind => `there is no weather ${kind}. There are ${WEATHER}`),
     ...Object.entries(PLACES).flatMap(([name, words]) => missing(name, climate[name], words)),
     ...Object.entries(climate.trees).flatMap(([name, tree]) => treeFaults(name, tree)),
+    ...farmFaults(climate),
+    ...townFaults(climate),
     ...climate.growth.flatMap(rule => ruleFaults(rule, climate.trees)),
     ...Object.entries(climate.undergrowth).flatMap(([name, plants]) =>
       UNDERGROWTH.includes(name)

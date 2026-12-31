@@ -5,7 +5,10 @@
 
 export { checkCredit, creditRailway } from './checks/credits.mjs';
 export { checkCrossings } from './checks/crossings.mjs';
+export { checkTownBuildings, checkTownPlan } from './checks/towns.mjs';
+export { checkBuildings, checkDams, checkHerds, checkHides } from './checks/farms.mjs';
 export { checkFooting, checkGround, checkStanding, checkWatching } from './checks/ground.mjs';
+export { checkTrees } from './checks/plants.mjs';
 export { SpaceCheck } from './checks/space.mjs';
 export { checkSlopes, checkTrack, measureTrack } from './checks/track.mjs';
 export { trainSpace } from '../../web/view/space.js';

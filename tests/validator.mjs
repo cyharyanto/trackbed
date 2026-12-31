@@ -5,28 +5,48 @@
 //
 //   node tests/validator.mjs [words in an example's name]
 
+import { dammed, isInDam } from '../web/view/land/dams.js';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   SpaceCheck,
+  checkBuildings,
+  checkTownBuildings,
+  checkTownPlan,
+  checkDams,
   checkCredit,
   checkCrossings,
   checkFooting,
   checkGround,
+  checkHerds,
+  checkHides,
   checkSlopes,
   checkStanding,
   checkTrack,
+  checkTrees,
   checkWatching,
   creditRailway,
   measureTrack,
   trainSpace,
 } from '../tools/lib/checks.mjs';
 import { EngineSession, root, together } from '../tools/lib/engine.mjs';
-import { THREE, buildScene, describe, finish } from '../tools/lib/scene.mjs';
+import {
+  THREE,
+  buildFarms,
+  buildTownThings,
+  buildScene,
+  describe,
+  finish,
+  joinShapes,
+  treeShapes,
+} from '../tools/lib/scene.mjs';
 import { buildVehicles, checkVehicle } from '../tools/lib/vehicles.mjs';
 import { levelPlaces, placeScenery } from '../web/view/scenery.js';
 import { validate } from '../tools/validate.mjs';
+import { inFull } from '../web/likes.js';
+import { borrowedPeople } from '../web/view/land/climate.js';
+import { townSites } from '../web/view/land/towns.js';
 
 const wanted = process.argv[2] ?? '';
 const route = 'PossumPark';
@@ -147,6 +167,164 @@ example('a switch without a clearance distance', 'loading', sound, () => {
   r.switches[1].clearance = 0;
   return checkTrack(r, joints, space);
 });
+
+// --- trees ---
+const wood = change => {
+  const [kind, tree] = Object.entries(
+    JSON.parse(readFileSync(join(root, 'template', 'climates', 'dry-gum-country.json'), 'utf8'))
+      .trees,
+  )[1];
+  const [{ shape }] = treeShapes({}, { [kind]: tree })[kind];
+  return checkTrees({ [kind]: [{ shape: change ? change(shape.clone()) : shape }] });
+};
+example(
+  'a tree with a loose branch',
+  'loose part',
+  () => wood(),
+  () =>
+    wood(shape =>
+      joinShapes([shape, new THREE.CylinderGeometry(0.1, 0.1, 2, 6).translate(6, 3, 0)]),
+    ),
+);
+
+// --- farms ---
+const country = JSON.parse(
+  readFileSync(join(root, 'template', 'climates', 'dry-gum-country.json'), 'utf8'),
+);
+const withFarms = change => {
+  const flat = {
+    small: false,
+    seed: 7,
+    drop: 0.4,
+    far: Array.from({ length: 9 }, (_, i) => [0, 0, i * 160]),
+    level: [],
+    features: [],
+    keepClear: [],
+    dams: [],
+    homes: [],
+    towns: [],
+    fine: [],
+    climate: country,
+    natural: () => 0,
+    height: (x, z) => flat.dams.reduce((ground, dam) => dammed(dam, x, z, ground), 0),
+    isWet: (x, z) => flat.dams.some(dam => isInDam(dam, x, z)),
+    isClear: () => true,
+    nearest: x => ({ distance: Math.abs(x), height: 0, kind: 0 }),
+  };
+  const line = Array.from({ length: 641 }, (_, i) => [0, 0, i * 2]).flat();
+  const built = buildFarms(flat, { track: [line] });
+  change?.(built, flat);
+  return built;
+};
+example(
+  'a farm building with a part in the air',
+  'loose part',
+  () => checkBuildings(withFarms().scene),
+  () =>
+    checkBuildings(
+      withFarms(({ scene }) => {
+        const house = scene.userData.things.find(({ name }) => name === 'a farmhouse');
+        house.add(new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1).translate(0, 9, 0)));
+      }).scene,
+    ),
+);
+const bred = change => {
+  const cow = { ...country.animals['black cattle'], ...change };
+  return checkHides({ animals: { cow } });
+};
+example(
+  'an animal that cannot reach the grass',
+  'an animal',
+  () => bred({}),
+  () => bred({ neck: 0.2 }),
+);
+example(
+  'an animal in pieces',
+  'an animal',
+  () => bred({}),
+  () => bred({ bone: 0.004 }),
+);
+example(
+  'a herd without a fence to the track',
+  'an animal',
+  () => {
+    const { land, animals } = withFarms();
+    return checkHerds(land, animals);
+  },
+  () => {
+    const { land, animals } = withFarms(({ animals: { kinds } }) =>
+      kinds.forEach(({ herds }) =>
+        herds.forEach(herd =>
+          herd.animals.forEach(animal => {
+            animal.x = 5;
+          }),
+        ),
+      ),
+    );
+    return checkHerds(land, animals);
+  },
+);
+
+const people = own =>
+  borrowedPeople(own, inFull(own, { 'dry-gum-country': country }, 'climate')).map(text => ({
+    check: 'farms',
+    text,
+  }));
+const like = own => ({ like: 'dry-gum-country', ...own });
+example(
+  'farms taken over from another country',
+  'farms',
+  () => people(like({ farms: null, animals: null })),
+  () => people(like({})),
+);
+example(
+  'a building of a town with a part in the air',
+  'loose part',
+  () => checkTownBuildings(buildTownThings()),
+  () =>
+    checkTownBuildings(
+      buildTownThings(thing =>
+        thing.add(new THREE.Mesh(new THREE.BoxGeometry().translate(0, 40, 0))),
+      ),
+    ),
+);
+const planned = change => {
+  const platform = { station: 'A', side: 'left', from: [0, 0, -60], to: [0, 0, 60] };
+  const towns = townSites({ seed: 7 }, { platforms: [platform] }, { at: ['A'], along: 0 });
+  change?.(towns[0]);
+  return checkTownPlan(towns);
+};
+example(
+  'a house on a street',
+  'a town',
+  () => planned(),
+  () =>
+    planned(({ homes }) => {
+      homes[0].v = 130;
+    }),
+);
+const damsAfter = change => {
+  const { land, farmland } = withFarms(change);
+  return checkDams(land, farmland);
+};
+example(
+  'a dam that runs over its bank',
+  'a dam',
+  () => damsAfter(),
+  () =>
+    damsAfter(({ farmland }) => {
+      farmland.dams[0] = { ...farmland.dams[0], level: farmland.dams[0].level + 1.5 };
+    }),
+);
+example(
+  'a shed in a dam',
+  'a dam',
+  () => damsAfter(),
+  () =>
+    damsAfter(({ farmland: { dams, sheds } }) => {
+      sheds.push({ x: dams[0].x, z: dams[0].z });
+    }),
+);
 
 // --- vehicles ---
 {

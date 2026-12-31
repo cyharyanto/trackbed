@@ -1,6 +1,11 @@
 {
   "about": "Lowland of South Sumatra: forest in clumps, rows of oil palms on planted land, and coconut palms and bananas near the track, where people live. The mix and the colours are assumed, from the look of photographs. Oil palms are planted about 9 m apart in triangles, which is usual.",
   "like": "dry-gum-country",
+  "relief": null,
+  "verge": null,
+  "paddock": null,
+  "farms": null,
+  "animals": null,
   "ground": { "grass": [0.62, 0.92, 0.42], "straw": [0.56, 0.84, 0.36], "soil": [1.35, 0.8, 0.54], "drought": 0.15 },
   "hills": { "bush": "#22381a", "open": "#56703a" },
   "grass": {

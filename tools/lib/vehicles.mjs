@@ -176,8 +176,8 @@ function gapBetween(some, rest) {
   return least;
 }
 
-export function checkVehicle(group, name, width, wheel) {
-  const all = pieces(group);
+/** Pieces of a thing that touch nothing else of it. width: of the thing, which decides how small a gap still counts. */
+export function looseParts(group, name, width, all = pieces(group)) {
   const reach = width * 0.0015;
   const parent = all.map((_, i) => i);
   const find = i => {
@@ -233,6 +233,12 @@ export function checkVehicle(group, name, width, wheel) {
       size: size(set),
     });
   }
+  return faults;
+}
+
+export function checkVehicle(group, name, width, wheel) {
+  const all = pieces(group);
+  const faults = looseParts(group, name, width, all);
   const low = Math.min(...all.map(p => p.box.min.y));
   if (low > 0.001 || low < -wheel * 0.12) {
     faults.push({
