@@ -11,6 +11,7 @@
 //   filter         tags that the track must have, such as { "gauge": "1067" }
 //   turnout, pieceLength, gradeStep, minRadius, steepest     as in the railway file. steepest is the ruling slope
 //   stops          [{ name, near: [lat, lon], length, loop, height }]. height is a published one, only to compare with. loop is the length of a second track. Without it, one platform
+//   around         metres from the line within which its real houses and roads are taken, and the cover of the ground for all of it. Without it, none are
 //   margin, cell   metres of measured ground beside the line, and the distance between its heights
 //
 // What was fetched is kept in artifacts/places/, so that a second run needs no network and gives the same result.
@@ -19,6 +20,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COPERNICUS, Elevation } from './lib/elevation.mjs';
+import { WORLD_COVER, landCover } from './lib/land-cover.mjs';
+import { coverGrid, housesAndRoads } from './lib/surroundings.mjs';
 import { loopRun } from './lib/railway/turnouts.mjs';
 import { Trace, fitHeights, fitPlan, projection, walk } from './lib/survey.mjs';
 
@@ -33,13 +36,13 @@ const place = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 mkdirSync(cache, { recursive: true });
 
 // --- the map ---
-async function mapped([south, west, north, east]) {
-  const file = join(cache, `${place.id}-osm.json`);
+async function mapped([south, west, north, east], label, wanted) {
+  const file = join(cache, `${place.id}-${label}.json`);
   if (existsSync(file)) {
     return JSON.parse(readFileSync(file, 'utf8'));
   }
   const box = `(${south},${west},${north},${east})`;
-  const query = `[out:json][timeout:90];(way["railway"~"^(rail|narrow_gauge)$"]${box};node["railway"="level_crossing"]${box};);out tags geom;`;
+  const query = `[out:json][timeout:90];(${wanted.map(kind => `${kind}${box};`).join('')});out tags geom;`;
   for (let turn = 0; turn < 6; turn++) {
     for (const server of [
       'https://overpass-api.de/api/interpreter',
@@ -63,7 +66,11 @@ async function mapped([south, west, north, east]) {
 const wide = 0.02;
 const lats = [place.from[0], place.to[0]].sort((a, b) => a - b);
 const lons = [place.from[1], place.to[1]].sort((a, b) => a - b);
-const map = await mapped([lats[0] - wide, lons[0] - wide, lats[1] + wide, lons[1] + wide]);
+const area = [lats[0] - wide, lons[0] - wide, lats[1] + wide, lons[1] + wide];
+const map = await mapped(area, 'osm', [
+  'way["railway"~"^(rail|narrow_gauge)$"]',
+  'node["railway"="level_crossing"]',
+]);
 const flat = projection((lats[0] + lats[1]) / 2, (lons[0] + lons[1]) / 2);
 const ways = map.elements.filter(
   w =>
@@ -394,6 +401,18 @@ for (let i = 1; i < cuts.length; i++) {
 for (const p of parts) {
   delete p.at;
 }
+const terrain = { x: west, z: north, step: cell, columns, rows, heights };
+let around;
+if (place.around) {
+  const built = await mapped(area, 'around', ['way["building"]', 'way["highway"]']);
+  const away = (x, z) =>
+    points.reduce((least, p) => Math.min(least, Math.hypot(p.x - x, p.z - z)), Infinity);
+  const cover = await landCover(join(root, 'artifacts', 'cover'), [...corner[0], ...corner[1]]);
+  around = {
+    ...housesAndRoads(built, flat, away, place.around),
+    cover: coverGrid(cover, flat, terrain),
+  };
+}
 const data = {
   id: place.id,
   sources: [
@@ -402,10 +421,13 @@ const data = {
       licence: 'ODbL 1.0',
       link: 'https://www.openstreetmap.org/copyright',
       notice: '© OpenStreetMap contributors',
-      used: 'the plan of the track, bridges and tunnels',
+      used: around
+        ? 'the plan of the track, bridges and tunnels, houses and roads'
+        : 'the plan of the track, bridges and tunnels',
       dated: map.osm3s?.timestamp_osm_base,
     },
     { ...COPERNICUS, used: 'the height of the ground' },
+    ...(around ? [{ ...WORLD_COVER, used: 'what covers the ground' }] : []),
   ],
   middle: { lat: (lats[0] + lats[1]) / 2, lon: (lons[0] + lons[1]) / 2 },
   origin: {
@@ -415,7 +437,8 @@ const data = {
     heading: Math.round(((plan.start.heading * 180) / Math.PI) * 1e6) / 1e6,
   },
   parts,
-  terrain: { x: west, z: north, step: cell, columns, rows, heights },
+  terrain,
+  ...(around ? { around } : {}),
 };
 const out = join(dirname(resolve(process.argv[2])), '..', 'surveys', `${place.id}.json`);
 mkdirSync(dirname(out), { recursive: true });

@@ -76,6 +76,8 @@ export interface Stand {
 interface Growing extends Stand {
   /** Metres that stay free beside the track. */
   margin: number;
+  /** Letters of the land cover that it grows on, where a map gives it: see web/view/land/cover.js. */
+  on?: string;
 }
 /** Trees in clumps, `count` tried in each square of ground. */
 export interface WoodRule extends Growing {
@@ -91,7 +93,7 @@ export interface RowsRule extends Growing {
   /** Share of the places that stay empty. */
   missing: number;
 }
-/** Trees near the track, where people live. */
+/** Plants near the track: where people live, or at the edge of a forest. */
 export interface HomesRule extends Growing {
   rule: 'homes';
   count: number;
@@ -106,6 +108,14 @@ export interface ShelterRule extends Growing {
   /** Metres from the house. */
   within: Spread;
 }
+/** Trees close around the houses of a village. */
+export interface YardsRule extends Growing {
+  rule: 'yards';
+  /** For each house. */
+  count: Spread;
+  /** Metres from its walls. */
+  within: Spread;
+}
 export type TownRole = 'palm' | 'street' | 'garden';
 /** Trees of a town, by where they stand. */
 export interface StreetsRule {
@@ -115,7 +125,7 @@ export interface StreetsRule {
   roles: Record<TownRole, Stand>;
 }
 /** `rule` tells which one it is, and with it which other words must be there. */
-export type GrowthRule = WoodRule | RowsRule | HomesRule | ShelterRule | StreetsRule;
+export type GrowthRule = WoodRule | RowsRule | HomesRule | ShelterRule | StreetsRule | YardsRule;
 
 /** Small plants and stones from the common stock. */
 export interface Undergrowth {
@@ -207,6 +217,44 @@ export interface Town {
   along: number;
 }
 
+/** How the houses of a real place are painted. The map says where they stand. */
+export interface Village {
+  /** Share of the roofs that have clay tiles, and not iron. */
+  tiled: number;
+  walls: Hex[];
+  trims: Hex[];
+  doors: Hex[];
+  shutters: Hex[];
+  boards: Hex[];
+  plinth: Hex;
+  tiles: Hex[];
+  irons: Hex[];
+  mosques: { walls: Hex[]; domes: Hex[] };
+}
+/** How rice looks at one stage of its year. */
+export interface RiceLook {
+  ground: [dry: number, bare: number, light: number];
+  /** Whether it stands under water. */
+  water?: boolean;
+  /** high: metres. */
+  plants?: { high: number; hue: number; saturation: number; light: number };
+}
+export interface Rice {
+  /** Metres of one plot. */
+  size: [across: number, along: number];
+  /** Degrees by which all plots are turned. */
+  heading: number;
+  /** Metres from the track. */
+  within: number;
+  /** How many plots across and along are planted at one time. */
+  together: [across: number, along: number];
+  /** Fields that no map shows: share of the land, metres from the track, and metres from the next house. */
+  besideLine?: { share: number; within: number; houses: Range };
+  /** How often each stage is met. */
+  stages: Mix;
+  looks: Record<string, RiceLook>;
+}
+
 /** The strip between the track and the railway's fence. */
 export interface Verge {
   /** Metres from the track. */
@@ -266,6 +314,8 @@ export interface Climate {
   /** By name, for the herds. */
   animals?: Record<string, Animal> | null;
   town?: Town | null;
+  village?: Village | null;
+  rice?: Rice | null;
 }
 
 /**
@@ -308,6 +358,14 @@ export type SurveyPart =
   | { kind: 'station'; name: string; length: number }
   /** length: of the platform. loop: of the second track. */
   | { kind: 'loop'; name: string; length: number; loop: number };
+/** What stands around a real line, where a map says it. */
+export interface Surroundings {
+  /** heading: degrees of the longer side. long, deep: metres. */
+  houses: [x: number, z: number, heading: number, long: number, deep: number][];
+  roads: { kind: 'main' | 'lane' | 'path'; points: [x: number, z: number][] }[];
+  /** Letters of the land cover with how often each repeats: "t120b3". On the grid of the heights. */
+  cover: string;
+}
 /** What tools/import-place.mjs measured, in template/surveys. */
 export interface Survey {
   origin: Sizes['origin'];
@@ -315,6 +373,7 @@ export interface Survey {
   /** Heights on a grid: `step` between them, row by row. */
   terrain: { x: number; z: number; step: number; columns: number; rows: number; heights: number[] };
   sources: { name: string; licence: string }[];
+  around?: Surroundings;
 }
 /** A real place, in template/places. */
 export type Place = Pick<Sizes, 'pieceLength' | 'gradeStep' | 'turnout'>;

@@ -46,12 +46,43 @@ The build stops if the source is not exactly the pinned one, by a SHA-256 of all
 |---|---|
 | Build command | `make tools site` |
 | Deploy command | `npx wrangler deploy` |
+| Production branch, under Branch control | `release` |
 
 - **Limits of the free plan:** 20,000 files, and 25 MiB for each. The build fails if `dist/` does not fit.
 - **No special headers are needed.** By default a browser keeps each file and asks whether it has changed. So nobody gets an old engine with a new page.
 - `npx wrangler dev` tries the site in Cloudflare's own program, on your computer.
 
-Publishing is for a maintainer to decide.
+## Releases
+
+A merge to `main` changes the program. A release brings it to the players. Between the two, `main` can be tried as a whole.
+
+```mermaid
+flowchart LR
+  A["pull request<br/>feat: rice fields"] -->|merge| M["main"]
+  M --> R["release pull request<br/>next version and its notes"]
+  R -->|a maintainer merges it| T["tag v0.2.0<br/>and GitHub release"]
+  T --> B["branch release"]
+  B --> C["Cloudflare builds<br/>the public site"]
+```
+
+1. **The title of a pull request says its kind**, in the way of [Conventional Commits](https://www.conventionalcommits.org): `feat: rice fields beside the Gilas line`. A check refuses others. `node scripts/check-title.mjs "<title>"` tells why, and lists the kinds.
+2. [release-please](https://github.com/googleapis/release-please) keeps one pull request open with the next version, and the notes in `CHANGELOG.md`. It adds to both with each merge.
+3. A maintainer merges that pull request when it is time. GitHub asks first to approve its checks, because a program opened it. The tag, the release and the site follow.
+
+What the numbers of a version mean here ([Semantic Versioning](https://semver.org)):
+
+| Number | Goes up when | Title |
+|---|---|---|
+| First | Something that people have made or kept works no longer: a saved drive, a railway or a train of their own | `feat!:` or `fix!:`, with a line `BREAKING CHANGE: what to do` in the text |
+| Second | There is something new | `feat:` |
+| Third | Something is repaired or faster | `fix:`, `perf:` |
+
+Before 1.0.0 the first number stays 0, and the second goes up in its place.
+
+- **To go back to an earlier release:** `GITHUB_TOKEN=... REPOSITORY=cyharyanto/trackbed node scripts/publish-release.mjs <its commit>`. Repair `main` afterwards.
+- **To see what comes next** without changing anything: `npx release-please release-pr --dry-run --repo-url=cyharyanto/trackbed --token=<yours>`.
+
+The repository needs one setting: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests".
 
 ## Where to change things
 
@@ -68,7 +99,7 @@ Publishing is for a maintainer to decide.
 | The picture of the first screen | `node tools/make-cover.mjs` takes `template/cover.webp` from a real drive, as `template/cover.json` says. It needs a graphics card |
 | The first screen itself | `node tools/make-menu-picture.mjs` takes the picture of it that `README.md` shows |
 | Surfaces, plants and skies | `tools/fetch-assets.mjs`, then `web/view/materials.js` |
-| A real place: track from OpenStreetMap, ground from Copernicus GLO-30 | `template/places/`, then `node tools/import-place.mjs template/places/<id>.json` |
+| A real place: track from OpenStreetMap, ground from Copernicus GLO-30, houses and roads from OpenStreetMap, land cover from ESA WorldCover | `template/places/`, then `node tools/import-place.mjs template/places/<id>.json` |
 | The default railways, landscapes, trains, looks and sounds | `template/`. `make content` generates `content/` from it, which must not be edited by hand. [`template/README.md`](template/README.md) says how to work on it, here or in a repository of your own |
 
 ## Check a change
@@ -126,6 +157,7 @@ node scripts/check-divergence.mjs       # fails if the engine is not that of Ope
 node tests/divergence.mjs               # proves that check with deliberate changes to a made-up engine
 node tests/looks.mjs                    # looks of vehicles: wrong files are refused, ours are right
 node tests/validator.mjs                # proves each check with a deliberately broken railway
+node tests/grass.mjs                  # the grass ahead of a train is ready in time, also on a slow computer
 ```
 
 Look at each vehicle of a train from close by:

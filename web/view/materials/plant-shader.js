@@ -74,6 +74,13 @@ export function plantShader(
       #include <opaque_fragment>`,
       );
     }
+    if (part && material.alphaMap) {
+      // A crown is thousands of small leaves that look every way, so it has no gloss like one smooth surface.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <lights_physical_fragment>',
+        '#include <lights_physical_fragment>\nmaterial.specularColor *= 0.2; material.specularF90 = 0.12;',
+      );
+    }
     if (material.alphaMap) {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <alphatest_fragment>',

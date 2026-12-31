@@ -135,6 +135,45 @@ export class Land extends Earth {
     return true;
   }
 
+  /** One of everything that the land will draw. Seen once before the drive, so that the graphics card has all its programs ready. */
+  samples() {
+    const { materials, plants, planting, shade } = this;
+    const list = [];
+    const add = (shape, material, casts = false) => {
+      const mesh = new THREE.InstancedMesh(shape, material, 1);
+      mesh.setMatrixAt(0, new THREE.Matrix4());
+      mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+      mesh.receiveShadow = true;
+      mesh.castShadow = casts;
+      list.push(mesh);
+    };
+    for (const parts of Object.values(planting.trees)) {
+      for (const { shape, material, far, farMaterial } of parts) {
+        add(shape, material, true);
+        add(far, farMaterial);
+      }
+    }
+    for (const { shapes, shape, material, far } of Object.values(plants)) {
+      const first = shapes?.[0] ?? shape;
+      if (first && material) {
+        add(first, material, true);
+      }
+      if (far?.shapes) {
+        add(far.shapes[0], far.material);
+      }
+    }
+    if (shade) {
+      const patch = new THREE.InstancedMesh(shade.shape, shade.material, 1);
+      list.push(patch);
+    }
+    const ground = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    ground.setAttribute('color', new THREE.Float32BufferAttribute(new Array(12).fill(0.3), 3));
+    const square = new THREE.Mesh(ground, materials.ground);
+    square.receiveShadow = true;
+    list.push(square);
+    return list;
+  }
+
   *makeSquare(cx, cz) {
     const group = new THREE.Group();
     const shape = yield* this.ground.shape(cx, cz);

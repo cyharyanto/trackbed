@@ -1,0 +1,25 @@
+# The title of a pull request becomes its commit on main, and decides the next version. See "Releases" in DEVELOPMENT.md.
+name: Title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Title that names its kind
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          git clone --quiet --no-checkout "https://github.com/$REPOSITORY.git" .
+          git fetch --quiet origin "$REF"
+          git checkout --quiet --detach FETCH_HEAD
+          node scripts/check-title.mjs "$TITLE"

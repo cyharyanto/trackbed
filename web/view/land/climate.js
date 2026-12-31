@@ -24,6 +24,7 @@ const RULES = {
   homes: ['count', 'margin', 'within'],
   shelter: ['count', 'margin', 'within'],
   streets: ['margin', 'roles'],
+  yards: ['count', 'margin', 'within'],
 };
 /** @type {TownRole[]} */
 const ROLES = ['palm', 'street', 'garden'];
@@ -131,6 +132,33 @@ const without = things =>
   Object.fromEntries(Object.entries(things).filter(([name]) => name !== 'about'));
 
 /**
+ * How the villages of a real place are built and painted, and how its rice stands.
+ * @param {Climate} climate
+ */
+const countryFaults = ({ village, rice }) => [
+  ...(village
+    ? missing('village', village, [
+        'walls',
+        'trims',
+        'doors',
+        'shutters',
+        'boards',
+        'plinth',
+        'tiled',
+        'tiles',
+        'irons',
+        'mosques',
+      ])
+    : []),
+  ...(rice
+    ? missing('rice', rice, ['size', 'heading', 'within', 'together', 'stages', 'looks'])
+    : []),
+  ...Object.keys(rice?.stages ?? {})
+    .filter(stage => !rice?.looks?.[stage])
+    .map(stage => `rice has a stage ${stage} without looks`),
+];
+
+/**
  * Where a railway has a town: at names its stations, and along says how far from the middle of the platform the main street begins.
  * @param {Climate} climate
  */
@@ -216,6 +244,7 @@ export function faults(climate) {
     ...Object.entries(climate.trees).flatMap(([name, tree]) => treeFaults(name, tree)),
     ...farmFaults(climate),
     ...townFaults(climate),
+    ...countryFaults(climate),
     ...climate.growth.flatMap(rule => ruleFaults(rule, climate.trees)),
     ...Object.entries(climate.undergrowth).flatMap(([name, plants]) =>
       UNDERGROWTH.includes(/** @type {UndergrowthName} */ (name))

@@ -7,14 +7,22 @@ import * as THREE from 'three';
 import { farOf } from '../quality.js';
 import { bladeTint } from './blade-tint.js';
 import { hash, layered, seeded } from '../random.js';
+import { Pace } from './pace.js';
 
 // How many plants a square of 5 m gets, or one of 1.25 m on a miniature railway: tall grass and flowers, and tufts of short grass.
 const TALL = { full: 46, miniature: 58 };
 const TUFTS = { full: 90, miniature: 84 };
 
+const TIME = { share: 0.18, least: 3, most: 24 }; // see pace.js
+const SHOWN_AFTER = 120; // milliseconds that finished grass waits at most until it is shown
+const LEAD = 2.5; // seconds of travel for which grass is grown in advance. It is kept, and drawn only when the eye is near
+const LONGEST = 160; // metres of it at most
+
 export class CloseGrass {
-  constructor(scene, earth, plants, quality) {
+  /** clock: the time in milliseconds, which a test may set. */
+  constructor(scene, earth, plants, quality, clock) {
     Object.assign(this, { scene, earth, plants, quality });
+    this.pace = new Pace({ ...TIME, clock });
     this.cells = new Map();
   }
 
@@ -46,6 +54,7 @@ export class CloseGrass {
     const cx = Math.floor(x / this.size);
     const cz = Math.floor(z / this.size);
     const key = `${cx},${cz}`;
+    this.pace.move(x, z, this.reach * 0.25);
     if (key === this.key) {
       return false;
     }
@@ -54,25 +63,25 @@ export class CloseGrass {
     this.meshes ??= this.makeMeshes(kinds);
     const { wanted, missing } = this.cellsAround(cx, cz);
     // After the camera has jumped there is nothing around it yet, so that one picture may take longer.
-    const jumped = !this.at || Math.hypot(x - this.at[0], z - this.at[1]) > this.reach * 0.25;
-    this.at = [x, z];
-    const made = this.growSome(missing, kinds.length, all ? Infinity : jumped ? 90 : 3);
-    // Filling the meshes takes time too, so after a jump they are filled for each quarter that is ready.
-    this.unfilled = (this.unfilled ?? 0) + made;
+    const { jumped, time, clock } = this.pace;
+    const made = this.growSome(missing, kinds.length, all ? Infinity : jumped ? 90 : time);
+    // Filling the meshes takes time too, so what is ready waits a moment for more.
     if (made < missing.length) {
       this.key = null;
-      if (this.shown && !jumped && this.unfilled < wanted.size / 4) {
+      if (this.filledAt !== undefined && !jumped && clock() - this.filledAt < SHOWN_AFTER) {
         return true;
       }
     }
-    this.shown = true;
-    this.unfilled = 0;
-    for (const name of this.cells.keys()) {
-      if (!wanted.has(name)) {
+    this.filledAt = clock();
+    // What was wanted a moment ago is often wanted again, as in a curve. So only cells well out of the way are given up.
+    const kept = (this.reach / this.size + 3) ** 2;
+    for (const [name, cell] of this.cells) {
+      const isAhead = this.pace.isAhead(cell.cx - cx, cell.cz - cz);
+      if (!isAhead && !wanted.has(name) && (cell.cx - cx) ** 2 + (cell.cz - cz) ** 2 > kept) {
         this.cells.delete(name);
       }
     }
-    this.fillMeshes();
+    this.fillMeshes(cx, cz);
     return true;
   }
 
@@ -101,37 +110,46 @@ export class CloseGrass {
     });
   }
 
-  /** The names of all cells within reach, and those that have not grown yet, nearest first. */
+  /**
+   * The names of all cells to have, and those that have not grown yet, the most urgent first. To have are those within reach of the eye, and of
+   * every place that it comes to in the next seconds: a disc that is pulled out ahead.
+   */
   cellsAround(cx, cz) {
-    const cells = Math.ceil(this.reach / this.size);
+    const seen = this.reach / this.size + 0.5;
+    const { speed, velocity } = this.pace;
+    const lead = Math.min(speed * LEAD, LONGEST) / this.size;
+    const [ux, uz] = speed > 0 ? velocity.map(part => part / speed) : [0, 0];
+    const cells = Math.ceil(seen + lead);
     const wanted = new Set();
     const missing = [];
     for (let i = -cells; i <= cells; i++) {
       for (let j = -cells; j <= cells; j++) {
-        const away = i * i + j * j;
-        if (away > (cells + 0.5) ** 2) {
+        const along = i * ux + j * uz;
+        const onWay = Math.min(lead, Math.max(0, along));
+        if (Math.hypot(i - ux * onWay, j - uz * onWay) > seen) {
           continue;
         }
         const name = `${cx + i},${cz + j}`;
         wanted.add(name);
         if (!this.cells.has(name)) {
-          missing.push({ away, name, cx: cx + i, cz: cz + j });
+          missing.push({ urgency: this.pace.urgency(i, j), name, cx: cx + i, cz: cz + j });
         }
       }
     }
-    missing.sort((a, b) => a.away - b.away);
+    missing.sort((a, b) => a.urgency - b.urgency);
     return { wanted, missing };
   }
 
   /** Grows cells for so many milliseconds. The outer ones come last, and are faded out anyway. Returns how many were made. */
   growSome(missing, kinds, milliseconds) {
-    const until = performance.now() + milliseconds;
+    const { clock } = this.pace;
+    const until = clock() + milliseconds;
     let made = 0;
-    for (; made < missing.length && performance.now() < until; made++) {
+    for (; made < missing.length && clock() < until; made++) {
       const { name, cx, cz } = missing[made];
       const random = seeded(hash(cx, cz, this.earth.seed + 400));
       const cell = [...this.tallPlants(cx, cz, random), ...this.tufts(cx, cz, random)];
-      this.cells.set(name, pack(cell, kinds));
+      this.cells.set(name, { cx, cz, kinds: pack(cell, kinds) });
     }
     return made;
   }
@@ -243,7 +261,12 @@ export class CloseGrass {
     return cell;
   }
 
-  fillMeshes() {
+  /** Hands the grass around the eye to the graphics card. What has grown further ahead waits. */
+  fillMeshes(cx, cz) {
+    const drawn = (this.reach / this.size + 1.5) ** 2;
+    const near = [...this.cells.values()].filter(
+      cell => (cell.cx - cx) ** 2 + (cell.cz - cz) ** 2 <= drawn,
+    );
     this.meshes.forEach((mesh, kind) => {
       const room = mesh.instanceMatrix.count;
       mesh.instanceColor ??= new THREE.InstancedBufferAttribute(
@@ -251,8 +274,8 @@ export class CloseGrass {
         3,
       );
       let at = 0;
-      for (const cell of this.cells.values()) {
-        const part = cell[kind];
+      for (const cell of near) {
+        const part = cell.kinds[kind];
         if (!part || at === room) {
           continue;
         }

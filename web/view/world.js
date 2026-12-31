@@ -183,6 +183,8 @@ export class World {
   async warm() {
     const { renderer, scene, camera } = this;
     const target = this.composer?.renderTarget1 ?? null;
+    const samples = this.land?.samples?.() ?? [];
+    scene.add(...samples);
     const seen = [];
     scene.traverse(o => {
       if (!o.visible && !o.isLight) {
@@ -210,6 +212,7 @@ export class World {
       for (const o of seen) {
         o.visible = false;
       }
+      scene.remove(...samples);
     }
   }
 
