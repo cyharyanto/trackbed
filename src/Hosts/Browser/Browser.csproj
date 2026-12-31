@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>Trackbed.Browser</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- dotnet publish -p:Aot=true compiles ahead of time: faster steps, larger download. -->
+    <!-- dotnet publish -p:Aot=true compiles to WebAssembly ahead of time: steps are four to five times faster. Without it .NET interprets the program. -->
     <RunAOTCompilation Condition="'$(Aot)' == 'true'">true</RunAOTCompilation>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
@@ -19,5 +19,22 @@
     <TrimmerRootAssembly Include="Trackbed.Core" />
     <TrimmerRootAssembly Include="Trackbed.Engine" />
     <TrimmerRootAssembly Include="GNU.Gettext" />
+  </ItemGroup>
+  <!--
+    Libraries that a drive hardly uses stay interpreted. Compiled, they would make the largest file 29 MiB, over the 25 MiB that
+    free hosting allows, and no step faster.
+    TODO: The item belongs to the inside of the .NET SDK, which offers no public way. After an update of .NET, see that the largest
+    file is still about 17 MiB. scripts/build-site.mjs refuses one over 25 MiB.
+  -->
+  <ItemGroup Condition="'$(Aot)' == 'true'">
+    <_AOT_InternalForceInterpretAssemblies Include="GNU.Gettext.dll;Microsoft.CSharp.dll;Newtonsoft.Json.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.ComponentModel.TypeConverter.dll;System.Data.Common.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Diagnostics.Process.dll;System.Drawing.Primitives.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.IO.Compression.dll;System.Linq.Expressions.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Net.Http.dll;System.Net.Primitives.dll;System.Net.Requests.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Net.WebClient.dll;System.Private.Uri.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Private.Xml.dll;System.Private.Xml.Linq.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Security.Cryptography.dll;System.Text.Json.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Text.RegularExpressions.dll" />
   </ItemGroup>
 </Project>
