@@ -31,7 +31,10 @@ export function join(shapes) {
   return result;
 }
 
-/** Joins shapes that all have an index, and keeps it: points that triangles share stay shared, which saves most of the memory of a long rail. */
+/**
+ * Joins shapes that all have an index, and keeps it: points that triangles share stay shared, which saves most of the memory of a long rail.
+ * @param {THREE.BufferGeometry[]} shapes
+ */
 export function joinIndexed(shapes) {
   const result = new THREE.BufferGeometry();
   for (const name of Object.keys(shapes[0].attributes)) {
@@ -45,38 +48,50 @@ export function joinIndexed(shapes) {
     const { itemSize } = shapes[0].attributes[name];
     result.setAttribute(name, new THREE.BufferAttribute(data, itemSize));
   }
-  const index = new Uint32Array(shapes.reduce((sum, shape) => sum + shape.index.count, 0));
+  // Each has one: that is what this function is for.
+  const corners = shapes.map(({ index }) => /** @type {THREE.BufferAttribute} */ (index).array);
+  const index = new Uint32Array(corners.reduce((sum, part) => sum + part.length, 0));
   let first = 0;
   let at = 0;
-  for (const shape of shapes) {
-    for (const corner of shape.index.array) {
+  shapes.forEach((shape, n) => {
+    for (const corner of corners[n]) {
       index[at++] = first + corner;
     }
     first += shape.attributes.position.count;
-  }
+  });
   result.setIndex(new THREE.BufferAttribute(index, 1));
   return result;
 }
 
-/** All attributes that two shapes need to share before join() can take both. */
+/**
+ * All attributes that two shapes need to share before join() can take both.
+ * @param {THREE.BufferGeometry} shape
+ */
 const kindOf = ({ attributes, index }) => `${Object.keys(attributes).sort()} ${!!index}`;
 
 /**
  * Makes one mesh for each material out of the many in a group, and leaves out of it what moves. The parts keep their places. Use it on a thing that
  * was put together from single meshes: a ladder with twelve rungs is then one order to the graphics card, and not fourteen.
+ * @template {THREE.Object3D} Thing
+ * @param {Thing} group
+ * @param {(THREE.Object3D | undefined)[]} moving
  */
 export function gather(group, moving = []) {
   group.updateMatrixWorld(true);
   const home = group.matrixWorld.clone().invert();
+  /** @type {Map<string, THREE.Mesh[]>} */
   const found = new Map();
-  const visit = thing => {
+  const visit = (/** @type {THREE.Object3D} */ thing) => {
     if (moving.includes(thing)) {
       return;
     }
-    if (thing.isMesh && !thing.morphTargetInfluences && !thing.isInstancedMesh) {
+    if (
+      thing instanceof THREE.Mesh &&
+      !(thing instanceof THREE.InstancedMesh) &&
+      !thing.morphTargetInfluences
+    ) {
       const key = `${thing.material.uuid} ${kindOf(thing.geometry)} ${thing.castShadow} ${thing.receiveShadow}`;
-      const same = found.get(key) ?? found.set(key, []).get(key);
-      same.push(thing);
+      found.set(key, [...(found.get(key) ?? []), thing]);
     }
     thing.children.forEach(visit);
   };
