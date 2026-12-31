@@ -1,0 +1,36 @@
+# Keeps one pull request open that holds the next version and its notes. Merging it makes the tag and the release, and moves the branch that the public
+# site is built from. See "Releases" in DEVELOPMENT.md.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency: release
+
+jobs:
+  release:
+    name: Next release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+      - if: steps.release.outputs.release_created == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # This repository names its contents by SHA-256, which actions/checkout cannot read yet. See checks.yml.
+      - if: steps.release.outputs.release_created == 'true'
+        env:
+          REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASED: ${{ steps.release.outputs.sha }}
+        run: |
+          git clone --quiet --depth 1 "https://github.com/$REPOSITORY.git" .
+          node scripts/publish-release.mjs "$RELEASED"
