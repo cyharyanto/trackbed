@@ -4,6 +4,7 @@
 // block of squares does as well as a single one: a block that is half in the picture sends some trees for nothing, and saves many orders.
 
 import * as THREE from 'three';
+import { keepStill } from '../still-scene.js';
 import { joinIndexed } from '../join.js';
 
 const SIDE = 4; // squares along the side of a block
@@ -37,7 +38,6 @@ function together(meshes) {
   mesh.renderOrder = meshes[0].renderOrder;
   mesh.name = meshes[0].name;
   mesh.userData.trunk = meshes[0].userData.trunk;
-  mesh.matrixAutoUpdate = false;
   return mesh;
 }
 
@@ -49,7 +49,6 @@ function groundOf(meshes) {
   );
   mesh.receiveShadow = true;
   mesh.userData.own = true;
-  mesh.matrixAutoUpdate = false;
   return mesh;
 }
 
@@ -135,7 +134,7 @@ export class LandBlocks {
         const mesh = same[0].isInstancedMesh ? together(same) : groundOf(same);
         meshes.push(mesh);
         parts.push(...same);
-        this.scene.add(mesh);
+        this.scene.add(keepStill(mesh));
       }
     }
     for (const part of parts) {

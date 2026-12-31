@@ -4,6 +4,7 @@
 // the route's trackbed-scenery.json, and is only for show. Each kind of thing has its builder in structures/.
 
 import * as THREE from 'three';
+import { keepStill } from './still-scene.js';
 import { Animals } from './animals.js';
 import { farmSites, settle } from './land/farms.js';
 import { Terraces, sowBesideLine } from './land/rice-fields.js';
@@ -64,9 +65,14 @@ export class Structures {
     const turning = new Set(this.wheels);
     for (const thing of things) {
       thing.updateMatrixWorld(true);
+      let moves = false;
       thing.traverse(part => {
         part.matrixAutoUpdate = turning.has(part);
+        moves ||= part.matrixAutoUpdate;
       });
+      if (!moves) {
+        keepStill(thing);
+      }
     }
   }
 

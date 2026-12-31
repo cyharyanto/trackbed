@@ -3,6 +3,7 @@
 // Signals beside the track, with lights or with an arm, and what they show.
 
 import * as THREE from 'three';
+import { keepStill } from '../still-scene.js';
 import { gather } from '../join.js';
 
 const COLOURS = ['#ff2210', '#ff9a0c', '#12f08c'];
@@ -87,7 +88,7 @@ export class Signals {
       gather(arm.group);
     }
     gather(group, [arm?.group]);
-    scene.add(group);
+    scene.add(arm ? group : keepStill(group));
     return { lamps, arm };
   }
 }

@@ -4,6 +4,7 @@
 // signals that show its aspects. Each part of a railway line has a file of its own in track/.
 
 import * as THREE from 'three';
+import { keepStill } from './still-scene.js';
 import { gather } from './join.js';
 import { bufferStops } from './track/buffer-stops.js';
 import { CloseDetail } from './track/close-detail.js';
@@ -34,7 +35,7 @@ export class Line {
     this.signals = new Signals(scene, railway.signals, this.size, materials, land);
     const stops = bufferStops(this.paths, this.size, materials);
     if (stops.length) {
-      scene.add(...stops);
+      scene.add(...stops.map(keepStill));
     }
     this.makeClose = share =>
       new CloseDetail(scene, this.paths, this.size, this.rails, materials, share);
@@ -98,7 +99,7 @@ export class Line {
 
   #addPiece(group, { x, z }) {
     this.pieces.push({ group, x, z });
-    this.scene.add(group);
+    this.scene.add(keepStill(group));
   }
 
   /** Which road each switch is set for, by the engine's numbers. */

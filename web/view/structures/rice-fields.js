@@ -4,6 +4,7 @@
 // Each stage says in the landscape file how it looks: the ground under it, and the colour and height of its plants.
 
 import * as THREE from 'three';
+import { keepStill } from '../still-scene.js';
 import { join } from '../join.js';
 import { seeded } from '../random.js';
 
@@ -228,9 +229,8 @@ function standing(scene, shape, material, places) {
   });
   mesh.computeBoundingSphere();
   mesh.receiveShadow = true;
-  mesh.matrixAutoUpdate = false;
   mesh.name = 'rice';
-  scene.add(mesh);
+  scene.add(keepStill(mesh));
   return mesh;
 }
 

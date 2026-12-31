@@ -3,6 +3,7 @@
 // Puts the picture together and moves the camera. Everything here can be replaced without touching the engine.
 
 import * as THREE from 'three';
+import { StillScene } from './still-scene.js';
 import { Assets } from './assets.js';
 import { loadMaterials } from './materials.js';
 import { Cameras } from './camera/cameras.js';
@@ -43,7 +44,7 @@ export class World {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.scene = new THREE.Scene();
+    this.scene = new StillScene();
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 14000);
     this.level = level;
     this.quality = qualityOf(level, this.renderer.capabilities);

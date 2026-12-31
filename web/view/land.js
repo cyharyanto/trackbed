@@ -4,6 +4,7 @@
 // Nothing here affects the simulation. Ground is made in squares around the camera and dropped again afterwards.
 
 import * as THREE from 'three';
+import { keepStill } from './still-scene.js';
 import { CloseGrass } from './land/close-grass.js';
 import { Earth } from './land/earth.js';
 import { FarGrass } from './land/far-grass.js';
@@ -296,11 +297,7 @@ export class Land extends Earth {
       if (done) {
         this.queue.shift();
         this.squares.set(this.making.name, value);
-        value.traverse(o => {
-          o.updateMatrix();
-          o.matrixAutoUpdate = false;
-        });
-        this.scene.add(value);
+        this.scene.add(keepStill(value));
         this.making = null;
         this.unjoined = !this.small;
         grown = true;
