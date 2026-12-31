@@ -257,6 +257,7 @@ export class Railway {
   }
 
   // Lays a stretch of real railway that tools/import-place.mjs has measured, with its stops and bridges.
+  /** @param {import('../../../types/content.ts').Survey} survey */
   survey({ parts, terrain, sources, around }) {
     const lay = pieces => {
       for (const [length, radius, grade] of pieces) {

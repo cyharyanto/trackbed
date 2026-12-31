@@ -3,11 +3,17 @@
 // Runs the engine away from the page, so a slow step or a file load cannot freeze the picture.
 // The engine moves in equal steps. The page is only told about the result.
 
+// @ts-check
+
+/** @import { Bridge, CommandName, CommandNote, Railway, Replay, RosterVehicle, StateField, VehicleField, VehicleReport } from '../types/engine.ts' */
+/** @import { FromWorker, Reports, StartOptions, StateMessage, ToWorker } from '../types/messages.ts' */
+
 import { readBeside } from './beside.js';
 
 const STEP = 1 / 60;
 const MAX_STEPS_PER_TURN = 6; // Fall behind rather than run away on a slow device.
 
+/** @type {Bridge} */
 let bridge;
 let paused = true;
 let last = 0;
@@ -19,14 +25,29 @@ let roads = '';
 let station = '';
 let showing = false;
 let shown = '';
+/** @type {((vehicle: VehicleReport) => RosterVehicle) | undefined} */
 let described;
 let sounding = false; // whether the content brings its own sounds
-const files = new Map(); // lower-case path -> Uint8Array or File
+/** @type {Map<string, Uint8Array<ArrayBuffer> | File>} */
+const files = new Map(); // by lower-case path
 
+/**
+ * Tells the page something. The word decides what the value must be.
+ * @template {keyof Reports} Word
+ * @param {Word} type
+ * @param {Reports[Word]} value
+ */
 const say = (type, value) => postMessage({ type, value });
 
-/** Does a part of the work that the drive can go on without. After a fault that part stops, the page is told, and the rest goes on. */
+/** @type {Set<string>} */
 const stopped = new Set();
+/**
+ * Does a part of the work that the drive can go on without. After a fault that part stops, the page is told, and the rest goes on.
+ * @template T
+ * @param {string} part
+ * @param {() => T} job
+ * @param {T} [instead]
+ */
 function without(part, job, instead) {
   if (stopped.has(part)) {
     return instead;
@@ -41,12 +62,19 @@ function without(part, job, instead) {
 }
 
 /** World files have a + in their names. Hosts such as Cloudflare send a browser on to the proper address, which costs time. */
+/** @param {string} path */
 const addressOf = path => path.split('/').map(encodeURIComponent).join('/');
 
 // What the driver did: [how many steps were done before, name, value]. The simulation is the same every time, so a drive can be repeated from this list.
+/** @type {CommandNote[]} */
 const commands = [];
+/** @type {Replay | null} */
 let toRepeat = null; // { commands, steps }: a drive that is being repeated, and where it ends
 
+/**
+ * @param {CommandName} name
+ * @param {number} value
+ */
 function command(name, value) {
   commands.push([steps, name, value]);
   bridge.Command(name, value);
@@ -84,14 +112,17 @@ function step() {
   }
 }
 
+/** @param {string} path */
 function readFile(path) {
-  const content = files.get(path.toLowerCase());
+  // The engine and this file ask only for paths that are in the list.
+  const content = /** @type {Uint8Array | File} */ (files.get(path.toLowerCase()));
   if (content instanceof Uint8Array) {
     return content;
   }
   return new Uint8Array(new FileReaderSync().readAsArrayBuffer(content));
 }
 
+/** @param {StartOptions} options */
 async function start({ runtime, content, opened, session, saved, repeat = null }) {
   toRepeat = repeat;
   const { dotnet } = await import(runtime);
@@ -99,7 +130,7 @@ async function start({ runtime, content, opened, session, saved, repeat = null }
   let total = 0;
   const { getAssemblyExports, getConfig, runMain, setModuleImports } = await dotnet
     .withModuleConfig({
-      onDownloadResourceProgress: (done, all) => {
+      onDownloadResourceProgress: (/** @type {number} */ done, /** @type {number} */ all) => {
         loaded = done;
         total = all;
         say('progress', { loaded, total });
@@ -147,6 +178,7 @@ async function start({ runtime, content, opened, session, saved, repeat = null }
     bridge.Start(JSON.stringify(session));
   }
 
+  /** @type {Railway} what the engine wrote. The lines below add the rest */
   const railway = JSON.parse(bridge.Railway());
   // Parts without length are left out of the list. trackIndex finds a part again by its own number.
   railway.track = [];
@@ -165,8 +197,9 @@ async function start({ runtime, content, opened, session, saved, repeat = null }
       JSON.parse(new TextDecoder().decode(readFile(scenery))),
     );
   }
-  railway.stateFields = bridge.StateFields().split(',');
-  railway.vehicleFields = bridge.VehicleFields().split(',');
+  // Which names the engine sends, the checker cannot see. scripts/check-types.mjs compares them with the C# source.
+  railway.stateFields = /** @type {StateField[]} */ (bridge.StateFields().split(','));
+  railway.vehicleFields = /** @type {VehicleField[]} */ (bridge.VehicleFields().split(','));
   railway.soundFields = bridge.SoundFields().split(',');
   railway.instruments = opened
     ? without('instruments', () => JSON.parse(bridge.Instruments()), [])
@@ -224,7 +257,15 @@ function report(cost = 0) {
       ),
     );
   }
-  postMessage({ type: 'state', value: state, simulated: steps * STEP, cost }, [state.buffer]);
+  postMessage(
+    /** @satisfies {StateMessage} */ ({
+      type: 'state',
+      value: state,
+      simulated: steps * STEP,
+      cost,
+    }),
+    [state.buffer],
+  );
   if (sounding) {
     without('sounds', reportSounds);
     if (stopped.has('sounds')) {
@@ -258,6 +299,7 @@ function reportSounds() {
     events: JSON.parse(bridge.SoundEvents()),
   });
 }
+/** @param {string} text */
 const numbers = text => text.split(',').filter(Boolean).map(Number);
 function reportSignals() {
   const signals = bridge.Signals().join();
@@ -296,7 +338,7 @@ function reportEvents() {
 }
 
 // The .NET runtime takes a worker that sets onmessage for one of its own threads and then waits for ever.
-addEventListener('message', async ({ data }) => {
+addEventListener('message', async (/** @type {MessageEvent<ToWorker>} */ { data }) => {
   try {
     if (data.type === 'start') {
       await start(data);
@@ -310,7 +352,10 @@ addEventListener('message', async ({ data }) => {
       owed = 0;
     } else if (data.type === 'save') {
       const drive = Uint8Array.from(bridge.Save());
-      postMessage({ type: 'save', value: { drive, commands, steps } }, [drive.buffer]);
+      postMessage(
+        /** @satisfies {FromWorker} */ ({ type: 'save', value: { drive, commands, steps } }),
+        [drive.buffer],
+      );
     } else if (data.type === 'details') {
       say('details', JSON.parse(bridge.Details()));
     } else if (data.type === 'log') {

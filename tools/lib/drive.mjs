@@ -2,18 +2,38 @@
 //
 // Drives a train through the engine interface alone, as a person at the page does, and notes what happened.
 
+// @ts-check
+
+/** @import { Bridge, CommandName, SimulationEvent, StateField, VehicleField } from '../../types/engine.ts' */
+
 const STEP = 1 / 60;
+
+/**
+ * @typedef {object} DriveOrders
+ * @property {number} seconds
+ * @property {number} [keep]
+ * @property {[time: number, name: CommandName, value?: number][]} [commands]
+ * @property {boolean} [obey]
+ * @property {'stopped' | null} [stopWhen]
+ */
 
 /**
  * seconds: how long. keep: seconds between notes. commands: [[time, name, value], ...].
  * obey: true makes a cautious driver who keeps to the limit and stops at red.
  * stopWhen: 'stopped' ends the drive when the train has stood for a minute, or for eleven minutes at a red signal.
+ *
+ * @param {Bridge} bridge
+ * @param {DriveOrders} orders
  */
 export function drive(bridge, { seconds, keep = 1, commands = [], obey = false, stopWhen = null }) {
-  const fields = bridge.StateFields().split(',');
-  const at = Object.fromEntries(fields.map((name, i) => [name, i]));
+  const fields = /** @type {StateField[]} */ (bridge.StateFields().split(','));
+  const at = /** @type {Record<StateField, number>} */ (
+    Object.fromEntries(fields.map((name, i) => [name, i]))
+  );
   const due = [...commands].sort((a, b) => a[0] - b[0]);
+  /** @type {{ time: number, state: number[], signals: number[], switches: number[] }[]} */
   const notes = [];
+  /** @type {({ time: number } & SimulationEvent)[]} */
   const events = [];
   // The distance counter runs on when a train pushes against the end of the line, so progress is judged by position.
   const place = fields.length;
@@ -27,12 +47,13 @@ export function drive(bridge, { seconds, keep = 1, commands = [], obey = false, 
   ) {
     const time = i * STEP;
     while (due.length && due[0][0] <= time) {
-      const [, name, value = 0] = due.shift();
+      const [, name, value = 0] = /** @type {typeof due[0]} */ (due.shift());
       bridge.Command(name, value);
     }
     const look = i % every === 0;
     const act = obey && i % 6 === 0;
-    const state = look || act ? bridge.State() : null;
+    // Read only where one of the two holds.
+    const state = /** @type {Float64Array} */ (look || act ? bridge.State() : null);
     if (look) {
       notes.push({
         time,
@@ -40,6 +61,7 @@ export function drive(bridge, { seconds, keep = 1, commands = [], obey = false, 
         signals: Array.from(bridge.Signals()),
         switches: Array.from(bridge.Switches()),
       });
+      /** @type {SimulationEvent[]} */
       const heard = JSON.parse(bridge.Events());
       for (const event of heard) {
         events.push({ time, ...event });

@@ -52,6 +52,8 @@ Parts that are cut apart must agree on what passes between them. That agreement 
 
 If you work with an AI, you know this already. A good prompt says what goes in, what must come out and what must not happen. An interface is the same thing, written so exactly that a program can keep it.
 
+`types/` holds the contracts of this project in that form, and [guide 10](10-types.md) explains it.
+
 ### Follow one key press
 
 You press `D` for more power. Watch who talks to whom:
