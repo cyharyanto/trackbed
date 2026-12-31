@@ -3,6 +3,7 @@
 // Signals beside the track, with lights or with an arm, and what they show.
 
 import * as THREE from 'three';
+import { gather } from '../join.js';
 
 const COLOURS = ['#ff2210', '#ff9a0c', '#12f08c'];
 
@@ -82,6 +83,10 @@ export class Signals {
     } else {
       addLights(group, lamps, this.materials);
     }
+    if (arm) {
+      gather(arm.group);
+    }
+    gather(group, [arm?.group]);
     scene.add(group);
     return { lamps, arm };
   }

@@ -4,6 +4,7 @@
 // signals that show its aspects. Each part of a railway line has a file of its own in track/.
 
 import * as THREE from 'three';
+import { gather } from './join.js';
 import { bufferStops } from './track/buffer-stops.js';
 import { CloseDetail } from './track/close-detail.js';
 import { partOf, pathOf } from './track/path.js';
@@ -77,6 +78,7 @@ export class Line {
         }
       }
       this.bed.lay(group, run, seed * 1000 + c);
+      gather(group);
       this.#addPiece(group, run[Math.floor(run.length / 2)]);
     }
   }

@@ -8,6 +8,7 @@ import { person } from '../people.js';
 import { seeded } from '../random.js';
 import { WIDTHS } from '../land/towns.js';
 import { car } from './ute.js';
+import { painted } from './site.js';
 import { church, hall, hotel, shop } from './town-buildings.js';
 
 const TAR = 0.05; // metres that a street lies above the ground
@@ -127,11 +128,9 @@ export function town(site, place, { paints, house }) {
   church(together, grounded(place.church), sets[2]);
   place.shops.forEach((s, i) => shop(together, grounded(s), sets[(i * 3) % 5], i));
   place.homes.forEach((home, i) => house(together, grounded(home), sets[i % 5]));
-  const coats = ['#e6e6e2', '#8a9296', '#33383d', '#8c2f28', '#31506e', '#b9bcbd'].map(colour => {
-    const coat = site.m.white.clone();
-    coat.color?.set(colour);
-    return coat;
-  });
+  const coats = ['#e6e6e2', '#8a9296', '#33383d', '#8c2f28', '#31506e', '#b9bcbd'].map(colour =>
+    painted(site.m.white, colour),
+  );
   place.cars.forEach((c, i) => car(together, [c.x, c.z], -c.heading, coats[(i * 7) % 6]));
   lampPosts(together, place);
   walk(together, place);
