@@ -4,10 +4,12 @@
 // Nothing here affects the simulation. Ground is made in squares around the camera and dropped again afterwards.
 
 import * as THREE from 'three';
+import { keepStill } from './still-scene.js';
 import { CloseGrass } from './land/close-grass.js';
 import { Earth } from './land/earth.js';
 import { FarGrass } from './land/far-grass.js';
 import { FarShade } from './land/far-shade.js';
+import { LandBlocks, TRUNKS } from './land/land-blocks.js';
 import { farOf } from './quality.js';
 import { Hills } from './land/hills.js';
 import { GroundSquares } from './land/ground-squares.js';
@@ -40,6 +42,7 @@ export class Land extends Earth {
     this.ground = new GroundSquares(this);
     this.planting = new Planting(this, this.climate, treeShapes(materials, this.climate.trees));
     this.nearPlants = new NearPlants(this);
+    this.blocks = new LandBlocks(scene);
     this.hills = new Hills(scene, this);
     this.closeGrass = new CloseGrass(scene, this, plants, quality);
     this.farGrass = new FarGrass(scene, this, plants, quality);
@@ -207,21 +210,30 @@ export class Land extends Earth {
   hideTrunks(group) {
     const [cx, cz] = group.userData.at;
     const [x, z] = this.middle;
-    const seen = Math.hypot(cx - x, cz - z) * this.square < (this.small ? 300 : 900);
+    const seen = Math.hypot(cx - x, cz - z) * this.square < (this.small ? 300 : TRUNKS);
     for (const mesh of group.children) {
-      if (mesh.userData.trunk) {
+      if (mesh.userData.trunk && !mesh.userData.joined) {
         mesh.visible = seen;
       }
     }
   }
 
   drops(group) {
+    this.blocks.drop(group.userData.at);
     this.scene.remove(group);
     for (const mesh of group.children) {
       if (mesh.userData.own) {
         mesh.geometry.dispose();
       }
       mesh.dispose?.();
+    }
+  }
+
+  /** One block of distant trees for each picture. A miniature railway has few squares, and none far away. */
+  joinFar(all) {
+    if (this.unjoined) {
+      const coming = this.queue.map(([name]) => name);
+      this.unjoined = this.blocks.follow(this.squares, coming, this.middle, this.square, all);
     }
   }
 
@@ -252,6 +264,8 @@ export class Land extends Earth {
       this.queue = [...wanted.entries()]
         .filter(([name]) => !this.squares.has(name))
         .sort((a, b) => a[1][2] - b[1][2]);
+      this.unjoined = !this.small;
+      this.joinFar(all);
       for (const group of this.squares.values()) {
         this.hideTrunks(group);
       }
@@ -283,18 +297,16 @@ export class Land extends Earth {
       if (done) {
         this.queue.shift();
         this.squares.set(this.making.name, value);
-        value.traverse(o => {
-          o.updateMatrix();
-          o.matrixAutoUpdate = false;
-        });
-        this.scene.add(value);
+        this.scene.add(keepStill(value));
         this.making = null;
+        this.unjoined = !this.small;
         grown = true;
         if (!all) {
           break;
         }
       }
     }
+    this.joinFar(all);
     // Then the plants around the eye, one job for each picture.
     this.stale ||= grown;
     const { filledAt } = this.nearPlants;

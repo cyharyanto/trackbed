@@ -3,6 +3,7 @@
 // Buffer stops: bent rails, struts and a red beam with a white band.
 
 import * as THREE from 'three';
+import { gather } from '../join.js';
 
 /** A stop wherever a track ends without another to carry on. */
 export function bufferStops(paths, { half, top, k }, { steel, white }) {
@@ -39,7 +40,7 @@ export function bufferStops(paths, { half, top, k }, { steel, white }) {
     }
     add(red, (half + 0.42 * k) * 2, 0.32 * k, 0.16 * k, 0, high, 0.63 * k);
     add(white, (half + 0.42 * k) * 0.7, 0.325 * k, 0.165 * k, 0, high, 0.632 * k);
-    stops.push(group);
+    stops.push(gather(group));
   }
   return stops;
 }

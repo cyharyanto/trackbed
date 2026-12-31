@@ -158,6 +158,7 @@ node tests/divergence.mjs               # proves that check with deliberate chan
 node tests/looks.mjs                    # looks of vehicles: wrong files are refused, ours are right
 node tests/validator.mjs                # proves each check with a deliberately broken railway
 node tests/grass.mjs                  # the grass ahead of a train is ready in time, also on a slow computer
+node tests/orders.mjs                 # how many orders a picture needs, and that no tree is lost when distant land is joined
 ```
 
 Look at each vehicle of a train from close by:

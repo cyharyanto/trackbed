@@ -3,6 +3,7 @@
 // Switches: rails that begin as thin blades and slide from one side to the other, and the hand lever that throws them.
 
 import * as THREE from 'three';
+import { gather } from '../join.js';
 import { partOf, pathOf, pointAt } from './path.js';
 
 /** At each switch the two rails that lie between the diverging tracks begin as blades. Works out which, and how long.
@@ -165,5 +166,6 @@ function makeLever({ toe, out }, { small, k, top, half, railHeight }, materials)
   frame.traverse(o => {
     o.castShadow = true;
   });
+  gather(frame, [lever, target]);
   return { frame, lever, target };
 }

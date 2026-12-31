@@ -4,6 +4,7 @@
 // Grass is only worth drawing near the eye, so a patch of it moves with the camera. A place always has the same grass.
 
 import * as THREE from 'three';
+import { keepStill } from '../still-scene.js';
 import { farOf } from '../quality.js';
 import { bladeTint } from './blade-tint.js';
 import { hash, layered, seeded } from '../random.js';
@@ -105,7 +106,7 @@ export class CloseGrass {
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
       mesh.castShadow = casts;
-      this.scene.add(mesh);
+      this.scene.add(keepStill(mesh));
       return mesh;
     });
   }

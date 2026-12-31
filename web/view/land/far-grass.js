@@ -5,6 +5,7 @@
 // ones away, and what it hides is not sent. A patch starts with few clumps and is made again with more when the eye comes nearer.
 
 import * as THREE from 'three';
+import { keepStill } from '../still-scene.js';
 import { farOf } from '../quality.js';
 import { bladeTint } from './blade-tint.js';
 import { hash, layered, seeded } from '../random.js';
@@ -172,9 +173,8 @@ export class FarGrass {
       mesh.computeBoundingSphere();
       mesh.receiveShadow = true;
       mesh.name = 'far grass';
-      mesh.matrixAutoUpdate = false;
       this.thin(patch, need);
-      this.scene.add(mesh);
+      this.scene.add(keepStill(mesh));
     }
     this.patches.set(name, patch);
   }
