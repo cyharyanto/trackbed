@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.0 (2026-12-31)
+
+
+### New
+
+* a check that finds wrong names and missing words before anybody drives ([#6](https://github.com/cyharyanto/trackbed/issues/6)) ([85ccc59](https://github.com/cyharyanto/trackbed/commit/85ccc59b06beedfdf3a514518e6bf7ebdb9749351c91f4bed026f45ef3aa7061))
+* villages, rice and forest on the Gilas line, and grass that is there before the train ([#5](https://github.com/cyharyanto/trackbed/issues/5)) ([52f358b](https://github.com/cyharyanto/trackbed/commit/52f358b8ad0870e807ac348d9391cd10d8fe3d0682e0789280d3b3627c7a3b1c))
+
+
+### Smoother
+
+* the same picture with a third less work for the processor ([2c9d9ec](https://github.com/cyharyanto/trackbed/commit/2c9d9ec305fd8c1b6ee7812503e14c91d5b79b9b4ab28c60c8f589b5767ded2d))
+
+
+### To learn from
+
+* what there was before the first release ([#10](https://github.com/cyharyanto/trackbed/issues/10)) ([07de266](https://github.com/cyharyanto/trackbed/commit/07de2660163dd64679ebb5a5d9d4ab1ffe4dab9cdf0678fe3b3590440d66a8a6))
+
 ## 0.0.0 (2026-12-31)
 
 
