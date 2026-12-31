@@ -84,6 +84,7 @@ The largest addition is **procedural generation**. Open Rails shows and plays fi
 | Drawing a person's own folder | `web/route/`, `src/Engine/Scenery.cs` | [Guide 6](docs/design/6-own-folder.md) |
 | Driving without a connection | `web/kept.js`, `web/offline.js` | [Delivery](#keeping-files-on-the-device) |
 | Checks of a railway | `tools/validate.mjs`, `tools/lib/checks/` | [Guide 7](docs/design/7-checks.md) |
+| Types of the data between the parts, and their check | `types/`, `scripts/check-types.mjs` | [Guide 10](docs/design/10-types.md) |
 
 The [design guides](docs/design/README.md) explain each of these from the beginning, with diagrams, for anyone who wants to develop it further. [Guide 0](docs/design/0-engineering.md) gives the reasons for the cuts between the parts, follows one command through all of them, and lists the main decisions with their price. Other people's libraries, recordings and pictures are named in [`CREDITS.md`](CREDITS.md).
 
@@ -117,6 +118,7 @@ The drawing can be changed: open the file at [excalidraw.com](https://excalidraw
 | `content/` | Default content, in the folder structure of Open Rails. It is generated from `template/`, and Git ignores it |
 | `tools/` | Generators for default content, the library they build railways with, the import of real places from open map and height data, and `validate.mjs`, which checks a railway with the built engine and the page's own scenery code |
 | `docs/design/` | Guides to how the parts built here work |
+| `types/` | Descriptions of the data that passes between the parts: engine, messages and content. Only the type checker reads them, and the site leaves them out. [Guide 10](docs/design/10-types.md) explains them |
 | `Makefile`, `scripts/` | Building the site: fetching Open Rails, compiling the engine and putting `dist/` together. The Makefile holds only the order |
 | `wrangler.jsonc` | How Cloudflare Workers serves `dist/` |
 | `tests/Parity/` | Comparisons between engines and between platforms |
@@ -169,6 +171,7 @@ flowchart LR
 | Out: results | Load progress, warnings, errors, activity outcome and the session as it stands, to save |
 
 - The interface must be the only route between front end and engine.
+- Its names, types and units are described in `types/engine.ts` and `types/messages.ts`. `npm run check:types` compares the names with the C# source.
 - It must carry a version number.
 - State must be sent as snapshots. The renderer must interpolate between them, so drawing rate and step rate stay independent.
 - Events must describe what happened, not how to show it. Wording, translation and sound choice belong to the front end.

@@ -1,6 +1,6 @@
 # 9. What a browser can do
 
-[What you can learn here](../README.md) · [All guides](README.md) · Before: [How a train moves](8-motion.md)
+[What you can learn here](../README.md) · [All guides](README.md) · Before: [How a train moves](8-motion.md) · Next: [Data types](10-types.md)
 
 **Question:** a web page once showed text. How can it now hold a train simulator, with no installation and no server?
 
@@ -128,4 +128,4 @@ How to read such a table, and how to make your own, is in [guide 0](0-engineerin
 
 ---
 
-[What you can learn here](../README.md) · [All guides](README.md) · Before: [How a train moves](8-motion.md)
+[What you can learn here](../README.md) · [All guides](README.md) · Before: [How a train moves](8-motion.md) · Next: [Data types](10-types.md)

@@ -17,6 +17,7 @@ You need to be able to program a little. An AI may help you with the code. These
 | **The browser** | How can a web page hold a whole simulator? | [What a browser can do](design/9-browser.md): workers, frames, WebAssembly, offline | F12 in your browser | Run `trackbed.engine.sample()` |
 | **Software design** | How do large programs stay possible to change? | [Thinking like an engineer](design/0-engineering.md): parts, contracts, decisions, patterns | `web/shell/drive.js` | Follow one key press through all parts |
 | **Interfaces** | How do JavaScript and C# understand each other? | [The four contracts](design/0-engineering.md#the-four-contracts) and [Engine](design/1-engine.md) | `src/Hosts/Browser/Program.cs`, `web/engine-worker.js` | List every message that crosses a border |
+| **Data types** | How can a program find a mistake before it runs? | [Data types](design/10-types.md): units, nothing and `null`, one of several | `types/engine.ts`, `tests/types.mjs` | Take one word out of a railway, and read what the checker says |
 | **Old files, new uses** | How does one read formats from 2001 without changing them? | [A person's own folder](design/6-own-folder.md) | `src/Engine/Scenery.cs` | Open a folder of your own |
 | **Proof** | How does a program know that a railway is good? Who checks the checks? | [Checks](design/7-checks.md) | `tests/validator.mjs` | Break a railway on purpose |
 | **Working with others** | How does one build on other people's work, fairly? | [Working with Open Rails](open-rails.md), [`CREDITS.md`](../CREDITS.md) | [`AGENTS.md`](../AGENTS.md) | Find out why a "free" file may still be forbidden |
@@ -36,7 +37,7 @@ flowchart LR
     B1["The skill for building railways"] --> B2["3. Land"] --> B3["4. Picture"]
   end
   subgraph c["I want to build software"]
-    C1["0. Engineering"] --> C2["9. Browser"] --> C3["1. Engine"] --> C4["7. Checks"] --> C5["Cases"]
+    C1["0. Engineering"] --> C2["9. Browser"] --> C3["1. Engine"] --> C4["10. Types"] --> C5["7. Checks"] --> C6["Cases"]
   end
 ```
 
@@ -72,6 +73,7 @@ Others explain many of these things better than we can. All of these can be read
 | Patterns, with pictures | [Design Patterns](https://refactoring.guru/design-patterns), Refactoring.Guru | [Thinking like an engineer](design/0-engineering.md) |
 | How other large programs are built | [The Architecture of Open Source Applications](https://aosabook.org/en/) | [Thinking like an engineer](design/0-engineering.md) |
 | Writing down decisions | [Architectural Decision Records](https://adr.github.io/) | [Cases](cases.md) |
+| Types, from the beginning | [The TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html), and [types in JavaScript files](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html) | [Data types](design/10-types.md) |
 | Reading other people's code, kindly | [Google's guide to code review](https://google.github.io/eng-practices/review/) | [Cases](cases.md) |
 | Learning from failure without blame | [Postmortem Culture](https://sre.google/sre-book/postmortem-culture/), from Google's book on reliability | [Cases](cases.md) |
 | Not fooling yourself | [Cargo Cult Science](https://calteches.library.caltech.edu/51/2/CargoCult.htm) by Richard Feynman | [Checks](design/7-checks.md) |

@@ -157,7 +157,7 @@ What there is: `tests/` covers drives, brakes, signals, sound, the first screen 
 
 - [ ] Small, fast tests of `src/Engine/`: each command at its edges, each number of the state, saving and resuming
 - [ ] Keep the hashes of the scripted drives in the repository, so that a changed number is noticed and has to be explained. `tests/Parity/` can record and compare them already
-- [ ] Contract tests between the page, the worker and the engine: every message and every name, on both sides
+- [ ] Contract tests between the page, the worker and the engine while they run: every message, on both sides. The types compare names and shapes before that, see "Types" below
 - [ ] Pictures and sounds against kept ones, with a tolerance, for a few fixed places, times and engine speeds
 - [ ] Speed against an earlier version on the same machine, under the same load
 
@@ -173,6 +173,21 @@ What there is: `tests/` covers drives, brakes, signals, sound, the first screen 
 - [ ] `Land` extends `Earth`, where holding one would be cleaner
 - [ ] Twenty-four functions are longer than 100 lines. Each has a `TODO:` beside it that says why, and how to split it
 - [ ] `web/view/random.js` is used by the picture and by the rain in `web/weather-sound.js`. It belongs beside `web/likes.js`, so that the sound needs nothing from the picture
+
+**Types.** `tsconfig.json` lists the files that are checked. Next, in this order:
+
+- [ ] The first readers of the engine's state: `web/stats.js`, `web/plan.js`, `web/shell/readings.js`, `web/shell/controls.js`, `web/shell/drive.js`, `web/shell/listening.js`, `web/view/world.js`. Most fill themselves with `Object.assign(this, { ... })`, which hides their fields. Each has to name its fields first. Until then a wrong name there is not found
+- [ ] The readers of a landscape: `web/view/land/` and `web/view/structures/`, with `trackbed-scenery.json`, which `web/view/scenery.js` reads
+- [ ] Looks, sounds, vehicles and couplings have no types. `web/view/vehicle/format.js` and `web/voices.js` check looks and sounds when they are read. Nothing checks the words of a vehicle
+- [ ] The messages between the page and `web/route/content-worker.js`, and what `src/Engine/Scenery.cs` writes
+- [ ] Of the JSON that the engine writes, such as `Railway()`, `Roster()` and `Details()`, the names were read in the C# source by a person. A check compares only the state, the vehicles, the commands and the functions
+
+**Found by the types**, in `web/view/land/climate.js` and `web/view/land/planting.js` where no other place is named
+
+- [ ] A landscape with `farms` and `"animals": null`, or with `"herds": null` in its farms, is refused with an error of JavaScript, and not with words that say what to change
+- [ ] The rule `streets` may lack its `margin`, its `roles` or one of the roles, and no fault is named. Without a margin the town has no trees
+- [ ] A railway with neither `track` nor `survey` stops with an error of JavaScript in `layTrack` of `tools/lib/template.mjs`
+- [ ] The `lean` of the rule `streets` has no effect: trees of a town are planted with the words of their role, which has none
 
 ## Not tried
 
