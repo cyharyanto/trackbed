@@ -225,6 +225,22 @@ The last arrow matters. Without it, a device that manages the soft picture but n
 
 On the lowest level, bumps and gloss are left out. They are nearly half of what a phone would have to fetch, and can hardly be seen there.
 
+## Less work for the processor
+
+**Code:** `web/view/join.js`, `web/view/still-scene.js`, `web/view/land/land-blocks.js`, `tests/orders.mjs`
+
+A picture passes two workers. The processor decides what is seen and writes the orders. The graphics card carries them out. The slower one sets the pace, so first find out which one it is. In the cab of the Wattle Creek Line it was the processor: 12.6 ms for a picture, where 60 pictures a second leave 16.7 ms for everything.
+
+| What was found | What was done | Gain |
+|---|---|---|
+| The places of 3900 parts were worked out anew for each picture. Fewer than a hundred ever move | What stands still is marked, and passed over | Large |
+| 941 orders. One signal was 26 of them: each rung of its ladder was one | `gather` joins the parts of a thing. Distant squares of land are drawn 16 at a time. Paints of a farm share one material, with the colour in the points | Smaller than expected |
+| Together | | 12.6 to 7.3 ms, measured one after the other on the same computer |
+
+**The first guess was wrong.** It said: orders are what costs. A fifth of them were joined, and the time hardly changed. Then a profiler showed where the time went: many small things, and one large one that nobody had thought of. *Measure before you build, and measure again after.*
+
+**The price.** A block of land that is half in the picture is drawn whole, so the card gets up to 12 % more triangles. That is fine while the card has time left, and wrong when it has not. What is marked as still can no longer be moved: a windmill that is marked by mistake stands for ever.
+
 ## Why this way
 
 | Decision | Another way | Why this one | Its price |
